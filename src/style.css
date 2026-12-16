@@ -2126,8 +2126,8 @@
 }
 
 .profile-overlay {
-  background: rgba(8, 12, 28, 0.88);
-  backdrop-filter: blur(5px);
+  background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
+  backdrop-filter: none;
   padding: 0 14px 16px;
   align-items: stretch;
   justify-content: center;
@@ -2193,40 +2193,38 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 16px 16px 14px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-  border: 2.5px solid #93c5fd;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    0 6px 16px rgba(15, 23, 42, 0.45);
+  padding: 14px 12px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(191, 219, 254, 0.25);
+  box-shadow: none;
 }
 
 .profile-level-badge {
   position: absolute;
-  top: -10px;
-  right: 14px;
-  min-width: 62px;
-  padding: 4px 10px;
+  top: 6px;
+  right: 8px;
+  min-width: 66px;
+  padding: 5px 12px;
   border-radius: 14px;
-  background: linear-gradient(180deg, #c026d3 0%, #7e22ce 100%);
+  background: linear-gradient(180deg, #b45309 0%, #92400e 100%);
   border: 2px solid #fde047;
-  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.4);
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .profile-level-caption {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
-  color: #fef08a;
+  color: #ffffff;
   text-transform: uppercase;
 }
 
 .profile-level-badge strong {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 900;
   color: #ffffff;
 }
@@ -2312,12 +2310,12 @@
   align-items: center;
   gap: 6px;
   width: fit-content;
-  padding: 4px 12px;
+  padding: 5px 14px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
   border: 1.5px solid #bae6fd;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -2328,12 +2326,12 @@
 
 .profile-stats-panel {
   position: relative;
-  margin-top: 10px;
-  padding: 28px 14px 16px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
-  border: 2.5px solid #60a5fa;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
+  margin-top: 6px;
+  padding: 30px 2px 4px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -2341,15 +2339,15 @@
 
 .profile-stats-header-tab {
   position: absolute;
-  top: -15px;
+  top: -12px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 5px 24px;
+  padding: 6px 26px;
   border-radius: 16px;
   background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
   border: 2px solid #e0f2fe;
   color: #ffffff;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 900;
   white-space: nowrap;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.4);
@@ -2370,34 +2368,34 @@
   justify-content: center;
   gap: 8px;
   padding: 12px 10px;
-  border-radius: 16px;
+  border-radius: 18px;
   background: linear-gradient(180deg, #fffdf9 0%, #ffedd5 100%);
   border: 2px solid #fed7aa;
   box-shadow: 0 3px 8px rgba(15, 23, 42, 0.25);
 }
 
 .profile-stat-art {
-  height: 40px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .profile-stat-label {
-  font-size: 12px;
-  color: #475569;
+  font-size: 16px;
+  color: #334155;
   font-weight: 800;
   text-align: center;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .profile-stat-value {
   width: 88%;
-  padding: 4px 8px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: #e7d5c2;
-  color: #1e293b;
-  font-size: 15px;
+  color: #0f172a;
+  font-size: 20px;
   font-weight: 900;
   text-align: center;
 }

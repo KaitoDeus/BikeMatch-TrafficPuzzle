@@ -84,7 +84,7 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
   const open = (): void => {
     if (!modal) return;
     syncFields();
-    deps.setScreensInert(true, false);
+    deps.setScreensInert(true, true);
     modal.classList.remove('hidden');
   };
 
