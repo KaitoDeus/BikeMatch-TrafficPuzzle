@@ -32,6 +32,7 @@ export function cloneState(state: GameState): GameState {
     dock: [...state.dock],
     reserve: [...(state.reserve ?? [])],
     extraSlotUsed: state.extraSlotUsed,
+    extraSlotActive: state.extraSlotActive,
     status: state.status,
     lossReason: state.lossReason,
     moves: state.moves,
@@ -65,6 +66,7 @@ export function createInitialState(level: LevelData, seed = Date.now()): GameSta
     dock: [],
     reserve: [],
     extraSlotUsed: false,
+    extraSlotActive: false,
     status: 'playing',
     moves: 0,
   };
@@ -244,6 +246,7 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
   }
 
   const currentReserve = [...(state.reserve ?? [])];
+  const { level: nextLevel, extraSlotActive } = consumeTemporaryExtraSlot(state);
   const allGaragesEmpty = nextGarages.every((g) => g.queue.length === 0);
   let status: GameState['status'] = 'playing';
   let lossReason: LossReason | undefined;
@@ -255,12 +258,12 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
     currentReserve.length === 0
   ) {
     status = 'won';
-  } else if (resolvedDock.length >= state.level.dockCapacity) {
+  } else if (resolvedDock.length >= nextLevel.dockCapacity) {
     status = 'lost';
     lossReason = 'dock_full';
   } else if (nextBikes.length > 0) {
     const probeState: GameState = {
-      level: state.level,
+      level: nextLevel,
       bikes: nextBikes,
       garages: nextGarages,
       dock: resolvedDock,
@@ -279,12 +282,13 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
   }
 
   const nextState: GameState = {
-    level: state.level,
+    level: nextLevel,
     bikes: nextBikes,
     garages: nextGarages,
     dock: resolvedDock,
     reserve: currentReserve,
     extraSlotUsed: state.extraSlotUsed,
+    extraSlotActive,
     status,
     lossReason,
     moves: state.moves + 1,
@@ -365,6 +369,7 @@ export function shuffleBoardColors(state: GameState, seed = Date.now()): GameSta
     dock: [...state.dock],
     reserve: [...(state.reserve ?? [])],
     extraSlotUsed: state.extraSlotUsed,
+    extraSlotActive: state.extraSlotActive,
     status: 'playing',
     moves: state.moves,
   };
@@ -481,6 +486,7 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
     }
   }
 
+  const { level: nextLevel, extraSlotActive } = consumeTemporaryExtraSlot(state);
   const currentReserve = [...(state.reserve ?? [])];
   const allGaragesEmpty = nextGarages.every((g) => g.queue.length === 0);
   let status: GameState['status'] = 'playing';
@@ -495,7 +501,7 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
     status = 'won';
   } else if (nextBikes.length > 0) {
     const probe: GameState = {
-      level: state.level,
+      level: nextLevel,
       bikes: nextBikes,
       garages: nextGarages,
       dock: nextDock,
@@ -511,12 +517,13 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
 
   return {
     nextState: {
-      level: state.level,
+      level: nextLevel,
       bikes: nextBikes,
       garages: nextGarages,
       dock: nextDock,
       reserve: currentReserve,
       extraSlotUsed: state.extraSlotUsed,
+      extraSlotActive,
       status,
       lossReason,
       moves: state.moves + 1,
@@ -602,6 +609,7 @@ export function applyReserveTap(
     runStart = runEnd;
   }
 
+  const { level: nextLevel, extraSlotActive } = consumeTemporaryExtraSlot(state);
   const allGaragesEmpty = state.garages.every((g) => g.queue.length === 0);
   let status: GameState['status'] = 'playing';
   let lossReason: LossReason | undefined;
@@ -613,7 +621,7 @@ export function applyReserveTap(
     reserve.length === 0
   ) {
     status = 'won';
-  } else if (resolvedDock.length >= state.level.dockCapacity) {
+  } else if (resolvedDock.length >= nextLevel.dockCapacity) {
     status = 'lost';
     lossReason = 'dock_full';
   }
@@ -621,6 +629,8 @@ export function applyReserveTap(
   return {
     nextState: {
       ...cloneState(state),
+      level: nextLevel,
+      extraSlotActive,
       dock: resolvedDock,
       reserve,
       status,
@@ -634,8 +644,24 @@ export function applyReserveTap(
   };
 }
 
+function consumeTemporaryExtraSlot(state: GameState): {
+  level: LevelData;
+  extraSlotActive: boolean;
+} {
+  if (!state.extraSlotActive) {
+    return { level: state.level, extraSlotActive: false };
+  }
+  return {
+    level: {
+      ...state.level,
+      dockCapacity: Math.max(1, state.level.dockCapacity - 1),
+    },
+    extraSlotActive: false,
+  };
+}
+
 /**
- * Unlocks a one-time 8th slot in the main dock so the player can continue after `dock_full`.
+ * Unlocks a one-time temporary 8th slot in the main dock for the next single bike selection.
  */
 export function unlockExtraDockSlot(state: GameState): GameState | null {
   if (state.extraSlotUsed) return null;
@@ -647,6 +673,7 @@ export function unlockExtraDockSlot(state: GameState): GameState | null {
     ...cloneState(state),
     level: expandedLevel,
     extraSlotUsed: true,
+    extraSlotActive: true,
     status: 'playing',
     lossReason: undefined,
   };

@@ -65,6 +65,8 @@ export interface GameState {
   reserve?: BikeColor[];
   /** True once the player has spent Coins to unlock the 8th dock slot on this level */
   extraSlotUsed?: boolean;
+  /** True while the temporary 8th slot is active for the next single bike selection */
+  extraSlotActive?: boolean;
   status: GameStatus;
   lossReason?: LossReason;
   moves: number;

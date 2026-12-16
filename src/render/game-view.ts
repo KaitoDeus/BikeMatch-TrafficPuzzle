@@ -222,7 +222,8 @@ export class GameCanvasView {
   }
 
   private computeMetrics(state: GameState): BoardMetrics {
-    const { cols, rows, dockCapacity } = state.level;
+    const { cols, rows } = state.level;
+    const dockCapacity = Math.max(state.level.dockCapacity, state.dock.length);
     const slotGap = 6;
     const trayPad = 9;
     const maxTrayW = Math.min(this.viewW - 12, 640);
@@ -1015,8 +1016,8 @@ export class GameCanvasView {
     state: GameState,
     m: BoardMetrics
   ): void {
-    const capacity = state.level.dockCapacity;
     const activeDock = this.matchSeq ? this.matchSeq.dockSnapshot : state.dock;
+    const capacity = Math.max(state.level.dockCapacity, activeDock.length);
     const occupiedCount = state.dock.length;
     const isDanger = occupiedCount >= capacity - 2;
 
