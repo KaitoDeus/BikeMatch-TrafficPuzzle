@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="440" viewBox="0 0 512 440" fill="none">
+  
+  <defs>
+    <linearGradient id="ex_paint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF6B78"/>
+      <stop offset="48%" stop-color="#E63946"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+    <linearGradient id="ex_metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="45%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="ex_seat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="ex_brown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78350F"/>
+      <stop offset="100%" stop-color="#291203"/>
+    </linearGradient>
+    <radialGradient id="ex_tire" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="80%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </radialGradient>
+    <radialGradient id="ex_led" cx="0.4" cy="0.4" r="0.6">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#EAB308"/>
+    </radialGradient>
+  </defs>
+  
+  <g>
+    <circle cx="132" cy="332" r="70" fill="url(#ex_tire)"/>
+    <circle cx="132" cy="332" r="50.4" fill="none" stroke="#020617" stroke-width="3"/>
+    <circle cx="132" cy="332" r="46.2" fill="#0F172A" stroke="#475569" stroke-width="3.5"/>
+    <line x1="132" y1="332" x2="178.2" y2="332.0" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="132" y1="332" x2="146.3" y2="375.9" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="132" y1="332" x2="94.6" y2="359.2" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="132" y1="332" x2="94.6" y2="304.8" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="132" y1="332" x2="146.3" y2="288.1" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/>
+    
+    <circle cx="132" cy="332" r="11.2" fill="url(#ex_metal)"/>
+  </g>
+  
+  <g>
+    <circle cx="384" cy="334" r="68" fill="url(#ex_tire)"/>
+    <circle cx="384" cy="334" r="49.0" fill="none" stroke="#020617" stroke-width="3"/>
+    <circle cx="384" cy="334" r="44.9" fill="#0F172A" stroke="#475569" stroke-width="3.5"/>
+    <line x1="384" y1="334" x2="428.9" y2="334.0" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="384" y1="334" x2="397.9" y2="376.7" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="384" y1="334" x2="347.7" y2="360.4" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="384" y1="334" x2="347.7" y2="307.6" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="384" y1="334" x2="397.9" y2="291.3" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="384" cy="334" r="29.9" fill="none" stroke="#94A3B8" stroke-width="5" stroke-dasharray="4 3"/>
+       <circle cx="384" cy="334" r="24.5" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+    <circle cx="384" cy="334" r="10.9" fill="url(#ex_metal)"/>
+  </g>
+  <!-- Telescopic Fork & Sport Fender -->
+  <line x1="334" y1="186" x2="382" y2="334" stroke="url(#ex_metal)" stroke-width="11" stroke-linecap="round"/>
+  <path d="M336 266 Q384 242 426 270 L408 280 Q378 262 346 276 Z" fill="url(#ex_paint)"/>
+  <!-- Engine & Underbelly Spoiler -->
+  <polygon points="212,286 286,282 298,324 224,324" fill="#1E293B"/>
+  <!-- Upswept Sport Muffler -->
+  <path d="M116 306 L224 268 L236 288 L128 326 Z" fill="#1E293B" stroke="#090D16" stroke-width="2"/>
+  <path d="M134 304 L208 278 L214 290 L140 316 Z" fill="#94A3B8"/>
+  <!-- Sharp Exciter Underbone Body & Pointed Nose -->
+  <path d="M64 176 L194 206 L248 250 L296 206 L312 146 L390 176 L372 246 L296 244 L224 282 L112 232 Z" fill="url(#ex_paint)" stroke="#7F1D1D" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Twin Angular LED DRL Eyes -->
+  <polygon points="348,184 384,194 376,204 344,194" fill="url(#ex_led)"/>
+  <!-- Stepped Sport Seat -->
+  <path d="M98 176 Q164 164 236 196 L242 214 L100 198 Z" fill="url(#ex_seat)"/>
+  
+  <g>
+    <!-- Mirrors -->
+    <path d="M310 120 L284 78 L272 72" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M342 120 L368 80 L380 76" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <polygon points="256,64 284,58 288,76 260,78" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <polygon points="360,66 390,72 386,88 358,82" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <!-- Handlebars & Grips -->
+    <rect x="276" y="122" width="32" height="10" rx="5" fill="#0F172A"/>
+    <rect x="342" y="122" width="32" height="10" rx="5" fill="#0F172A"/>
+    <path d="M280 133 L304 136" stroke="url(#ex_metal)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M344 136 L368 133" stroke="url(#ex_metal)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <polygon points="300,126 352,126 344,148 308,148" fill="#1E293B"/>
+  <rect x="314" y="132" width="26" height="12" rx="3" fill="url(#ex_led)"/>
+</svg>

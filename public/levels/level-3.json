@@ -1,0 +1,41 @@
+{
+  "id": 3,
+  "name": "Level 3 · Hue",
+  "city": "Hue",
+  "subtitle": "Imperial Citadel · Barrier Maze",
+  "bgTheme": "hue",
+  "bgLabel": "Hue Countryside",
+  "newMechanic": "Heavy Road Barriers",
+  "description": "Six citadel barriers funnel all 18 bikes into narrow Southbound lanes!",
+  "cols": 5,
+  "rows": 5,
+  "dockCapacity": 7,
+  "obstacles": [
+    { "x": 0, "y": 0 },
+    { "x": 1, "y": 0 },
+    { "x": 3, "y": 0 },
+    { "x": 4, "y": 0 },
+    { "x": 0, "y": 1 },
+    { "x": 4, "y": 1 }
+  ],
+  "bikes": [
+    { "id": "b1", "color": "purple", "x": 2, "y": 0, "length": 1, "direction": "down" },
+    { "id": "b2", "color": "orange", "x": 1, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b3", "color": "green", "x": 2, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b4", "color": "yellow", "x": 3, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b5", "color": "red", "x": 0, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b6", "color": "blue", "x": 1, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b7", "color": "purple", "x": 2, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b8", "color": "orange", "x": 3, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b9", "color": "green", "x": 4, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b10", "color": "yellow", "x": 0, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b11", "color": "red", "x": 1, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b12", "color": "blue", "x": 2, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b13", "color": "purple", "x": 3, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b14", "color": "orange", "x": 4, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b15", "color": "green", "x": 0, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b16", "color": "yellow", "x": 1, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b17", "color": "red", "x": 3, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b18", "color": "blue", "x": 4, "y": 4, "length": 1, "direction": "down" }
+  ]
+}

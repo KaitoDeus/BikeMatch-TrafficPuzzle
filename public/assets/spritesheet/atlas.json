@@ -1,0 +1,20 @@
+{
+  "_comment": "Đặt file PNG spritesheet (ví dụ Kenney Racing Pack: spritesheet_vehicles.png) vào public/assets/spritesheet/ và cập nhật tọa độ x, y, w, h bên dưới.",
+  "image": "./assets/spritesheet/vehicles.png",
+  "frames": {
+    "bike-1-red": { "x": 0, "y": 0, "w": 64, "h": 64 },
+    "bike-1-blue": { "x": 64, "y": 0, "w": 64, "h": 64 },
+    "bike-1-green": { "x": 128, "y": 0, "w": 64, "h": 64 },
+    "bike-1-yellow": { "x": 192, "y": 0, "w": 64, "h": 64 },
+    "bike-1-purple": { "x": 256, "y": 0, "w": 64, "h": 64 },
+    "bike-1-orange": { "x": 320, "y": 0, "w": 64, "h": 64 },
+    "bike-2-red": { "x": 0, "y": 64, "w": 64, "h": 128 },
+    "bike-2-blue": { "x": 64, "y": 64, "w": 64, "h": 128 },
+    "bike-2-green": { "x": 128, "y": 64, "w": 64, "h": 128 },
+    "bike-2-yellow": { "x": 192, "y": 64, "w": 64, "h": 128 },
+    "bike-2-purple": { "x": 256, "y": 64, "w": 64, "h": 128 },
+    "bike-2-orange": { "x": 320, "y": 64, "w": 64, "h": 128 },
+    "barrier": { "x": 0, "y": 192, "w": 64, "h": 64 },
+    "garage": { "x": 64, "y": 192, "w": 64, "h": 64 }
+  }
+}

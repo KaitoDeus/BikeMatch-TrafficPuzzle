@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
+  <defs>
+    <radialGradient id="ntSun" cx="0.82" cy="0.18" r="0.35">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.98"/>
+      <stop offset="40%" stop-color="#FDE047" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ntSea" x1="0" y1="230" x2="0" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="488" cy="76" r="145" fill="url(#ntSun)"/>
+  <circle cx="488" cy="76" r="30" fill="#FEF9C3"/>
+  <circle cx="488" cy="76" r="22" fill="#FDE047"/>
+
+  <g fill="#FFFFFF" opacity="0.92">
+    <ellipse cx="140" cy="84" rx="50" ry="18"/>
+    <circle cx="116" cy="78" r="20"/>
+    <circle cx="146" cy="70" r="23"/>
+    <ellipse cx="330" cy="116" rx="42" ry="14"/>
+    <circle cx="312" cy="110" r="16"/>
+    <circle cx="338" cy="104" r="18"/>
+  </g>
+
+  <!-- Distant Island Silhouette -->
+  <path d="M40 234 Q110 198 188 234 Z" fill="#0EA5E9" opacity="0.55"/>
+  <path d="M420 234 Q500 190 580 234 Z" fill="#0EA5E9" opacity="0.55"/>
+
+  <!-- Turquoise Sea & Sailboat -->
+  <rect x="0" y="232" width="600" height="96" fill="url(#ntSea)"/>
+  <path d="M430 258 L468 258 L460 268 L438 268 Z" fill="#FFFFFF"/>
+  <path d="M448 224 L448 256 L468 252 Z" fill="#F97316"/>
+  <path d="M446 230 L446 256 L432 252 Z" fill="#FEF3C7"/>
+
+  <!-- Gentle Surf Foam -->
+  <path d="M0 296 Q75 286 150 296 T300 296 T450 296 T600 296 L600 326 L0 326 Z" fill="#BAE6FD" opacity="0.65"/>
+
+  <!-- Golden Sandy Beach -->
+  <path d="M0 306 Q160 292 320 306 Q460 318 600 302 L600 420 L0 420 Z" fill="#FDE68A"/>
+
+  <!-- Coconut Palm Trees -->
+  <path d="M52 336 Q62 258 84 202" stroke="#92400E" stroke-width="11" stroke-linecap="round"/>
+  <g fill="#16A34A">
+    <path d="M84 202 Q48 186 24 208 Q54 208 84 202 Z"/>
+    <path d="M84 202 Q66 164 46 162 Q68 182 84 202 Z"/>
+    <path d="M84 202 Q112 168 134 178 Q106 190 84 202 Z"/>
+    <path d="M84 202 Q122 198 136 220 Q106 210 84 202 Z"/>
+  </g>
+
+  <path d="M556 340 Q546 268 524 214" stroke="#92400E" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#15803D">
+    <path d="M524 214 Q488 200 468 222 Q496 220 524 214 Z"/>
+    <path d="M524 214 Q508 176 490 176 Q510 194 524 214 Z"/>
+    <path d="M524 214 Q554 180 574 192 Q546 202 524 214 Z"/>
+    <path d="M524 214 Q562 210 576 232 Q548 222 524 214 Z"/>
+  </g>
+</svg>

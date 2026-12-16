@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Bike Match – Traffic Puzzle</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#1d4ed8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="game-viewport" class="game-viewport">
+      <!-- 1. SPLASH / LOADING SCREEN -->
+      <section class="game-screen screen-splash is-active" data-screen="splash">
+        <div class="splash-hero">
+          <div class="splash-title-lockup" aria-label="Bike Match - Traffic Puzzle">
+            <svg
+              class="splash-logo-svg"
+              viewBox="0 0 420 164"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              role="img"
+            >
+              <defs>
+                <linearGradient id="titleGold" x1="210" y1="12" x2="210" y2="152" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFF3A1" />
+                  <stop offset="45%" stop-color="#FFD028" />
+                  <stop offset="100%" stop-color="#F57C00" />
+                </linearGradient>
+              </defs>
+              <path d="M46 72L4 54L36 84L10 94L46 100Z" fill="#FFD43B" stroke="#2D110A" stroke-width="4" stroke-linejoin="round" />
+              <path d="M374 72L416 54L384 84L410 94L374 100Z" fill="#FFD43B" stroke="#2D110A" stroke-width="4" stroke-linejoin="round" />
+              <text
+                x="210"
+                y="76"
+                text-anchor="middle"
+                font-family="Fredoka, system-ui, -apple-system, sans-serif"
+                font-weight="700"
+                font-size="76"
+                letter-spacing="-1"
+                fill="#2D110A"
+                stroke="#2D110A"
+                stroke-width="16"
+                stroke-linejoin="round"
+                transform="translate(0, 6)"
+              >
+                BIKE
+              </text>
+              <text
+                x="210"
+                y="144"
+                text-anchor="middle"
+                font-family="Fredoka, system-ui, -apple-system, sans-serif"
+                font-weight="700"
+                font-size="78"
+                letter-spacing="-1"
+                fill="#2D110A"
+                stroke="#2D110A"
+                stroke-width="16"
+                stroke-linejoin="round"
+                transform="translate(0, 6)"
+              >
+                MATCH
+              </text>
+              <text
+                x="210"
+                y="76"
+                text-anchor="middle"
+                font-family="Fredoka, system-ui, -apple-system, sans-serif"
+                font-weight="700"
+                font-size="76"
+                letter-spacing="-1"
+                fill="url(#titleGold)"
+                stroke="#4A1D08"
+                stroke-width="6"
+                paint-order="stroke"
+              >
+                BIKE
+              </text>
+              <text
+                x="210"
+                y="144"
+                text-anchor="middle"
+                font-family="Fredoka, system-ui, -apple-system, sans-serif"
+                font-weight="700"
+                font-size="78"
+                letter-spacing="-1"
+                fill="url(#titleGold)"
+                stroke="#4A1D08"
+                stroke-width="6"
+                paint-order="stroke"
+              >
+                MATCH
+              </text>
+            </svg>
+          </div>
+
+          <div class="splash-footer">
+            <div class="splash-progress-row">
+              <span id="splash-status" class="splash-label">Loading...</span>
+              <span id="splash-percent" class="splash-percent">0%</span>
+            </div>
+            <div class="splash-bar-track">
+              <div id="splash-bar-fill" class="splash-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. HOME HUB SCREEN -->
+      <section class="game-screen screen-home" data-screen="home">
+        <!-- Full-bleed Three.js 3D City Street & Interactive Scooter Stage -->
+        <div class="home-3d-stage">
+          <canvas id="home-3d-canvas" aria-label="Interactive 3D Scooter"></canvas>
+        </div>
+
+        <header class="top-hud">
+          <div class="top-stats-group">
+            <button class="resource-pill resource-pill-action" data-go-shop type="button" title="Get more Coins">
+              <span class="ui-icon" data-icon="coin" data-icon-size="17"></span>
+              <strong data-bind-coins>450</strong>
+              <span class="resource-plus" aria-hidden="true">+</span>
+            </button>
+            <button class="resource-pill resource-pill-action" data-go-shop type="button" title="Get more Hearts">
+              <span class="ui-icon" data-icon="heart" data-icon-size="17"></span>
+              <strong data-bind-hearts>5 · Full</strong>
+              <span class="resource-plus" aria-hidden="true">+</span>
+            </button>
+          </div>
+          <button
+            class="btn btn-secondary btn-icon"
+            data-open-settings
+            type="button"
+            aria-label="Settings"
+            title="Settings"
+          >
+            <span class="ui-icon" data-icon="settings" data-icon-size="20"></span>
+          </button>
+        </header>
+
+        <div class="home-body">
+          <!-- Interactive Streak Event Strip -->
+          <button id="btn-open-streak" class="streak-banner-btn" type="button">
+            <div class="streak-banner-top">
+              <span class="inline-icon-row">
+                <span class="ui-icon" data-icon="flag" data-icon-size="17"></span>
+                <span><strong>Streak Race</strong> · Win streaks multiply coins!</span>
+              </span>
+              <span id="home-streak-badge" class="streak-mult-pill">x1</span>
+            </div>
+            <div class="streak-progress-track">
+              <div id="home-streak-fill" class="streak-progress-fill"></div>
+            </div>
+          </button>
+
+          <!-- Spacer so 3D city & scooter remain unobstructed in the center -->
+          <div class="home-stage-spacer" aria-hidden="true"></div>
+
+          <div class="home-bottom-controls">
+            <div class="home-rider-bar">
+              <button
+                id="btn-prev-scooter"
+                class="btn btn-secondary btn-circle-sm"
+                type="button"
+                aria-label="Previous Bike"
+              >
+                ◀
+              </button>
+              <div class="hero-caption">
+                <strong id="home-scooter-name">Metro Cub 99</strong>
+                <span id="home-scooter-title">Equipped</span>
+              </div>
+              <button
+                id="btn-next-scooter"
+                class="btn btn-secondary btn-circle-sm"
+                type="button"
+                aria-label="Next Bike"
+              >
+                ▶
+              </button>
+            </div>
+
+            <div class="home-play-dock">
+              <button id="btn-home-play" class="btn btn-success btn-play-hero" type="button">
+                <span class="ui-icon" data-icon="play" data-icon-size="22"></span>
+                <span id="home-play-label">Level 1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="main-bottom-nav" data-active-nav="home"></nav>
+      </section>
+
+      <!-- 3. GAMEPLAY SCREEN (STRETCHED FULL-HEIGHT) -->
+      <section class="game-screen screen-gameplay" data-screen="gameplay">
+        <header class="top-hud is-gameplay">
+          <div class="hud-left-cluster">
+            <span class="resource-pill">
+              <span class="ui-icon" data-icon="coin" data-icon-size="14"></span>
+              <strong data-bind-coins>450</strong>
+            </span>
+            <span id="gameplay-hearts" class="resource-pill" title="Mistake Hearts (max 3)">
+              <span class="ui-icon" data-icon="heart" data-icon-size="14"></span>
+              <strong>3/3</strong>
+            </span>
+          </div>
+
+          <div class="hud-center-cluster">
+            <span id="gameplay-level-display" class="resource-pill">Level 1</span>
+          </div>
+
+          <div class="hud-right-cluster">
+            <span id="gameplay-timer" class="resource-pill" title="Time Remaining">
+              <strong>03:00</strong>
+            </span>
+            <button
+              class="btn btn-secondary btn-icon"
+              data-open-settings
+              type="button"
+              aria-label="Settings"
+              title="Settings"
+            >
+              <span class="ui-icon" data-icon="settings" data-icon-size="20"></span>
+            </button>
+          </div>
+        </header>
+
+        <main class="stage">
+          <canvas id="game-canvas" width="620" height="600"></canvas>
+        </main>
+
+        <footer class="booster-bar">
+          <button id="btn-undo" class="btn btn-secondary booster-tile" type="button" aria-label="Undo" title="Undo (Z)">
+            <span class="ui-icon" data-icon="undo" data-icon-size="43"></span>
+            <span id="badge-undo" class="booster-count">3</span>
+          </button>
+          <button id="btn-shuffle" class="btn btn-secondary booster-tile" type="button" aria-label="Shuffle" title="Shuffle Colors (S)">
+            <span class="ui-icon" data-icon="shuffle" data-icon-size="43"></span>
+            <span id="badge-shuffle" class="booster-count">2</span>
+          </button>
+          <button id="btn-reserve" class="btn btn-secondary booster-tile" type="button" aria-label="Park 3" title="Park 3 Bikes in Reserve (P)">
+            <span class="ui-icon" data-icon="collection" data-icon-size="43"></span>
+            <span id="badge-reserve" class="booster-count">3</span>
+          </button>
+          <button id="btn-magnet" class="btn btn-secondary booster-tile" type="button" aria-label="Magnet" title="Magnet Match 3 (G)">
+            <span class="ui-icon" data-icon="magnet" data-icon-size="43"></span>
+            <span id="badge-magnet" class="booster-count">2</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- 5. SHOP SCREEN -->
+      <section class="game-screen screen-subpage" data-screen="shop">
+        <header class="settings-top-bar">
+          <div class="settings-title-tab">Booster Shop</div>
+        </header>
+
+        <div class="subpage-scroll">
+          <div class="shop-bundle-card is-special">
+            <div class="bundle-header">
+              <div>
+                <span class="promo-tag">80% OFF</span>
+                <h3>Starter City Bundle</h3>
+              </div>
+              <span class="resource-pill">
+                <span class="ui-icon" data-icon="heart" data-icon-size="15"></span>
+                <span>Full + 4 Boosters</span>
+              </span>
+            </div>
+            <p>Get +2 Undo, +2 Shuffle, +2 Park 3, +2 Magnet and refill all 5 Hearts!</p>
+            <button class="btn btn-success" data-buy-item="starter-bundle" type="button">
+              <span>Buy Now ·</span>
+              <span class="ui-icon" data-icon="coin" data-icon-size="16"></span>
+              <span>850</span>
+            </button>
+          </div>
+
+          <div class="shop-grid">
+            <div class="shop-item-card">
+              <div class="shop-icon" data-icon="undo" data-icon-size="30"></div>
+              <strong>+3 Undo</strong>
+              <span>Step back one move</span>
+              <button class="btn btn-primary" data-buy-item="pack-undo" type="button">
+                <span class="ui-icon" data-icon="coin" data-icon-size="15"></span>
+                <span>900</span>
+              </button>
+            </div>
+            <div class="shop-item-card">
+              <div class="shop-icon" data-icon="shuffle" data-icon-size="30"></div>
+              <strong>+2 Shuffle</strong>
+              <span>Remix board bike colors</span>
+              <button class="btn btn-primary" data-buy-item="pack-shuffle" type="button">
+                <span class="ui-icon" data-icon="coin" data-icon-size="15"></span>
+                <span>600</span>
+              </button>
+            </div>
+            <div class="shop-item-card">
+              <div class="shop-icon" data-icon="collection" data-icon-size="30"></div>
+              <strong>+3 Park 3</strong>
+              <span>Store 3 bikes in reserve row</span>
+              <button class="btn btn-primary" data-buy-item="pack-reserve" type="button">
+                <span class="ui-icon" data-icon="coin" data-icon-size="15"></span>
+                <span>2,700</span>
+              </button>
+            </div>
+            <div class="shop-item-card">
+              <div class="shop-icon" data-icon="magnet" data-icon-size="30"></div>
+              <strong>+2 Magnet</strong>
+              <span>Clear one blocked triplet</span>
+              <button class="btn btn-primary" data-buy-item="pack-magnet" type="button">
+                <span class="ui-icon" data-icon="coin" data-icon-size="15"></span>
+                <span>1,200</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="shop-bundle-card">
+            <div class="bundle-header">
+              <strong class="inline-icon-row">
+                <span class="ui-icon" data-icon="heart" data-icon-size="18"></span>
+                <span>Refill 1 Heart</span>
+              </strong>
+              <span id="shop-heart-cooldown">24h cooldown · Full</span>
+            </div>
+            <button class="btn btn-secondary" data-buy-item="refill-hearts" type="button">
+              <span>Refill +1 ·</span>
+              <span class="ui-icon" data-icon="coin" data-icon-size="15"></span>
+              <span>900</span>
+            </button>
+          </div>
+        </div>
+
+        <nav class="main-bottom-nav" data-active-nav="shop"></nav>
+      </section>
+
+      <!-- 6. LEADERBOARD SCREEN -->
+      <section class="game-screen screen-subpage" data-screen="leaderboard">
+        <header class="settings-top-bar">
+          <div class="settings-title-tab">Leaderboard</div>
+        </header>
+
+        <div class="subpage-scroll">
+          <div class="seg-tabs" id="lb-tabs">
+            <button class="btn btn-primary" data-lb-tab="weekly" type="button">Weekly</button>
+            <button class="btn btn-secondary" data-lb-tab="players" type="button">Players</button>
+            <button class="btn btn-secondary" data-lb-tab="teams" type="button">Teams</button>
+          </div>
+
+          <div id="lb-podium" class="podium-stage"></div>
+          <div id="lb-list" class="rank-list"></div>
+        </div>
+
+        <nav class="main-bottom-nav" data-active-nav="leaderboard"></nav>
+      </section>
+
+      <!-- 7. TEAMS SCREEN -->
+      <section class="game-screen screen-subpage" data-screen="teams">
+        <header class="settings-top-bar">
+          <div class="settings-title-tab">Rider Teams</div>
+        </header>
+
+        <div class="subpage-scroll">
+          <div class="team-hero-card">
+            <div class="team-bikes-preview">
+              <img src="./assets/bikes/bike-1cell-green.svg" alt="Green" width="52" />
+              <img src="./assets/bg/bike-rider-hero.svg" alt="Rider" width="76" />
+              <img src="./assets/bikes/bike-1cell-yellow.svg" alt="Yellow" width="52" />
+            </div>
+            <h3 id="team-status-title">Join a Team for Daily Supplies!</h3>
+            <p id="team-status-desc">Team up to clear all 5 rush-hour levels and climb the Weekly Rankings.</p>
+            <button id="btn-team-gift" class="btn btn-success" type="button">
+              <span class="ui-icon" data-icon="gift" data-icon-size="18"></span>
+              <span>Claim Team Gift (+80 Coins &amp; Full Hearts)</span>
+            </button>
+          </div>
+
+          <div id="teams-list" class="rank-list"></div>
+        </div>
+
+        <nav class="main-bottom-nav" data-active-nav="teams"></nav>
+      </section>
+
+      <!-- 8. COLLECTION SCREEN -->
+      <section class="game-screen screen-subpage" data-screen="collection">
+        <header class="settings-top-bar">
+          <div class="settings-title-tab">Bike Collection</div>
+        </header>
+
+        <div class="subpage-scroll">
+          <p class="subpage-hint">
+            Clear Levels 1–5 to unlock and equip new bikes!
+          </p>
+          <div id="collection-grid" class="collection-grid"></div>
+        </div>
+
+        <nav class="main-bottom-nav" data-active-nav="collection"></nav>
+      </section>
+
+      <!-- 9. STREAK RACE EVENT SCREEN -->
+      <section class="game-screen screen-subpage" data-screen="streak">
+        <header class="settings-top-bar">
+          <div class="settings-title-tab">Streak Race</div>
+          <button id="btn-close-streak" class="btn btn-danger settings-close-btn" type="button" aria-label="Close">
+            <span class="ui-icon" data-icon="close" data-icon-size="20"></span>
+          </button>
+        </header>
+
+        <div class="subpage-scroll">
+          <div class="streak-hero-card">
+            <div class="team-bikes-preview">
+              <img src="./assets/bikes/bike-1cell-red.svg" alt="Red" width="50" />
+              <img src="./assets/bg/bike-rider-hero.svg" alt="Rider" width="78" />
+              <img src="./assets/bikes/bike-1cell-orange.svg" alt="Orange" width="50" />
+            </div>
+            <h3>Beat levels without fail to multiply Coin rewards!</h3>
+            <p id="streak-summary-text">Current Streak: 0 wins · Multiplier: x1</p>
+            <div id="streak-tiers-row" class="streak-tiers-row"></div>
+          </div>
+
+          <div id="streak-rivals-list" class="rank-list"></div>
+
+          <button id="btn-streak-play" class="btn btn-success btn-jumbo" type="button">
+            <span class="ui-icon" data-icon="play" data-icon-size="20"></span>
+            <span>RACE NOW</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 9. VIETNAM JOURNEY (CITY LEVEL SELECT) SCREEN -->
+      <section class="game-screen screen-subpage" data-screen="journey">
+        <header class="settings-top-bar">
+          <div class="settings-title-tab">
+            <h2>Vietnam Journey</h2>
+          </div>
+          <button id="btn-close-journey" class="btn btn-danger settings-close-btn" type="button" aria-label="Close">
+            <span class="ui-icon" data-icon="close" data-icon-size="20"></span>
+          </button>
+        </header>
+
+        <div class="subpage-scroll">
+          <p class="subpage-hint">
+            Tap any Vietnamese city stop to ride and clear that level!
+          </p>
+          <div id="journey-list" class="journey-list"></div>
+        </div>
+
+        <nav class="main-bottom-nav" data-active-nav="home"></nav>
+      </section>
+
+      <!-- 4. FULL-SCREEN SETTINGS SCREEN (Car Match Style) -->
+      <div id="settings-modal" class="settings-screen hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <header class="settings-top-bar">
+          <div class="settings-title-tab">
+            <h2 id="settings-title">Settings</h2>
+          </div>
+          <button id="btn-close-settings" class="btn btn-danger settings-close-btn" type="button" aria-label="Close">
+            <span class="ui-icon" data-icon="close" data-icon-size="20"></span>
+          </button>
+        </header>
+
+        <div class="settings-body">
+          <!-- Notifications Toggle Row -->
+          <div class="settings-panel settings-notif-row">
+            <span class="inline-icon-row settings-notif-label">
+              <span class="ui-icon" data-icon="flag" data-icon-size="20"></span>
+              <span>Notifications:</span>
+            </span>
+            <button id="btn-toggle-notifications" class="notif-switch is-on" type="button" aria-pressed="true">
+              <span class="notif-switch-text">On</span>
+              <span class="notif-switch-knob"></span>
+            </button>
+          </div>
+
+          <!-- Sound / Music / Haptic 3-Column Panel -->
+          <div class="settings-panel">
+            <div class="settings-toggles">
+              <div class="setting-col">
+                <span class="setting-col-label">Sound</span>
+                <button id="btn-toggle-sfx" class="btn btn-success setting-square-btn" type="button" aria-label="Toggle Sound"></button>
+              </div>
+              <div class="setting-col">
+                <span class="setting-col-label">Music</span>
+                <button id="btn-toggle-music" class="btn btn-secondary setting-square-btn" type="button" aria-label="Toggle Music"></button>
+              </div>
+              <div class="setting-col">
+                <span class="setting-col-label">Haptic</span>
+                <button id="btn-toggle-haptic" class="btn btn-success setting-square-btn" type="button" aria-label="Toggle Haptic"></button>
+              </div>
+            </div>
+
+            <div class="settings-sliders">
+              <label class="volume-row" for="slider-sfx-volume">
+                <span class="volume-label">Sound Vol</span>
+                <input id="slider-sfx-volume" class="volume-range" type="range" min="0" max="100" value="85" />
+                <span id="label-sfx-volume" class="volume-pct">85%</span>
+              </label>
+              <label class="volume-row" for="slider-music-volume">
+                <span class="volume-label">Music Vol</span>
+                <input id="slider-music-volume" class="volume-range" type="range" min="0" max="100" value="45" />
+                <span id="label-music-volume" class="volume-pct">45%</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Save Your Progress & Rider Name Panel -->
+          <div class="settings-panel settings-progress-panel">
+            <div class="setting-col-label">Save Your Progress</div>
+            <button id="btn-settings-progress" class="btn btn-primary settings-progress-btn" type="button">
+              <span class="ui-icon" data-icon="check" data-icon-size="18"></span>
+              <span>Local Save · Synced</span>
+            </button>
+            <button id="btn-edit-name" class="btn btn-secondary settings-progress-btn" type="button">
+              <span class="ui-icon" data-icon="edit" data-icon-size="16"></span>
+              <span>Edit Name</span>
+            </button>
+          </div>
+
+          <!-- Terms & Privacy Footer (right below Local Save) -->
+          <div class="settings-legal-row">
+            <button id="btn-settings-terms" class="settings-legal-btn" type="button">Terms</button>
+            <button id="btn-settings-privacy" class="settings-legal-btn" type="button">Privacy</button>
+          </div>
+          <p class="settings-copyright">© 2026 Khải (KaitoDeus) · Bike Match Demo</p>
+        </div>
+      </div>
+
+      <!-- 4B. GAMEPLAY SETTINGS POPUP (Dimmed Backdrop over Visible Board) -->
+      <div
+        id="gameplay-settings-modal"
+        class="gameplay-settings-backdrop hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gameplay-settings-title"
+      >
+        <div class="gameplay-settings-card">
+          <div class="gameplay-settings-header">
+            <h2 id="gameplay-settings-title">Settings</h2>
+            <button
+              id="btn-close-gameplay-settings"
+              class="btn btn-danger gameplay-settings-close"
+              type="button"
+              aria-label="Close"
+            >
+              <span class="ui-icon" data-icon="close" data-icon-size="18"></span>
+            </button>
+          </div>
+
+          <div class="settings-panel">
+            <div class="settings-toggles">
+              <div class="setting-col">
+                <span class="setting-col-label">Sound</span>
+                <button id="btn-gp-toggle-sfx" class="btn btn-success setting-square-btn" type="button" aria-label="Toggle Sound"></button>
+              </div>
+              <div class="setting-col">
+                <span class="setting-col-label">Music</span>
+                <button id="btn-gp-toggle-music" class="btn btn-secondary setting-square-btn" type="button" aria-label="Toggle Music"></button>
+              </div>
+              <div class="setting-col">
+                <span class="setting-col-label">Haptic</span>
+                <button id="btn-gp-toggle-haptic" class="btn btn-success setting-square-btn" type="button" aria-label="Toggle Haptic"></button>
+              </div>
+            </div>
+
+            <div class="settings-sliders">
+              <label class="volume-row" for="slider-gp-sfx-volume">
+                <span class="volume-label">Sound Vol</span>
+                <input id="slider-gp-sfx-volume" class="volume-range" type="range" min="0" max="100" value="85" />
+                <span id="label-gp-sfx-volume" class="volume-pct">85%</span>
+              </label>
+              <label class="volume-row" for="slider-gp-music-volume">
+                <span class="volume-label">Music Vol</span>
+                <input id="slider-gp-music-volume" class="volume-range" type="range" min="0" max="100" value="45" />
+                <span id="label-gp-music-volume" class="volume-pct">45%</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="gameplay-settings-actions">
+            <button id="btn-gp-resume" class="btn btn-success btn-jumbo" type="button">
+              <span class="ui-icon" data-icon="play" data-icon-size="16"></span>
+              <span>Resume</span>
+            </button>
+            <div class="settings-actions">
+              <button id="btn-settings-restart" class="btn btn-primary" type="button">
+                <span class="ui-icon" data-icon="restart" data-icon-size="16"></span>
+                <span>Restart</span>
+              </button>
+              <button id="btn-settings-home" class="btn btn-danger" type="button">
+                <span class="ui-icon" data-icon="home" data-icon-size="16"></span>
+                <span>Quit</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WIN / LOSS RESULT MODAL -->
+      <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+        <div class="overlay-card">
+          <div id="overlay-badge" class="overlay-icon"></div>
+          <h2 id="overlay-title">Level Complete!</h2>
+          <p id="overlay-message"></p>
+          <div id="overlay-reward" class="reward-banner">+120 Coins</div>
+          <div class="overlay-actions">
+            <button id="btn-overlay-secondary" class="btn btn-secondary" type="button">Retry</button>
+            <button id="btn-overlay-primary" class="btn btn-success" type="button">Next Level →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOAST FEEDBACK PILL -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

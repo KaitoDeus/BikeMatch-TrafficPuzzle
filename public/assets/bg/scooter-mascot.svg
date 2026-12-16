@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <!-- Soft pastel circular badge -->
+  <circle cx="64" cy="64" r="58" fill="#FFE4EE" stroke="#231F3E" stroke-width="4"/>
+  <circle cx="64" cy="64" r="50" fill="#FFF0F6"/>
+
+  <!-- Cute puff clouds behind scooter -->
+  <circle cx="22" cy="84" r="4.5" fill="#FFFFFF" stroke="#231F3E" stroke-width="2.8"/>
+  <circle cx="31" cy="89" r="6" fill="#FFFFFF" stroke="#231F3E" stroke-width="2.8"/>
+
+  <!-- Heart speech bubble -->
+  <g transform="translate(88, 18)">
+    <circle cx="13" cy="13" r="12" fill="#FFFFFF" stroke="#231F3E" stroke-width="3"/>
+    <path d="M5 21L2 26L9 23" fill="#FFFFFF" stroke="#231F3E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M13 18.5C13 18.5 7.5 14.8 7.5 10.8C7.5 8.8 9 7.5 10.7 7.5C11.8 7.5 12.6 8.1 13 9C13.4 8.1 14.2 7.5 15.3 7.5C17 7.5 18.5 8.8 18.5 10.8C18.5 14.8 13 18.5 13 18.5Z" fill="#FF4D6D"/>
+  </g>
+
+  <!-- Ground shadow -->
+  <ellipse cx="66" cy="106" rx="28" ry="6" fill="#F3C6D8"/>
+
+  <!-- Rear & Front Scooter Wheels -->
+  <circle cx="46" cy="96" r="10" fill="#3B365E" stroke="#231F3E" stroke-width="3.5"/>
+  <circle cx="46" cy="96" r="4" fill="#CBD5E1"/>
+  <circle cx="84" cy="96" r="11" fill="#3B365E" stroke="#231F3E" stroke-width="3.5"/>
+  <circle cx="84" cy="96" r="4.5" fill="#CBD5E1"/>
+
+  <!-- Blue Cartoon Scooter Body -->
+  <path d="M36 90C36 81 43 75 53 75H68L75 60H83L89 87C92 88 94 91 94 94H38C36.8 94 36 92.2 36 90Z" fill="#38BDF8" stroke="#231F3E" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Scooter Front Fender -->
+  <path d="M75 86C81 84 89 86 93 91L81 93L75 86Z" fill="#0284C7" stroke="#231F3E" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Seat -->
+  <rect x="43" y="71" width="21" height="7" rx="3.5" fill="#231F3E"/>
+
+  <!-- Rider Torso & Scarf -->
+  <path d="M44 61L34 65L39 71L49 67Z" fill="#38BDF8" stroke="#231F3E" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="49" y="57" width="22" height="17" rx="7" fill="#60A5FA" stroke="#231F3E" stroke-width="3.5"/>
+  <!-- Handlebar & Headlight -->
+  <path d="M68 62H85" stroke="#231F3E" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="84" cy="62" r="5" fill="#FDE047" stroke="#231F3E" stroke-width="3"/>
+
+  <!-- Cute Chibi Helmet & Face -->
+  <circle cx="60" cy="37" r="22" fill="#F43F5E" stroke="#231F3E" stroke-width="3.8"/>
+  <!-- Helmet Highlight -->
+  <path d="M45 25C49 20 55 18 61 18" stroke="#FDA4AF" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Helmet Ear Cup -->
+  <circle cx="42" cy="40" r="5.5" fill="#FB7185" stroke="#231F3E" stroke-width="3"/>
+  <!-- Face Opening -->
+  <rect x="47" y="27" width="27" height="23" rx="10" fill="#FFE0BD" stroke="#231F3E" stroke-width="3.2"/>
+  <!-- Big Happy Cartoon Eyes -->
+  <ellipse cx="55" cy="38" rx="2.6" ry="3.4" fill="#231F3E"/>
+  <circle cx="54.2" cy="36.8" r="1" fill="#FFFFFF"/>
+  <ellipse cx="67" cy="38" rx="2.6" ry="3.4" fill="#231F3E"/>
+  <circle cx="66.2" cy="36.8" r="1" fill="#FFFFFF"/>
+  <!-- Rosy Cheeks -->
+  <ellipse cx="51" cy="42.5" rx="2.5" ry="1.5" fill="#FB7185" fill-opacity="0.65"/>
+  <ellipse cx="70.5" cy="42.5" rx="2.5" ry="1.5" fill="#FB7185" fill-opacity="0.65"/>
+  <!-- Cheerful Smile -->
+  <path d="M58 42.5C58 45.2 64 45.2 64 42.5Z" fill="#E11D48" stroke="#231F3E" stroke-width="2.2" stroke-linejoin="round"/>
+</svg>

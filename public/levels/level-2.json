@@ -1,0 +1,36 @@
+{
+  "id": 2,
+  "name": "Level 2 · Da Nang",
+  "city": "Da Nang",
+  "subtitle": "Dragon Bridge · Southbound",
+  "bgTheme": "danang",
+  "bgLabel": "Dragon Bridge",
+  "newMechanic": "5-Color Dock & Barriers",
+  "description": "Navigate around Dragon Bridge barriers — clear front bikes South before the 7-slot dock fills!",
+  "cols": 5,
+  "rows": 5,
+  "dockCapacity": 7,
+  "obstacles": [
+    { "x": 0, "y": 0 },
+    { "x": 2, "y": 0 },
+    { "x": 4, "y": 0 },
+    { "x": 2, "y": 1 }
+  ],
+  "bikes": [
+    { "id": "b1", "color": "blue", "x": 1, "y": 0, "length": 1, "direction": "down" },
+    { "id": "b2", "color": "green", "x": 3, "y": 0, "length": 1, "direction": "down" },
+    { "id": "b3", "color": "red", "x": 0, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b4", "color": "orange", "x": 1, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b5", "color": "yellow", "x": 3, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b6", "color": "red", "x": 4, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b7", "color": "green", "x": 0, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b8", "color": "blue", "x": 1, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b9", "color": "red", "x": 2, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b10", "color": "orange", "x": 3, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b11", "color": "yellow", "x": 4, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b12", "color": "yellow", "x": 0, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b13", "color": "green", "x": 1, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b14", "color": "blue", "x": 2, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b15", "color": "orange", "x": 4, "y": 3, "length": 1, "direction": "down" }
+  ]
+}

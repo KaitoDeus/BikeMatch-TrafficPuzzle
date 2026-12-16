@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <!-- Urban Tunnel / Garage (exit mouth faces UP by default) -->
+  <rect x="6" y="10" width="52" height="48" rx="10" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+  <!-- Tunnel Mouth Opening at TOP -->
+  <path d="M16 10H48V24C48 28.4 44.4 32 40 32H24C19.6 32 16 28.4 16 24V10Z" fill="#0F172A"/>
+  <!-- Roof Arch -->
+  <rect x="10" y="24" width="44" height="30" rx="8" fill="#475569" stroke="#334155" stroke-width="2"/>
+  <line x1="16" y1="32" x2="48" y2="32" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+  <!-- Exit Arrow on Roof -->
+  <path d="M32 13L38 20H26L32 13Z" fill="#FACC15"/>
+</svg>

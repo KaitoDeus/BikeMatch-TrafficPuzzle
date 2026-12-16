@@ -1,0 +1,213 @@
+import type { BikeColor } from '../core/types.ts';
+
+const PROFILE_STORAGE_KEY = 'bike_match_player_profile_v1';
+
+export type BoosterKind = 'undo' | 'shuffle' | 'reserve' | 'magnet';
+
+export interface ScooterCardSpec {
+  id: BikeColor;
+  name: string;
+  unlockLevelIndex: number; // 0 = unlocked from start, 1 = clear Level 1, etc.
+  sprite: string;
+}
+
+export const SCOOTER_COLLECTION: ScooterCardSpec[] = [
+  {
+    id: 'blue',
+    name: 'Metro Cub 99',
+    unlockLevelIndex: 0,
+    sprite: './assets/bg/bike-rider-hero.svg',
+  },
+  {
+    id: 'red',
+    name: 'Veloce 155',
+    unlockLevelIndex: 1,
+    sprite: './assets/bikes/bike-1cell-red.svg',
+  },
+  {
+    id: 'green',
+    name: 'Apex ZX-10',
+    unlockLevelIndex: 2,
+    sprite: './assets/bikes/bike-1cell-green.svg',
+  },
+  {
+    id: 'yellow',
+    name: 'Aero Glide 160',
+    unlockLevelIndex: 3,
+    sprite: './assets/bikes/bike-1cell-yellow.svg',
+  },
+  {
+    id: 'purple',
+    name: 'Bella Cargo',
+    unlockLevelIndex: 4,
+    sprite: './assets/bikes/bike-2cell-purple.svg',
+  },
+  {
+    id: 'orange',
+    name: 'Torino Cafe',
+    unlockLevelIndex: 5,
+    sprite: './assets/bikes/bike-1cell-orange.svg',
+  },
+];
+
+export interface TeamSpec {
+  id: string;
+  name: string;
+  motto: string;
+  members: number;
+  baseScore: number;
+  badge: string;
+}
+
+export const TEAMS_CATALOG: TeamSpec[] = [
+  {
+    id: 'saigon-scooters',
+    name: 'Saigon Scooters',
+    motto: 'Fast lane riders · Daily heart gifts',
+    members: 28,
+    baseScore: 42,
+    badge: '🛵',
+  },
+  {
+    id: 'hanoi-riders',
+    name: 'Hanoi Old Quarter',
+    motto: 'Steady puzzle solvers · Zero deadlocks',
+    members: 24,
+    baseScore: 39,
+    badge: '🏮',
+  },
+  {
+    id: 'danang-coastal',
+    name: 'Danang Coastal',
+    motto: 'Weekend Streak Race champions',
+    members: 19,
+    baseScore: 35,
+    badge: '🌊',
+  },
+];
+
+export interface PlayerProfile {
+  playerName: string;
+  coins: number;
+  hearts: number;
+  maxHearts: number;
+  nextHeartAt: number | null;
+  score: number;
+  streak: number;
+  bestStreak: number;
+  claimedStreakTiers: number[];
+  clearedFiles: string[];
+  equippedScooter: BikeColor;
+  homeBackdrop: string;
+  teamId: string | null;
+  teamGiftClaimed: boolean;
+  starterBundlePurchased: boolean;
+  boosters: Record<BoosterKind, number>;
+}
+
+function createDefaultProfile(): PlayerProfile {
+  return {
+    playerName: 'Player One',
+    coins: 450,
+    hearts: 5,
+    maxHearts: 5,
+    nextHeartAt: null,
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    claimedStreakTiers: [],
+    clearedFiles: [],
+    equippedScooter: 'blue',
+    homeBackdrop: 'hanoi',
+    teamId: null,
+    teamGiftClaimed: false,
+    starterBundlePurchased: false,
+    boosters: {
+      undo: 3,
+      shuffle: 2,
+      reserve: 3,
+      magnet: 2,
+    },
+  };
+}
+
+export function loadProfile(): PlayerProfile {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!raw) return createDefaultProfile();
+    const parsed = JSON.parse(raw) as Partial<PlayerProfile>;
+    const def = createDefaultProfile();
+    return {
+      ...def,
+      ...parsed,
+      boosters: {
+        ...def.boosters,
+        ...(parsed.boosters ?? {}),
+      },
+      clearedFiles: Array.isArray(parsed.clearedFiles) ? parsed.clearedFiles : [],
+      claimedStreakTiers: Array.isArray(parsed.claimedStreakTiers)
+        ? parsed.claimedStreakTiers
+        : [],
+    };
+  } catch {
+    return createDefaultProfile();
+  }
+}
+
+export const HEART_REGEN_MS = 24 * 60 * 60 * 1000;
+
+export function syncHeartRegen(profile: PlayerProfile, nowMs = Date.now()): boolean {
+  let changed = false;
+  if (profile.hearts >= profile.maxHearts) {
+    if (profile.nextHeartAt !== null) {
+      profile.nextHeartAt = null;
+      changed = true;
+    }
+    return changed;
+  }
+
+  if (profile.nextHeartAt === null) {
+    profile.nextHeartAt = nowMs + HEART_REGEN_MS;
+    return true;
+  }
+
+  while (
+    profile.hearts < profile.maxHearts &&
+    profile.nextHeartAt !== null &&
+    profile.nextHeartAt <= nowMs
+  ) {
+    profile.hearts += 1;
+    changed = true;
+    if (profile.hearts >= profile.maxHearts) {
+      profile.nextHeartAt = null;
+    } else {
+      profile.nextHeartAt += HEART_REGEN_MS;
+    }
+  }
+  return changed;
+}
+
+export function formatHeartCooldown(nextHeartAt: number | null, nowMs = Date.now()): string {
+  if (nextHeartAt === null) return '00:00:00';
+  const remSec = Math.max(0, Math.ceil((nextHeartAt - nowMs) / 1000));
+  const hrs = Math.floor(remSec / 3600);
+  const mins = Math.floor((remSec % 3600) / 60);
+  const secs = remSec % 60;
+  return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function saveProfile(profile: PlayerProfile): void {
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+export function getStreakMultiplier(streak: number): number {
+  if (streak >= 5) return 25;
+  if (streak >= 4) return 10;
+  if (streak >= 3) return 5;
+  if (streak >= 2) return 2;
+  return 1;
+}

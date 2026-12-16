@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="440" viewBox="0 0 512 440" fill="none">
+  
+  <defs>
+    <linearGradient id="vp_paint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C4B5FD"/>
+      <stop offset="48%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#5B21B6"/>
+    </linearGradient>
+    <linearGradient id="vp_metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="45%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="vp_seat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="vp_brown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78350F"/>
+      <stop offset="100%" stop-color="#291203"/>
+    </linearGradient>
+    <radialGradient id="vp_tire" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="80%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </radialGradient>
+    <radialGradient id="vp_led" cx="0.4" cy="0.4" r="0.6">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#EAB308"/>
+    </radialGradient>
+  </defs>
+  
+  <g>
+    <circle cx="144" cy="338" r="58" fill="url(#vp_tire)"/>
+    <circle cx="144" cy="338" r="41.8" fill="none" stroke="#020617" stroke-width="3"/>
+    <circle cx="144" cy="338" r="38.3" fill="#0F172A" stroke="#E2E8F0" stroke-width="3.5"/>
+    <line x1="144" y1="338" x2="182.3" y2="338.0" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="144" y1="338" x2="155.8" y2="374.4" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="144" y1="338" x2="113.0" y2="360.5" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="144" y1="338" x2="113.0" y2="315.5" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="144" y1="338" x2="155.8" y2="301.6" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+    
+    <circle cx="144" cy="338" r="9.3" fill="url(#vp_metal)"/>
+  </g>
+  
+  <g>
+    <circle cx="376" cy="338" r="58" fill="url(#vp_tire)"/>
+    <circle cx="376" cy="338" r="41.8" fill="none" stroke="#020617" stroke-width="3"/>
+    <circle cx="376" cy="338" r="38.3" fill="#0F172A" stroke="#E2E8F0" stroke-width="3.5"/>
+    <line x1="376" y1="338" x2="414.3" y2="338.0" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="376" y1="338" x2="387.8" y2="374.4" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="376" y1="338" x2="345.0" y2="360.5" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="376" y1="338" x2="345.0" y2="315.5" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="376" y1="338" x2="387.8" y2="301.6" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+    
+    <circle cx="376" cy="338" r="9.3" fill="url(#vp_metal)"/>
+  </g>
+  <line x1="342" y1="224" x2="374" y2="338" stroke="url(#vp_metal)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M332 284 Q376 260 416 286 L402 296 Q372 278 342 292 Z" fill="url(#vp_paint)"/>
+  <!-- Cream Floorboard -->
+  <rect x="208" y="314" width="114" height="16" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <!-- Classic Rounded Vespa Body & Front Shield -->
+  <ellipse cx="174" cy="264" rx="74" ry="52" fill="url(#vp_paint)" stroke="#4C1D95" stroke-width="2"/>
+  <path d="M294 166 Q344 162 360 226 L346 312 L292 312 Z" fill="url(#vp_paint)" stroke="#4C1D95" stroke-width="2"/>
+  <!-- Rear Delivery Cargo Box -->
+  <rect x="82" y="132" width="96" height="76" rx="10" fill="#FFFBEB" stroke="#4C1D95" stroke-width="2.5"/>
+  <rect x="78" y="124" width="104" height="18" rx="6" fill="url(#vp_paint)" stroke="#4C1D95" stroke-width="2"/>
+  <!-- Brown Leather Seat -->
+  <path d="M168 196 Q208 184 246 198 L242 220 L166 218 Z" fill="url(#vp_brown)"/>
+  <!-- Round Chrome Headlight & Handlebars -->
+  <circle cx="348" cy="214" r="20" fill="url(#vp_metal)" stroke="#475569" stroke-width="1.5"/>
+  <circle cx="348" cy="214" r="14" fill="url(#vp_led)"/>
+  
+  <g>
+    <!-- Mirrors -->
+    <path d="M308 138 L282 96 L270 90" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M340 138 L366 98 L378 94" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <polygon points="254,82 282,76 286,94 258,96" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <polygon points="358,84 388,90 384,106 356,100" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <!-- Handlebars & Grips -->
+    <rect x="274" y="140" width="32" height="10" rx="5" fill="#0F172A"/>
+    <rect x="340" y="140" width="32" height="10" rx="5" fill="#0F172A"/>
+    <path d="M278 151 L302 154" stroke="url(#vp_metal)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M342 154 L366 151" stroke="url(#vp_metal)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="322" cy="144" rx="28" ry="14" fill="url(#vp_paint)"/>
+</svg>

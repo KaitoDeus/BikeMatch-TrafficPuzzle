@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <!-- 3D Beveled App Icon Backdrop -->
+    <radialGradient id="bg3d" cx="32" cy="18" r="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="52%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </radialGradient>
+    <linearGradient id="rimGold3d" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="45%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+
+    <!-- 3D Glossy Clearcoat Paint & Cream Gradients -->
+    <radialGradient id="redBody3d" cx="26" cy="24" r="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCA5A5"/>
+      <stop offset="28%" stop-color="#EF4444"/>
+      <stop offset="75%" stop-color="#B91C1C"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </radialGradient>
+    <radialGradient id="redHead3d" cx="27" cy="15" r="15" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCA5A5"/>
+      <stop offset="35%" stop-color="#EF4444"/>
+      <stop offset="85%" stop-color="#B91C1C"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </radialGradient>
+    <linearGradient id="cream3d" x1="25" y1="26" x2="39" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#D97706" stop-opacity="0.75"/>
+    </linearGradient>
+    <radialGradient id="chrome3d" cx="0.35" cy="0.3" r="0.7">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </radialGradient>
+    <radialGradient id="eyeSclera3d" cx="0.38" cy="0.32" r="0.68">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </radialGradient>
+    <radialGradient id="headlight3d" cx="0.38" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </radialGradient>
+    <radialGradient id="floorShadow" cx="32" cy="54" rx="18" ry="5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#020617" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Outer 3D Squircle Shell -->
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#bg3d)" stroke="url(#rimGold3d)" stroke-width="3.2"/>
+  <!-- Top Inner Glass Specular Lip -->
+  <path d="M18 6H46C52 6 58 11 58 18V19C58 12 52 8 46 8H18C12 8 6 12 6 19V18C6 11 12 6 18 6Z" fill="#FFFFFF" opacity="0.28"/>
+
+  <!-- Contact Shadow on Road -->
+  <ellipse cx="32" cy="54" rx="17" ry="4.5" fill="url(#floorShadow)"/>
+
+  <!-- 3D Tire -->
+  <rect x="26.5" y="45" width="11" height="11" rx="5.5" fill="#0F172A"/>
+  <rect x="28.5" y="47" width="3" height="6" rx="1.5" fill="#334155"/>
+
+  <!-- 3D Front Fender with Specular Highlight -->
+  <path d="M21 47C21 40.5 26 37.5 32 37.5C38 37.5 43 40.5 43 47H21Z" fill="url(#redBody3d)"/>
+  <ellipse cx="29" cy="41.5" rx="5.5" ry="1.8" fill="#FFFFFF" opacity="0.35"/>
+
+  <!-- 3D Sculpted Vespa Front Apron -->
+  <path d="M19.5 26C19.5 22.5 25 20.5 32 20.5C39 20.5 44.5 22.5 44.5 26L42.5 42.5C42.5 45.5 37.5 46.5 32 46.5C26.5 46.5 21.5 45.5 21.5 42.5L19.5 26Z" fill="url(#redBody3d)"/>
+  <!-- Apron Cream Center Stripe -->
+  <path d="M26 25.5H38L36.5 42.5C36.5 44 34.5 44.5 32 44.5C29.5 44.5 27.5 44 27.5 42.5L26 25.5Z" fill="url(#cream3d)"/>
+  <!-- Left Glossy Rim Highlight -->
+  <path d="M21.5 27.5C22.5 25 24 24 25.5 24.5L24.5 41.5C23.5 41 22.5 39 21.5 27.5Z" fill="#FFFFFF" opacity="0.22"/>
+
+  <!-- 3D Chrome Headlight Bezel & Glowing Lens -->
+  <circle cx="32" cy="35.5" r="5.5" fill="url(#chrome3d)"/>
+  <circle cx="32" cy="35.5" r="4.1" fill="url(#headlight3d)"/>
+
+  <!-- 3D Chrome Mirror Stalks & Spherical Mirrors -->
+  <path d="M17.5 16L12.5 11.5M46.5 16L51.5 11.5" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="11.8" cy="11" r="3.4" fill="url(#chrome3d)"/>
+  <circle cx="52.2" cy="11" r="3.4" fill="url(#chrome3d)"/>
+
+  <!-- 3D Handlebar Grips -->
+  <rect x="12" y="18.5" width="8" height="4.2" rx="2.1" fill="#1E293B"/>
+  <rect x="44" y="18.5" width="8" height="4.2" rx="2.1" fill="#1E293B"/>
+
+  <!-- Clear Curved 3D Windshield -->
+  <path d="M21 17C21 10.5 25.5 8 32 8C38.5 8 43 10.5 43 17H21Z" fill="#E0F2FE" opacity="0.38"/>
+  <path d="M23 14C24.5 10.5 27 9.5 30 9.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- 3D Upper Headlight Cowl + Expressive Pixar Eyes -->
+  <rect x="18.5" y="14.5" width="27" height="14" rx="7" fill="url(#redHead3d)"/>
+  <ellipse cx="32" cy="16.5" rx="9" ry="1.8" fill="#FFFFFF" opacity="0.25"/>
+
+  <circle cx="26.8" cy="21" r="5.1" fill="url(#eyeSclera3d)"/>
+  <circle cx="37.2" cy="21" r="5.1" fill="url(#eyeSclera3d)"/>
+  <circle cx="27.5" cy="21.3" r="2.6" fill="#0F172A"/>
+  <circle cx="37.9" cy="21.3" r="2.6" fill="#0F172A"/>
+  <circle cx="28.4" cy="20.1" r="1.05" fill="#FFFFFF"/>
+  <circle cx="38.8" cy="20.1" r="1.05" fill="#FFFFFF"/>
+</svg>

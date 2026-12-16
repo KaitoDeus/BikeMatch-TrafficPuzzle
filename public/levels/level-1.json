@@ -1,0 +1,29 @@
+{
+  "id": 1,
+  "name": "Level 1 · Hanoi",
+  "city": "Hanoi",
+  "subtitle": "Old Quarter Lanes · Southbound",
+  "bgTheme": "hanoi",
+  "bgLabel": "Hoan Kiem Lake",
+  "newMechanic": "Southbound Lanes & Barriers",
+  "description": "All bikes ride South! Tap unblocked bikes in front to clear the lane and match 3.",
+  "cols": 4,
+  "rows": 4,
+  "dockCapacity": 7,
+  "obstacles": [
+    { "x": 0, "y": 0 },
+    { "x": 1, "y": 0 },
+    { "x": 3, "y": 0 }
+  ],
+  "bikes": [
+    { "id": "b1", "color": "red", "x": 1, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b2", "color": "blue", "x": 2, "y": 0, "length": 1, "direction": "down" },
+    { "id": "b3", "color": "yellow", "x": 0, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b4", "color": "red", "x": 2, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b5", "color": "blue", "x": 3, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b6", "color": "red", "x": 0, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b7", "color": "yellow", "x": 1, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b8", "color": "blue", "x": 2, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b9", "color": "yellow", "x": 3, "y": 2, "length": 1, "direction": "down" }
+  ]
+}

@@ -1,0 +1,83 @@
+name: Auto Pull Request Bot
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  auto-pr:
+    name: Open Pull Request to main
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create or update Pull Request
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const headBranch = context.ref.replace('refs/heads/', '');
+            const baseBranch = 'main';
+
+            const { data: existingPRs } = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${headBranch}`,
+              base: baseBranch,
+            });
+
+            if (existingPRs.length > 0) {
+              const pr = existingPRs[0];
+              core.info(`Open PR #${pr.number} already exists: ${pr.html_url}`);
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pr.number,
+                body: `🤖 **Auto PR Bot:** New commits pushed to \`${headBranch}\` (\`${context.sha.slice(0, 7)}\`). CI checks are running.`,
+              });
+              return;
+            }
+
+            const commitMsg = context.payload.head_commit?.message || headBranch;
+            const title = commitMsg.split('\n')[0].slice(0, 120);
+
+            const body = [
+              `## Automated Pull Request`,
+              ``,
+              `- **Source branch:** \`${headBranch}\``,
+              `- **Target branch:** \`${baseBranch}\``,
+              `- **Latest commit:** \`${context.sha}\``,
+              ``,
+              `### Verification Checklist`,
+              `- [ ] \`npm run build\` passes without TypeScript/Vite errors`,
+              `- [ ] \`npm run solve\` reports \`SOLVABLE\` for all levels and \`PASS\` on invariants`,
+              ``,
+              `_Opened automatically by the Bike Match Auto PR Bot._`,
+            ].join('\n');
+
+            const { data: createdPR } = await github.rest.pulls.create({
+              owner,
+              repo,
+              title,
+              head: headBranch,
+              base: baseBranch,
+              body,
+            });
+
+            core.info(`Created PR #${createdPR.number}: ${createdPR.html_url}`);
+
+            try {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: createdPR.number,
+                labels: ['auto-pr'],
+              });
+            } catch (err) {
+              core.info(`Skipping label 'auto-pr' (may not exist yet): ${err.message}`);
+            }

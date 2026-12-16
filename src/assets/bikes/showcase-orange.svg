@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="440" viewBox="0 0 512 440" fill="none">
+  
+  <defs>
+    <linearGradient id="cf_paint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="48%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="cf_metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="45%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="cf_seat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="cf_brown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78350F"/>
+      <stop offset="100%" stop-color="#291203"/>
+    </linearGradient>
+    <radialGradient id="cf_tire" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="80%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </radialGradient>
+    <radialGradient id="cf_led" cx="0.4" cy="0.4" r="0.6">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#EAB308"/>
+    </radialGradient>
+  </defs>
+  
+  <g>
+    <circle cx="126" cy="330" r="72" fill="url(#cf_tire)"/>
+    <circle cx="126" cy="330" r="51.8" fill="none" stroke="#020617" stroke-width="3"/>
+    <circle cx="126" cy="330" r="47.5" fill="#0F172A" stroke="#E2E8F0" stroke-width="3.5"/>
+    <line x1="126" y1="330" x2="173.5" y2="330.0" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="126" y1="330" x2="164.4" y2="357.9" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="126" y1="330" x2="140.7" y2="375.2" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="126" y1="330" x2="111.3" y2="375.2" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="126" y1="330" x2="87.6" y2="357.9" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="126" y1="330" x2="78.5" y2="330.0" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="126" y1="330" x2="87.6" y2="302.1" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="126" y1="330" x2="111.3" y2="284.8" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="126" y1="330" x2="140.7" y2="284.8" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="126" y1="330" x2="164.4" y2="302.1" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="126" cy="330" r="31.7" fill="none" stroke="#94A3B8" stroke-width="5" stroke-dasharray="4 3"/>
+       <circle cx="126" cy="330" r="25.9" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+    <circle cx="126" cy="330" r="11.5" fill="url(#cf_metal)"/>
+  </g>
+  
+  <g>
+    <circle cx="388" cy="332" r="70" fill="url(#cf_tire)"/>
+    <circle cx="388" cy="332" r="50.4" fill="none" stroke="#020617" stroke-width="3"/>
+    <circle cx="388" cy="332" r="46.2" fill="#0F172A" stroke="#E2E8F0" stroke-width="3.5"/>
+    <line x1="388" y1="332" x2="434.2" y2="332.0" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="388" y1="332" x2="425.4" y2="359.2" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="388" y1="332" x2="402.3" y2="375.9" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="388" y1="332" x2="373.7" y2="375.9" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="388" y1="332" x2="350.6" y2="359.2" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="388" y1="332" x2="341.8" y2="332.0" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="388" y1="332" x2="350.6" y2="304.8" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="388" y1="332" x2="373.7" y2="288.1" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="388" y1="332" x2="402.3" y2="288.1" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/><line x1="388" y1="332" x2="425.4" y2="304.8" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="388" cy="332" r="30.8" fill="none" stroke="#94A3B8" stroke-width="5" stroke-dasharray="4 3"/>
+       <circle cx="388" cy="332" r="25.2" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+    <circle cx="388" cy="332" r="11.2" fill="url(#cf_metal)"/>
+  </g>
+  <line x1="342" y1="184" x2="386" y2="332" stroke="url(#cf_metal)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M340 264 Q388 242 430 268 L414 278 Q384 260 350 274 Z" fill="url(#cf_paint)"/>
+  <!-- Exposed Matte Engine Block & Trellis Frame -->
+  <rect x="206" y="218" width="114" height="92" rx="14" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+  <path d="M180 204 L240 264 L318 202 L264 196 Z" fill="none" stroke="#DC2626" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Twin Chrome Exhausts -->
+  <path d="M104 306 L224 282 L230 302 L110 326 Z" fill="url(#cf_metal)" stroke="#475569" stroke-width="1.5"/>
+  <!-- Muscular Cafe Fuel Tank & Tail Hump -->
+  <path d="M214 192 Q272 146 336 184 L322 216 L216 214 Z" fill="url(#cf_paint)" stroke="#7C2D12" stroke-width="2"/>
+  <path d="M88 186 Q128 156 164 188 L158 212 L88 208 Z" fill="url(#cf_paint)" stroke="#7C2D12" stroke-width="2"/>
+  <path d="M150 188 L224 192 L222 214 L150 212 Z" fill="url(#cf_brown)"/>
+  <!-- Round Chrome Halo Headlight -->
+  <circle cx="358" cy="186" r="24" fill="url(#cf_metal)" stroke="#334155" stroke-width="2"/>
+  <circle cx="358" cy="186" r="18" fill="url(#cf_led)"/>
+  
+  <g>
+    <!-- Mirrors -->
+    <path d="M320 156 L294 114 L282 108" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M352 156 L378 116 L390 112" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <polygon points="266,100 294,94 298,112 270,114" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <polygon points="370,102 400,108 396,124 368,118" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <!-- Handlebars & Grips -->
+    <rect x="286" y="158" width="32" height="10" rx="5" fill="#0F172A"/>
+    <rect x="352" y="158" width="32" height="10" rx="5" fill="#0F172A"/>
+    <path d="M290 169 L314 172" stroke="url(#cf_metal)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M354 172 L378 169" stroke="url(#cf_metal)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

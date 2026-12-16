@@ -1,0 +1,121 @@
+# Nhật ký dùng AI (AI Usage Log)
+
+> Ghi nhận đầy đủ các công việc có sử dụng AI, những điểm AI làm sai/chưa đủ và cách kiểm tra, sửa lại trong suốt quá trình phát triển **Bike Match – Traffic Puzzle**.
+
+## Bảng tóm tắt (theo mẫu yêu cầu, 5–15 dòng)
+
+| Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
+| :--- | :--- | :--- | :--- |
+| Khởi tạo dự án & cấu hình build | Antigravity | Sinh `package.json`, `tsconfig.json`, `vite.config.ts` và khung thư mục | Chuyển dữ liệu màn vào `public/levels/` thay vì `levels/` ở root để `vite build` tự copy vào `dist/`; thêm `@types/node` cho CLI solver |
+| Chọn lọc & mở rộng bộ AI Skills (`85` skills) | Antigravity | Import toàn bộ `gamedev-skills/awesome-gamedev-agent-skills` (`82` skills + `router`) và `pixijs/pixijs-skills` (`pixijs`, `pixijs-sound`) vào `.agents/skills/` | Khai báo quy tắc khóa engine Web TypeScript + HTML5 Canvas 2D trong `AGENTS.md` và `CLAUDE.md` để `router` chọn đúng nhóm skill Web/Disciplines/Workflows, không trộn API của Unity/Godot/Unreal |
+| Tạo SVG Assets, Design System & Prototypes | Antigravity | Tạo SVG xe 1 ô/2 ô, barrier, garage, `tokens.css`, `design-system.html` và 9 màn `prototypes.html` | Sửa `url('/assets/...')` trong CSS thành SVG data-URI để không lỗi đường dẫn khi deploy subpath; bổ sung `rollupOptions.input` đa trang |
+| Sửa lỗi xoay 90° xe dài 2 ô trên Canvas | Antigravity | Viết `SpriteSheetManager.drawSprite` xoay ảnh theo hướng `up/down/left/right` | Bản đầu truyền `worldWidth, worldHeight` sau khi `ctx.rotate(±90°)` làm xe Cargo 2 ô nằm ngang bị bẹp sai tỉ lệ; sửa lại truyền kích thước local trước khi xoay và bổ sung đủ 6 màu SVG xe 2 ô |
+| Sửa lỗi logic màn chơi không thể thua (Dirichlet) | Antigravity | Sinh 5 màn mẫu ban đầu (6–9 xe, chỉ dùng 2–3 màu với khay 7 ô) | Phát hiện lỗi toán học: với ≤3 màu thì khay tối đa chỉ chứa `3×2 = 6 < 7` xe trước khi tự ghép 3 nên **không bao giờ thua được**; thiết kế lại Màn 2–5 dùng 5–6 màu (15–24 xe) |
+| Nâng cấp Core Engine (`garages` & `deadlock`) | Antigravity | Viết `applyTap`, `findBlocker`, cơ chế hầm xe xuất tuần tự và kiểm tra thắng/thua | Bổ sung kiểm tra thua do `deadlock` (khi trên bàn còn xe nhưng không xe nào có đường thoát) và giữ bất biến dữ liệu (immutable clone) cho Undo |
+| Tối ưu thuật toán Level Solver & Gợi ý | Antigravity | Viết BFS thuần duyệt không gian trạng thái trong `solve.ts` | BFS thuần bị bùng nổ trạng thái $O(2^N)$ ở màn 21–24 xe (chạm trần 50.000 trạng thái báo sai `UNSOLVABLE`); sửa sang băm chuẩn hóa multiset khay + Heuristic Best-First Search giải màn 24 xe trong <5ms |
+| Cân bằng đường cong độ khó 5 màn | Antigravity | Đề xuất bố cục 5 màn tăng dần theo số lượng xe và cơ chế mới | Chạy Monte Carlo 500 lượt ngẫu nhiên phát hiện Màn 4 (`0.0%`) khó hơn Màn 5 (`0.8%`); cân chỉnh lại màu và hàng đợi hầm xe để cả 3 chỉ số (`minMoves`, `peakDock`, `randomWinRate`) đơn điệu chặt từ Màn 1 đến Màn 5 |
+| Đồng bộ Animation bay vào khay & nổ Ghép 3 | Antigravity | Viết `GameCanvasView` vẽ đường bay Bezier từ bàn chơi xuống khay 7 ô | Tránh lỗi khay xóa bộ 3 trước khi xe thứ 3 bay tới nơi: thêm `MatchSequenceAnim` giữ ảnh khay cho tới đúng khoảnh khắc xe thứ 3 chạm ô rồi mới nổ hạt & phát âm thanh hợp âm |
+| Thiết kế Background Cartoon hoạt hình (Kids & Adults) | Antigravity | Vẽ vector `cartoon-city-scene.svg`, `scooter-mascot.svg` và công viên/vạch qua đường quanh bàn chơi trên Canvas | Giữ bối cảnh hoạt hình pastel tươi vui ở vùng ngoại vi nhưng giữ nguyên nền nhựa đường tối `#2D333B` trong lòng lưới để không làm giảm độ tương phản của 6 màu xe; dùng import tương đối `src/assets/` để Vite tự đóng gói chuẩn subpath |
+| Mở rộng khung hình `100dvh` & tích hợp 9 màn vào game chính | Antigravity | Kéo dãn viewport trung tâm (`clamp(540px, 68vh, 680px) × 100dvh`), co giãn Canvas bằng `ResizeObserver` và đưa cả 9 màn + 4 Booster vào `index.html` | Ban đầu AI thay nền hai bên màn hình bằng gạch đá tối màu giống ảnh mẫu *Cards of the Undead*; sửa lại giữ nguyên nền thị trấn hoạt hình `cartoon-city-scene.svg` tươi sáng ở ngoài hai cánh và dùng nền chuyển sắc pastel khớp bầu trời–bãi cỏ bên trong khung game để không bị lặp hình |
+| Nâng cấp màn hình Loading (Splash) phong cách hoàng hôn tốc độ | Antigravity (Nano Banana) | Sinh artwork dọc `9:16` (`splash-bg.jpg`) lấy cảm hứng từ bố cục *Bae On My Bike* và tạo SVG logo `BIKE MATCH` vàng viền nâu đậm có cánh tốc độ | Yêu cầu AI sinh ảnh **không chứa chữ/số** để tránh lỗi chính tả raster, sau đó ghép logo vector SVG `BIKE MATCH` sắc nét lên vùng trời 28% phía trên |
+| Thay thế emoji hệ thống bằng bộ SVG Cartoon Icons & gỡ link nội bộ | Antigravity | Tạo `src/ui/icons.ts` gồm 29 icon SVG viền mực `#231F3E` đồng bộ cho toàn bộ menu, HUD, boosters, modal và bottom nav | Xoá các liên kết `Xem Design System` / `9-Screen Reference` khỏi modal Cài Đặt trong game, sửa `.settings-actions` sang flex để nút `Tiếp tục` ở Trang chủ giãn đều đẹp |
+| Chuẩn hóa tiếng Anh toàn game & nền sân phố đặc 100% + Hero chuyển động | Antigravity | Tạo `home-plaza-scene.svg` (100% opaque), `bike-rider-hero.svg` kích thước lớn kèm CSS keyframe chuyển động trên sân Home, dịch toàn bộ UI/levels/labels sang tiếng Anh | Bỏ lớp nền bán trong suốt của `.game-viewport` để không nhìn xuyên ra background tối bên ngoài; bỏ khung tròn nhỏ nhốt mascot để phóng to xe máy + người lái trực tiếp trên mặt sân |
+| Nâng cấp Home 3D Realistic, nút bấm bevel & Loading bar real-time | Antigravity (Nano Banana) | Sinh cảnh Home 3D PBR (`home-hero-3d.jpg`) tỷ lệ người thật có độ phủ bóng, nâng cấp bevel highlight cho các nút bấm và thanh Loading tự chạy 0%→100% vào Home | Bỏ nút `START GAME` và dòng chữ `Ready! 5 levels loaded.`, thay bằng `runRealtimeLoadingBar()` đồng bộ với quá trình nạp asset; thêm đổ bóng AO & glossy highlight cho xe trên Canvas |
+| Chuyển Home sang Scooter 3D Pixar có mắt + chuyển động giống game gốc | Antigravity (Nano Banana) | Sinh `home-hero-3d.jpg` dạng scooter 3D dễ thương có đôi mắt to biểu cảm trên sân gạch và thêm chuyển động nhún động cơ, mây trôi, vệt sáng lướt trên nút Play | Loại bỏ hình người thật gây lệch phong cách puzzle casual; giữ nhịp nhún động cơ + CTA sheen + mây trôi mượt mà 60fps bằng CSS GPU transforms |
+| Dựng Model Xe Máy 3D thật bằng Three.js trên sân phố sạch | Antigravity (Three.js + Nano Banana) | Tạo `home-bike-3d.ts` (vật liệu PBR `MeshPhysicalMaterial` clearcoat, đôi mắt 3D chớp & liếc mắt, biến thể thùng Cargo, bóng đổ `ShadowMaterial`, kéo xoay 3D) đặt trên nền phố sạch `home-hero-3d.jpg` | Thay thế ảnh xe máy tĩnh có miệng há kỳ dị bằng model 3D thật đổi màu trực tiếp khi chọn 6 mẫu xe ở Trang chủ & Garage |
+| Bổ sung thư viện 3D & 2D (`three`, `pixi.js`, `gsap`) để tùy biến | Antigravity | Cài đặt `three` (`r187`), `pixi.js` (`v8.23`), `gsap` (`v3.15`) + `@types/three` và tạo `three-stage.ts`, `pixi-stage.ts` | Kiểm tra `tsc && vite build` và chuẩn hóa `app.init()` async (PixiJS v8) + `PCFSoftShadowMap` (Three.js r187) theo đúng skill trong `.agents/skills/` |
+
+---
+
+## Chi tiết các vấn đề kỹ thuật & cách giải quyết
+
+### Vấn đề 1: Vite build static không copy thư mục `levels/` nếu đặt ở root
+- **Hiện tượng:** Bản `vite dev` fetch `./levels/manifest.json` bình thường, nhưng bản `vite build` xuất ra `dist/` bị thiếu dữ liệu màn.
+- **Cách sửa & kiểm chứng:** Đặt toàn bộ dữ liệu tại `public/levels/` để dùng chung 1 nguồn duy nhất cho `vite dev`, `vite build` (`dist/levels/`) và `npm run solve`.
+
+### Vấn đề 2: Đường dẫn `/assets/...` tuyệt đối trong CSS và thiếu cấu hình multi-page
+- **Hiện tượng:** Đường dẫn bắt đầu bằng `/` bị lỗi 404 khi host dưới thư mục con trên GitHub Pages / itch.io.
+- **Cách sửa & kiểm chứng:** Chuyển nền lặp sang SVG data-URI trong `src/style.css` và khai báo đủ 3 trang (`index.html`, `design-system.html`, `prototypes.html`) trong `vite.config.ts`.
+
+### Vấn đề 3: Lỗi toán học khiến các màn AI sinh ban đầu "không thể thua"
+- **Hiện tượng:** 5 màn mẫu đầu tiên AI sinh chỉ có 6–9 xe và tối đa 3 màu, chạy `solve` ra `SOLVABLE` nhưng khi chơi thử bấm bừa kiểu gì cũng thắng.
+- **Nguyên nhân:** Khay có sức chứa 7 ô và cứ 3 xe cùng màu tự xóa (mỗi màu tồn tại tối đa 2 xe trong khay). Với 3 màu, số ô chiếm tối đa là `3 × 2 = 6 < 7`, nên không bao giờ chạm ngưỡng thua 7 ô.
+- **Cách sửa & kiểm chứng:** Giữ 3 màu ở duy nhất **Màn 1** (làm màn hướng dẫn an toàn `randomWinRate = 100%`), và nâng **Màn 2–5** lên 5–6 màu (15 → 18 → 21 → 24 xe) đan chéo nhau.
+
+### Vấn đề 4: Xe Cargo dài 2 ô bị méo tỉ lệ khi xoay ngang và thiếu màu asset
+- **Hiện tượng:** Xe 2 ô (`64×128`) khi hướng `left`/`right` bị vẽ dẹt ngang hoặc không hiện hình nếu dùng màu ngoài màu tím.
+- **Nguyên nhân:** Truyền kích thước khung bao thế giới (`2 ô × 1 ô`) vào `ctx.drawImage` sau lệnh `ctx.rotate(±90°)` khiến trục X/Y bị đảo ngược; đồng thời thư mục `public/assets/bikes/` ban đầu chỉ có `bike-2cell-purple.svg`.
+- **Cách sửa & kiểm chứng:** Luôn truyền kích thước hệ tọa độ cục bộ trước xoay (`localW = 1 ô`, `localH = length ô`) vào `SpriteSheetManager`, và tạo đủ 6 file SVG `bike-2cell-{color}.svg` + `garage.svg`.
+
+### Vấn đề 5: Bùng nổ không gian trạng thái ở Solver & Đảo ngược độ khó Màn 4 – Màn 5
+- **Hiện tượng:** Với màn 21–24 xe, BFS theo chiều rộng thuần túy duyệt hàng chục nghìn nhánh nông trước khi chạm độ sâu 24; ngoài ra bản nháp đầu của Màn 4 có tỷ lệ thắng ngẫu nhiên `0.0%` trong khi Màn 5 là `0.8%`.
+- **Nguyên nhân:** Trong Bike Match, mọi lời giải thắng của màn `N` xe đều có đúng `minMoves = N` bước (mỗi lần chạm rút vĩnh viễn 1 xe), nên BFS thuần không mang lại lợi thế đường ngắn hơn mà gây nghẽn bộ nhớ.
+- **Cách sửa & kiểm chứng:** Chuẩn hóa khóa trạng thái (`sortedBikeIds | garageLengths | sortedDockColorCounts`) kết hợp hàng đợi ưu tiên Heuristic (`src/core/solver.ts`), giúp giải màn 24 xe chỉ với `~379` trạng thái (<5ms, đủ nhanh để chạy trực tiếp nút **💡 Gợi ý** trên trình duyệt). Sau đó cân chỉnh lại Màn 4 (21 xe, `2.2%`) và Màn 5 (24 xe, `0.6%`) để đường cong độ khó tăng đều qua cả 5 màn.
+
+
+### 7. Đồng bộ giao diện toàn bộ màn chơi & loại bỏ nền 2D lọt xuyên qua các trang phụ
+- **Vấn đề gặp phải:** Các màn hình phụ (`Shop`, `Leaderboard`, `Teams`, `Garage`, `Streak Race`) và màn `Gameplay` trước đó để nền trong suốt nên lộ hình nền 2D phẳng `home-plaza-scene.svg` của `.game-viewport` ở nửa dưới màn hình, tạo khoảng trống và lệch tông với màn `Home` 3D; ngoài ra thẻ bài/bục xếp hạng vẫn dùng viền đen comic dày và chữ trắng/xám trên modal tối bị đè màu.
+- **Cách sửa & kiểm chứng:** Tách nền cho từng màn (`src/style.css`): xóa `home-plaza-scene.svg` khỏi `.game-viewport`, phủ nền gradient cobalt/indigo/amber toàn chiều cao kèm họa tiết chấm sáng cho từng trang phụ và nền xanh sâu cho `Gameplay`; nâng cấp toàn bộ card, bục podium (#1 Gold / #2 Silver / #3 Bronze trong `src/main.ts`), khung xem xe Garage (`.scooter-preview-box`, `.is-equipped`), và sửa độ tương phản chữ/badge trong `.overlay-card`. Chạy `npm run build` và `npm run solve` đều pass sạch.
+
+### 8. Căn chỉnh kích thước và vị trí model 3D trên mặt đường Home Plaza
+- **Vấn đề gặp phải:** Model xe 3D Three.js (`HomeBike3DStage`) ở màn `Home` bị to quá khổ và đặt cao hơn mặt đường gạch (`y=0` nằm giữa khung hình).
+- **Cách sửa & kiểm chứng:** Thu nhỏ `rootGroup` xuống `0.68` (`src/render/home-bike-3d.ts`), đẩy camera lùi nhẹ (`z=5.85`, `y=1.65`) và nâng `lookAt` lên `(0, 1.05, 0)` để bánh xe cùng bóng đổ (`ShadowMaterial` opacity `0.44`) hạ xuống nằm gọn trên mặt đường đá của `home-hero-3d.jpg`. Chạy `npm run build` và `npm run solve` đều pass.
+
+### 9. Tích hợp Tailwind CSS v4 vào Vite & phân lớp CSS
+- **Mục tiêu:** Chuyển hệ thống styling sang **Tailwind CSS v4** (`tailwindcss` + `@tailwindcss/vite`) để tối ưu viết/mở rộng UI nhanh hơn và tự động tree-shake CSS.
+- **Cách triển khai:** Khai báo `tailwindcss()` trong `vite.config.ts`, thêm `@import "tailwindcss";` và `@theme` (`--font-sans: 'Fredoka'`) trong `src/style.css`, bọc CSS reset trong `@layer base` và toàn bộ nút/thẻ 3D trong `@layer components` (`src/style.css`, `src/ui/tokens.css`) để utility classes của Tailwind hoạt động đúng độ ưu tiên mà không ảnh hưởng Canvas 2D (`game-view.ts`) hay Three.js (`home-bike-3d.ts`).
+
+### 10. Loại bỏ nền AI Slop & hiệu ứng zoom nền Home, nâng cấp độ realistic 3D cho xe
+- **Vấn đề gặp phải:** Ảnh nền `home-hero-3d.jpg` mang cảm giác AI slop và có animation zoom in/out (`home-engine-idle`); bề mặt xe 3D còn thiếu texture/phản chiếu môi trường và bóng tiếp đất chưa đủ sát.
+- **Cách sửa & kiểm chứng:** Thay nền Home (`src/style.css`) bằng bầu trời tĩnh sạch sẽ (bỏ hoàn toàn `home-hero-3d.jpg` và `@keyframes home-engine-idle`). Trong `src/render/home-bike-3d.ts`, tích hợp `RoomEnvironment` + `PMREMGenerator` để tạo phản chiếu PBR lên sơn `clearcoat`/chrome/kính; thêm procedural `CanvasTexture` (lát đá mặt đường + bump map, vân lốp xe, vân da yên, bóng đổ tiếp đất AO), bật `PCFSoftShadowMap` `2048x2048` + `antialias: true` + `anisotropy`, đặt bánh xe tại `y = 0` sát mặt đường 3D. Chạy `npm run build` và `npm run solve` đều pass.
+
+### 11. Dựng thành phố 3D toàn màn hình & mặt đường nhựa thực tế phía sau xe
+- **Vấn đề gặp phải:** Khung `.home-3d-stage` cũ bị cắt hình chữ nhật ở rìa và nền gạch trắng quá sáng tạo cảm giác nhựa.
+- **Cách sửa & kiểm chứng:** Đưa `.home-3d-stage` thành full-bleed toàn màn hình `Home` (`position: absolute; inset: 0;` trong `index.html` & `src/style.css`), dựng lại cảnh thành phố 3D trong `src/render/home-bike-3d.ts` gồm mặt đường nhựa nhám (`roughness: 0.94`, `envMapIntensity: 0.14`, bump hạt đá), vạch kẻ đường, vỉa hè + bó vỉa bê tông, dãy tòa nhà với texture cửa sổ kính phản chiếu bầu trời, tháp chân trời, cây xanh và đèn đường trong lớp sương mù chiều sâu (`THREE.Fog`). Chạy `npm run build` và `npm run solve` đều pass.
+
+### 12. Mô phỏng dãy phố sắc màu 3D theo tranh minh họa tham khảo
+- **Mục tiêu:** Thay dãy nhà tông xám trung tính bằng dãy phố cửa hàng rực rỡ sắc màu (tím, đỏ, vàng, xanh cốm, cam, hồng, cửa cuốn xanh/vàng) kèm bầu trời xanh mây trắng, tháp cao tầng ở xa, dây điện bắc ngang, thùng rác vỉa hè và viền nét `EdgesGeometry` trong `src/render/home-bike-3d.ts`.
+- **Kiểm chứng:** `npm run build` và `npm run solve` đều pass.
+
+### 13. Nâng cấp Loading Screen với 3 xe đua cùng nhau & chữ `BIKE MATCH` cỡ lớn
+- **Yêu cầu:** Dùng model scooter 3D dễ thương với 2 mắt đặt trên cụm đèn pha/tay lái (không đặt ở mặt nạ), thêm 2 xe đua cùng (xanh dương, vàng), phóng to chữ `BIKE MATCH`, bỏ `TRAFFIC PUZZLE`, tăng thanh loading 50% và sửa lỗi cắt đầu chữ `BIKE`.
+- **Cách sửa & kiểm chứng:** Gen artwork mới (`src/assets/splash-bg.jpg`), chỉnh `viewBox="0 0 420 164"` & `font-size="76/78"` (`Fredoka`) trong `index.html`, tăng `.splash-bar-track` (`21px`) & `.splash-label/.splash-percent` (`19.5px`) trong `src/style.css`. Chạy `npm run build` và `npm run solve` đều pass.
+
+### 14. Nâng cấp tạo hình model scooter 3D khớp 1:1 với nhân vật ở Loading Screen
+- **Mục tiêu:** Biến model xe 3D ở màn `Home` (`src/render/home-bike-3d.ts`) giống với chiếc Vespa dễ thương trong `splash-bg.jpg`.
+- **Chi tiết đã dựng thêm:**
+  - Cụm đầu/đèn pha: mắt có mí sơn trùng màu thân, tròng nâu ấm + con ngươi, miệng cười tươi ngay dưới mắt, kính chắn gió cao có thanh nẹp chrome, tay phanh chrome.
+  - Yếm trước (`ExtrudeGeometry` vát bo): dải kem chính giữa, lưới còi 3 thanh ngang chrome và 2 đèn xi-nhan dọc hai bên (bỏ đèn tròn thô cũ).
+  - Mâm xe 5 chấu hợp kim, phuộc trước chrome, mào chắn bùn, tay xách sau chrome, mang cá tản nhiệt 3 khe và ốp pô chống bỏng.
+- **Kiểm chứng:** `npm run build` và `npm run solve` đều pass.
+
+### 15. Khôi phục model 3D cũ & xóa nụ cười trên ảnh Loading Screen
+- **Yêu cầu:** Giữ lại model 3D cũ trên Home (`src/render/home-bike-3d.ts`) và xóa nụ cười ở 3 xe trên ảnh Loading, chỉ giữ lại đôi mắt.
+- **Cách sửa & kiểm chứng:** Khôi phục `src/render/home-bike-3d.ts` về bản sạch ban đầu (không miệng, đèn tròn ở yếm, vị trí `z = -1.65`, không tự xoay qua lại) và cập nhật `src/assets/splash-bg.jpg` từ bản đã xóa miệng. Chạy `npm run build` và `npm run solve` đều pass.
+
+### 16. Bỏ kéo 360 độ, thêm màn Journey chọn 5 thành phố Việt Nam & nền thành phố buổi sáng
+- **Yêu cầu:** Bỏ thao tác nắm chuột kéo xoay 360 độ ở xe 3D; bỏ hàng nút chọn `Lv.1..Lv.5` ở Home; bấm trực tiếp vào chiếc xe để mở màn **Vietnam Journey** chọn màn 1–5 theo tên 5 thành phố lớn của Việt Nam (Hanoi, Da Nang, Hue, Nha Trang, Ho Chi Minh City); nâng cấp nền sau xe thành bầu trời buổi sáng có mặt trời, mây trắng và dãy thành phố rực rỡ nổi bật.
+- **Cách triển khai & kiểm chứng:** Gỡ `bindPointerOrbit` khỏi `src/render/home-bike-3d.ts`, thêm sự kiện click `#home-3d-canvas` mở màn `journey` trong `src/main.ts` & `index.html`, vẽ lại `src/assets/home-city-skyline.svg` và `.screen-home` trong `src/style.css`. Chạy `npm run build` và `npm run solve` đều pass.
+
+### 17. Sửa lỗi tràn nút Quit trong Settings, gọn HUD Gameplay & phóng to object 50%
+- **Vấn đề gặp phải:** Nút `Quit` trong `.settings-actions` bị tràn khỏi viền phải của `.overlay-card`; thanh HUD gameplay còn nút `Home` và `Restart` thừa; kích thước bàn chơi và object xe trên Canvas còn nhỏ.
+- **Cách sửa & kiểm chứng:** Đổi `.settings-actions` thành lưới 2 cột (`#btn-settings-resume` chiếm trọn hàng trên, `Restart` và `Quit` chia đều hàng dưới) và mở rộng `.overlay-card` lên `min(440px, 94%)`; gỡ `#btn-back-home` & `#btn-restart` khỏi HUD gameplay (giữ `Restart` & `Quit` trong pop-up Settings); tăng `maxBoardArea`, `slotSize`, `maxTrayW` và `localW/localH` (`1.15 * cellSize`) trong `src/render/game-view.ts`. Chạy `npm run build` và `npm run solve` đều pass.
+
+### 18. Căn giữa thanh tên xe Home & thay Hint bằng tính năng Park 3 (3-slot Reserve Row)
+- **Yêu cầu:** Bỏ nút chấm than `i` ở thanh chọn xe trên Home để cân giữa đối xứng; bỏ chức năng Hint và thay bằng tính năng lưu tối đa 3 chiếc xe vào 1 hàng riêng (3 ô Reserve) nằm phía trên khay dock chính.
+- **Cách triển khai & kiểm chứng:** Gỡ `#btn-scooter-info` (`index.html`, `src/main.ts`); thêm `reserve` vào `GameState` (`src/core/types.ts`), `stashDockToReserve` và `applyReserveTap` vào `src/core/engine.ts`; vẽ hàng 3 ô Reserve (`renderReserveRow`) và `hitTestReserveSlot` trong `src/render/game-view.ts` để bấm vào xe đang cất có thể đưa lại xuống khay chính; đổi booster Hint sang **Park 3** (`#btn-reserve`, `pack-reserve` trong Shop). Chạy `npm run build` và `npm run solve` đều pass.
+
+### 19. Sửa lỗi Shuffle xóa mất xe trong hàng Reserve & tối giản 4 nút Booster chỉ còn Icon lớn
+- **Vấn đề gặp phải:** Khi đã `Park 3` rồi bấm `Shuffle`, hàm `shuffleBoardColors()` trong `src/core/engine.ts` trả về state mới mà thiếu trường `reserve`, làm mất toàn bộ xe đang cất ở hàng dự trữ.
+- **Cách sửa & kiểm chứng:** Bổ sung `reserve: [...(state.reserve ?? [])]` vào kết quả trả về của `shuffleBoardColors()`, đồng thời bỏ nhãn text ở 4 nút Booster (`index.html`) và tăng `data-icon-size` lên `33` (+50%). Chạy `npm run build` và `npm run solve` đều pass.
+
+### 20. Thêm 3 tim phạm lỗi, mở ô dock thứ 8 (1 lần/màn) & đồng hồ 3 phút
+- **Tính năng đã bổ sung:**
+  - **3 Tim phạm lỗi (`3/3`):** Hiển thị trên HUD Gameplay (`#gameplay-hearts`), mỗi lần bấm nhầm xe bị chắn làn trừ 1 tim; hết 3 tim (`out_of_hearts`) báo thua và cho chơi lại.
+  - **Mở ô trống thứ 8 bằng Coin (1 lần duy nhất/màn):** Thêm `extraSlotUsed` & `unlockExtraDockSlot()` vào `src/core/engine.ts` (`src/core/types.ts`); khi đầy khay 7/7 (`dock_full`), modal cho phép dùng `150 Coins` mở thêm ô thứ 8 để chơi tiếp.
+  - **Đồng hồ đếm ngược 3 phút (`03:00`):** Hiển thị trên HUD Gameplay (`#gameplay-timer`), tự tạm dừng khi mở Settings/Modal và thua nếu hết giờ (`timeout`).
+- **Kiểm chứng:** `npm run build` và `npm run solve` đều pass.
+
+### 21. Kết nối 3 track nhạc NCS (`sky-high.mp3`, `sunburst.aac`, `firefly.mp3`) & nâng cấp Settings toàn màn hình
+- **Cách triển khai:** Import trực tiếp 3 file âm thanh từ `src/assets/audio/` vào `src/audio/sfx.ts` (bổ sung `src/vite-env.d.ts` khai báo `*.mp3` và `*.aac`), phát *Elektronomia – Sky High* ở Loading/Home, *Tobu & Itro – Sunburst* ở Màn 1–3 và *Jim Yosef – Firefly* ở Màn 4–5; đồng thời nâng cấp `#settings-modal` sang giao diện Settings toàn màn hình (`index.html`, `src/style.css`, `src/main.ts`).
+- **Kiểm chứng:** `npm run build` và `npm run solve` đều pass.

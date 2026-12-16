@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
+  <defs>
+    <radialGradient id="dnSun" cx="0.82" cy="0.18" r="0.32">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#FDE047" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dnWater" x1="0" y1="275" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="490" cy="76" r="140" fill="url(#dnSun)"/>
+  <circle cx="490" cy="76" r="28" fill="#FEF9C3"/>
+  <circle cx="490" cy="76" r="20" fill="#FDE047"/>
+
+  <g fill="#FFFFFF" opacity="0.92">
+    <ellipse cx="115" cy="84" rx="46" ry="17"/>
+    <circle cx="95" cy="78" r="19"/>
+    <circle cx="122" cy="70" r="23"/>
+    <ellipse cx="325" cy="108" rx="48" ry="16"/>
+    <circle cx="305" cy="102" r="18"/>
+    <circle cx="332" cy="94" r="21"/>
+  </g>
+
+  <!-- Son Tra Green Peninsula Hills -->
+  <path d="M0 280 Q90 190 195 255 Q275 215 365 268 Q470 210 600 265 L600 310 L0 310 Z" fill="#10B981" opacity="0.72"/>
+  <path d="M0 295 Q130 235 245 278 Q380 242 600 282 L600 320 L0 320 Z" fill="#059669" opacity="0.85"/>
+
+  <!-- Han River Bay -->
+  <rect x="0" y="278" width="600" height="142" fill="url(#dnWater)"/>
+  <g stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" opacity="0.55">
+    <line x1="48" y1="308" x2="118" y2="308"/>
+    <line x1="230" y1="322" x2="310" y2="322"/>
+    <line x1="420" y1="304" x2="508" y2="304"/>
+  </g>
+
+  <!-- Bridge Deck & Piers -->
+  <rect x="0" y="256" width="600" height="14" fill="#E2E8F0"/>
+  <rect x="0" y="266" width="600" height="5" fill="#94A3B8"/>
+  <rect x="92" y="270" width="16" height="44" rx="3" fill="#CBD5E1"/>
+  <rect x="292" y="270" width="16" height="44" rx="3" fill="#CBD5E1"/>
+  <rect x="492" y="270" width="16" height="44" rx="3" fill="#CBD5E1"/>
+
+  <!-- Iconic Golden Dragon Arch -->
+  <path d="M62 258 Q130 164 205 242 Q295 142 385 242 Q458 172 528 248" stroke="#F59E0B" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <path d="M62 258 Q130 164 205 242 Q295 142 385 242 Q458 172 528 248" stroke="#FDE047" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <!-- Dragon Head -->
+  <path d="M522 246 L556 226 L568 238 L552 252 L530 254 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+  <circle cx="550" cy="237" r="3" fill="#FEF08A"/>
+  <!-- Dragon Tail -->
+  <path d="M46 254 L66 248 L60 264 Z" fill="#F59E0B"/>
+</svg>

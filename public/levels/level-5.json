@@ -1,0 +1,45 @@
+{
+  "id": 5,
+  "name": "Level 5 · Ho Chi Minh City",
+  "city": "Ho Chi Minh City",
+  "subtitle": "Ben Nha Rong · Southbound Tunnels",
+  "bgTheme": "hcmc",
+  "bgLabel": "Ben Nha Rong",
+  "newMechanic": "Southbound Garage Tunnels",
+  "description": "Two Southbound tunnels feed bikes behind Saigon roadblocks. Watch the tunnel color dots!",
+  "cols": 6,
+  "rows": 6,
+  "dockCapacity": 7,
+  "obstacles": [
+    { "x": 0, "y": 0 },
+    { "x": 2, "y": 0 },
+    { "x": 3, "y": 0 },
+    { "x": 5, "y": 0 },
+    { "x": 0, "y": 1 },
+    { "x": 5, "y": 1 }
+  ],
+  "garages": [
+    { "id": "g1", "x": 1, "y": 0, "direction": "down", "queue": ["red", "red", "blue"] },
+    { "id": "g2", "x": 4, "y": 0, "direction": "down", "queue": ["blue", "blue", "red"] }
+  ],
+  "bikes": [
+    { "id": "c1", "color": "purple", "x": 2, "y": 1, "length": 2, "direction": "down" },
+    { "id": "c2", "color": "green", "x": 3, "y": 1, "length": 2, "direction": "down" },
+    { "id": "c3", "color": "orange", "x": 1, "y": 2, "length": 2, "direction": "down" },
+    { "id": "b1", "color": "yellow", "x": 0, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b2", "color": "purple", "x": 4, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b3", "color": "green", "x": 5, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b4", "color": "orange", "x": 0, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b5", "color": "yellow", "x": 2, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b6", "color": "purple", "x": 3, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b7", "color": "green", "x": 4, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b8", "color": "orange", "x": 5, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b9", "color": "yellow", "x": 0, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b10", "color": "red", "x": 1, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b11", "color": "blue", "x": 2, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b12", "color": "blue", "x": 3, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b13", "color": "red", "x": 4, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b14", "color": "blue", "x": 5, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b15", "color": "red", "x": 2, "y": 5, "length": 1, "direction": "down" }
+  ]
+}

@@ -1,0 +1,217 @@
+name: Auto Issue & Auto-Fix Bot
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  handle-ci-result:
+    name: Auto-Create / Auto-Close CI Issues
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Process CI workflow result
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const run = context.payload.workflow_run;
+            const conclusion = run.conclusion;
+            const branch = run.head_branch;
+            const sha = run.head_sha.slice(0, 7);
+
+            const { data: openIssues } = await github.rest.issues.listForRepo({
+              owner,
+              repo,
+              state: 'open',
+              labels: 'ci-failure',
+            });
+
+            if (conclusion === 'failure') {
+              const title = `[CI Bot] Build or Solver failed on ${branch} (${sha})`;
+              const alreadyOpen = openIssues.some((i) => i.title.includes(sha));
+              if (alreadyOpen) {
+                core.info(`Issue for ${sha} already open.`);
+                return;
+              }
+
+              const body = [
+                `🤖 **Auto Issue Bot** detected a CI failure.`,
+                ``,
+                `- **Branch:** \`${branch}\``,
+                `- **Commit:** \`${run.head_sha}\``,
+                `- **Workflow Run:** ${run.html_url}`,
+                ``,
+                `### Next Steps`,
+                `1. Inspect the failed \`npm run build\` or \`npm run solve\` step in the workflow logs.`,
+                `2. The **Auto-Fix Bot** will attempt automatic repairs (level manifest sync / JSON hygiene) if applicable.`,
+              ].join('\n');
+
+              await github.rest.issues.create({
+                owner,
+                repo,
+                title,
+                body,
+                labels: ['bug', 'ci-failure', 'auto-fix'],
+              });
+            } else if (conclusion === 'success' && branch === 'main' && openIssues.length > 0) {
+              for (const issue of openIssues) {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  body: `✅ **Auto Issue Bot:** \`CI\` passed on \`main\` (\`${sha}\`). Closing this issue automatically.\n\nPassing run: ${run.html_url}`,
+                });
+                await github.rest.issues.update({
+                  owner,
+                  repo,
+                  issue_number: issue.number,
+                  state: 'closed',
+                });
+              }
+            }
+
+  auto-fix-issue:
+    name: Auto-Fix & Open Repair PR
+    if: >
+      (github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'auto-fix')) ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run automated repo repairs (manifest sync & level JSON format)
+        id: repair
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const levelsDir = "public/levels";
+            const manifestPath = path.join(levelsDir, "manifest.json");
+            const files = fs.readdirSync(levelsDir)
+              .filter((f) => /^level-\d+\.json$/.test(f))
+              .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+            const nextManifest = JSON.stringify({ levels: files }, null, 2) + "\n";
+            const prevManifest = fs.existsSync(manifestPath) ? fs.readFileSync(manifestPath, "utf8") : "";
+            if (prevManifest !== nextManifest) {
+              fs.writeFileSync(manifestPath, nextManifest, "utf8");
+              console.log("Synced manifest.json with", files);
+            }
+            for (const f of files) {
+              const p = path.join(levelsDir, f);
+              const raw = fs.readFileSync(p, "utf8");
+              const formatted = JSON.stringify(JSON.parse(raw), null, 2) + "\n";
+              if (raw !== formatted) {
+                fs.writeFileSync(p, formatted, "utf8");
+                console.log("Formatted", p);
+              }
+            }
+          '
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify build and solver after repair
+        id: verify
+        continue-on-error: true
+        run: |
+          npm run build
+          npm run solve
+
+      - name: Create Fix PR or report diagnostic on Issue
+        if: github.event_name == 'issues'
+        uses: actions/github-script@v7
+        env:
+          CHANGED: ${{ steps.repair.outputs.changed }}
+          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issueNumber = Number(process.env.ISSUE_NUMBER);
+            const changed = process.env.CHANGED === 'true';
+            const verifyPassed = process.env.VERIFY_OUTCOME === 'success';
+
+            if (!changed) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: verifyPassed
+                  ? `🤖 **Auto-Fix Bot:** Verified \`npm run build\` and \`npm run solve\` both pass cleanly on \`main\`. No file changes required.`
+                  : `🤖 **Auto-Fix Bot:** Automated manifest/JSON repair found no diff, and \`npm run build\` / \`npm run solve\` still failed. Manual code fix is required — check the CI logs.`,
+              });
+              return;
+            }
+
+            if (!verifyPassed) {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `🤖 **Auto-Fix Bot:** Generated automated fixes, but \`npm run build\` / \`npm run solve\` failed verification. Skipping PR creation.`,
+              });
+              return;
+            }
+
+            const branch = `fix/auto-issue-${issueNumber}`;
+            const { execSync } = require('child_process');
+            execSync(`git config user.name "github-actions[bot]"`);
+            execSync(`git config user.email "41898282+github-actions[bot]@users.noreply.github.com"`);
+            execSync(`git checkout -B ${branch}`);
+            execSync(`git add public/levels/`);
+            execSync(`git commit -m "fix: auto-repair level manifest/formatting for #${issueNumber}"`);
+            execSync(`git push -f origin ${branch}`);
+
+            const { data: existing } = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              head: `${owner}:${branch}`,
+              base: 'main',
+            });
+
+            let prUrl = existing[0]?.html_url;
+            if (!prUrl) {
+              const { data: pr } = await github.rest.pulls.create({
+                owner,
+                repo,
+                title: `fix: auto-repair for issue #${issueNumber}`,
+                head: branch,
+                base: 'main',
+                body: `Closes #${issueNumber}\n\n🤖 Automated fix generated and verified (\`npm run build\` + \`npm run solve\` passed).`,
+              });
+              prUrl = pr.html_url;
+            }
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: issueNumber,
+              body: `🛠️ **Auto-Fix Bot:** Created verified fix PR: ${prUrl}`,
+            });

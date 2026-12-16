@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
+  <defs>
+    <radialGradient id="hgSun" cx="0.8" cy="0.18" r="0.34">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.96"/>
+      <stop offset="38%" stop-color="#FDE047" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hgLake" x1="0" y1="278" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="45%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="hgSkyline" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Morning Sun & Warm Halo -->
+  <circle cx="482" cy="76" r="142" fill="url(#hgSun)"/>
+  <circle cx="482" cy="76" r="28" fill="#FEF9C3"/>
+  <circle cx="482" cy="76" r="20" fill="#FDE047"/>
+
+  <!-- Fluffy Morning Clouds -->
+  <g fill="#FFFFFF" opacity="0.92">
+    <ellipse cx="118" cy="84" rx="48" ry="17"/>
+    <circle cx="96" cy="78" r="19"/>
+    <circle cx="124" cy="70" r="23"/>
+    <ellipse cx="326" cy="110" rx="46" ry="16"/>
+    <circle cx="306" cy="104" r="18"/>
+    <circle cx="332" cy="96" r="21"/>
+  </g>
+
+  <!-- Soft Hanoi Old Quarter & City Silhouette in Distance -->
+  <g fill="url(#hgSkyline)" opacity="0.52">
+    <rect x="18" y="188" width="54" height="104" rx="4"/>
+    <rect x="82" y="162" width="60" height="130" rx="4"/>
+    <rect x="156" y="198" width="46" height="94" rx="4"/>
+    <rect x="220" y="152" width="58" height="140" rx="4"/>
+    <rect x="304" y="180" width="52" height="112" rx="4"/>
+    <rect x="378" y="158" width="56" height="134" rx="4"/>
+    <rect x="454" y="186" width="50" height="106" rx="4"/>
+    <rect x="520" y="168" width="60" height="124" rx="4"/>
+  </g>
+
+  <!-- Lakeside Green Trees & Weeping Willows -->
+  <g fill="#16A34A">
+    <circle cx="34" cy="246" r="32"/>
+    <circle cx="76" cy="256" r="26"/>
+    <circle cx="294" cy="256" r="24"/>
+    <circle cx="530" cy="246" r="30"/>
+    <circle cx="570" cy="256" r="26"/>
+  </g>
+  <g fill="#22C55E" opacity="0.88">
+    <ellipse cx="26" cy="264" rx="18" ry="26"/>
+    <ellipse cx="58" cy="268" rx="14" ry="22"/>
+    <ellipse cx="566" cy="268" rx="16" ry="24"/>
+  </g>
+
+  <!-- Hoan Kiem Emerald Lake -->
+  <rect x="0" y="276" width="600" height="144" fill="url(#hgLake)"/>
+  <g stroke="#A7F3D0" stroke-width="3" stroke-linecap="round" opacity="0.52">
+    <line x1="36" y1="304" x2="104" y2="304"/>
+    <line x1="250" y1="322" x2="338" y2="322"/>
+    <line x1="455" y1="312" x2="545" y2="312"/>
+  </g>
+
+  <!-- Thap Rua (Turtle Tower) on Grassy Islet -->
+  <ellipse cx="176" cy="292" rx="68" ry="16" fill="#22C55E" stroke="#15803D" stroke-width="2"/>
+  <ellipse cx="176" cy="288" rx="56" ry="11" fill="#4ADE80" opacity="0.55"/>
+  <!-- Tower Tier 1 (Base) -->
+  <rect x="142" y="246" width="68" height="38" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+  <rect x="152" y="256" width="12" height="28" rx="6" fill="#78350F"/>
+  <rect x="170" y="254" width="12" height="30" rx="6" fill="#78350F"/>
+  <rect x="188" y="256" width="12" height="28" rx="6" fill="#78350F"/>
+  <!-- Tier 2 -->
+  <rect x="150" y="220" width="52" height="26" rx="2" fill="#FDE68A" stroke="#B45309" stroke-width="2"/>
+  <rect x="158" y="228" width="9" height="18" rx="4.5" fill="#78350F"/>
+  <rect x="171.5" y="227" width="9" height="19" rx="4.5" fill="#78350F"/>
+  <rect x="185" y="228" width="9" height="18" rx="4.5" fill="#78350F"/>
+  <!-- Tier 3 & Curved Roofs -->
+  <rect x="160" y="200" width="32" height="20" rx="2" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8"/>
+  <path d="M136 246 L216 246 L208 240 L144 240 Z" fill="#D97706"/>
+  <path d="M144 220 L208 220 L200 214 L152 214 Z" fill="#D97706"/>
+  <path d="M154 200 Q176 184 198 200 Z" fill="#B45309"/>
+  <circle cx="176" cy="186" r="3.5" fill="#FDE047"/>
+
+  <!-- Ngoc Son Temple Islet & Red Cau The Huc (The Huc Bridge) -->
+  <ellipse cx="476" cy="288" rx="66" ry="15" fill="#16A34A" stroke="#15803D" stroke-width="2"/>
+  <rect x="442" y="248" width="68" height="32" rx="3" fill="#FEF3C7" stroke="#991B1B" stroke-width="2"/>
+  <path d="M432 250 Q476 228 520 250 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2"/>
+  <rect x="466" y="258" width="20" height="22" rx="10" fill="#7F1D1D"/>
+
+  <!-- Iconic Red Curved Cau The Huc -->
+  <path d="M312 288 Q382 246 446 276" stroke="#EF4444" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <path d="M312 282 Q382 240 446 270" stroke="#FCA5A5" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <g stroke="#B91C1C" stroke-width="4" stroke-linecap="round">
+    <line x1="334" y1="278" x2="334" y2="296"/>
+    <line x1="364" y1="266" x2="364" y2="296"/>
+    <line x1="394" y1="264" x2="394" y2="296"/>
+    <line x1="424" y1="270" x2="424" y2="296"/>
+  </g>
+</svg>

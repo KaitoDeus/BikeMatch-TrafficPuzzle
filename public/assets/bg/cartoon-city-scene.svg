@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="skyGrad" x1="800" y1="0" x2="800" y2="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9EE0FF"/>
+      <stop offset="58%" stop-color="#D9F4FF"/>
+      <stop offset="100%" stop-color="#FFF6E5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Cheerful Pastel Sky -->
+  <rect width="1600" height="1000" fill="url(#skyGrad)"/>
+
+  <!-- Warm Cartoon Sun (Top Left) -->
+  <g transform="translate(185, 130)">
+    <circle cx="0" cy="0" r="68" fill="#FFE875" fill-opacity="0.38"/>
+    <circle cx="0" cy="0" r="46" fill="#FFD43B" stroke="#231F3E" stroke-width="4"/>
+    <path d="M-16 -18C-10 -25 -2 -27 7 -25" stroke="#FFF3BF" stroke-width="4" stroke-linecap="round"/>
+    <!-- Cute Smiling Sun Face -->
+    <circle cx="-12" cy="-2" r="3.5" fill="#231F3E"/>
+    <circle cx="12" cy="-2" r="3.5" fill="#231F3E"/>
+    <ellipse cx="-19" cy="5" rx="4" ry="2.2" fill="#FF8787" fill-opacity="0.7"/>
+    <ellipse cx="19" cy="5" rx="4" ry="2.2" fill="#FF8787" fill-opacity="0.7"/>
+    <path d="M-7 6Q0 13 7 6" stroke="#231F3E" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Fluffy Bold-Outlined Cartoon Clouds -->
+  <g fill="#FFFFFF" stroke="#231F3E" stroke-width="4" stroke-linejoin="round">
+    <path d="M310 185H445C462 185 474 172 474 157C474 142 461 131 446 132C441 110 421 95 397 95C375 95 356 108 350 127C344 124 337 122 329 122C308 122 291 138 291 157C291 173 300 185 310 185Z"/>
+    <path d="M1135 160H1295C1314 160 1328 146 1328 129C1328 113 1314 100 1297 101C1291 76 1268 58 1241 58C1215 58 1193 74 1186 97C1179 93 1170 91 1161 91C1138 91 1119 108 1119 130C1119 147 1125 160 1135 160Z"/>
+    <path d="M740 118H855C869 118 880 107 880 94C880 81 869 72 856 73C851 55 835 42 815 42C796 42 780 53 775 70C758 70 744 82 744 97C744 109 732 118 740 118Z"/>
+  </g>
+
+  <!-- Distant Soft Pastel City Silhouette -->
+  <g fill="#BDE4F4" stroke="#7CC2DE" stroke-width="3" stroke-linejoin="round">
+    <rect x="60" y="450" width="95" height="220" rx="10"/>
+    <rect x="170" y="410" width="110" height="260" rx="10"/>
+    <rect x="1310" y="420" width="115" height="250" rx="10"/>
+    <rect x="1440" y="465" width="100" height="210" rx="10"/>
+  </g>
+
+  <!-- Back Rolling Pastel Hills -->
+  <path d="M0 650Q260 560 540 640T1100 635T1600 620V1000H0V650Z" fill="#99E37D" stroke="#231F3E" stroke-width="4"/>
+
+  <!-- LEFT TOWN CLUSTER (Cute Cartoon Cafe & Scooter Shop) -->
+  <g transform="translate(55, 470)">
+    <!-- Cute Yellow Bakery Building -->
+    <rect x="20" y="40" width="150" height="165" rx="12" fill="#FFE066" stroke="#231F3E" stroke-width="4"/>
+    <!-- Striped Awning -->
+    <path d="M10 40H180L190 68H0L10 40Z" fill="#FF6B8B" stroke="#231F3E" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M45 40V68M85 40V68M125 40V68M160 40V68" stroke="#FFFFFF" stroke-width="10"/>
+    <path d="M10 40H180L190 68H0L10 40Z" stroke="#231F3E" stroke-width="4" stroke-linejoin="round"/>
+    <!-- Roof Sign -->
+    <rect x="48" y="10" width="94" height="30" rx="10" fill="#FFFFFF" stroke="#231F3E" stroke-width="4"/>
+    <circle cx="70" cy="25" r="6" fill="#FF6B8B"/>
+    <rect x="84" y="21" width="42" height="8" rx="4" fill="#231F3E"/>
+    <!-- Windows & Door -->
+    <rect x="38" y="86" width="46" height="44" rx="8" fill="#BEE9FF" stroke="#231F3E" stroke-width="3.5"/>
+    <rect x="102" y="86" width="50" height="85" rx="10" fill="#FFF0F6" stroke="#231F3E" stroke-width="3.5"/>
+    <circle cx="142" cy="130" r="4" fill="#231F3E"/>
+
+    <!-- Cozy Lavender House Next Door -->
+    <rect x="190" y="75" width="115" height="130" rx="12" fill="#D8B4FE" stroke="#231F3E" stroke-width="4"/>
+    <path d="M180 78L247 32L315 78H180Z" fill="#FB7185" stroke="#231F3E" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="212" y="102" width="32" height="32" rx="7" fill="#FEF9C3" stroke="#231F3E" stroke-width="3.5"/>
+    <rect x="255" y="102" width="32" height="32" rx="7" fill="#FEF9C3" stroke="#231F3E" stroke-width="3.5"/>
+  </g>
+
+  <!-- RIGHT TOWN CLUSTER (Cute Mint Shop & Traffic Light) -->
+  <g transform="translate(1225, 465)">
+    <!-- Coral House -->
+    <rect x="15" y="75" width="118" height="135" rx="12" fill="#FFADAD" stroke="#231F3E" stroke-width="4"/>
+    <path d="M5 78L74 30L143 78H5Z" fill="#FBBF24" stroke="#231F3E" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="36" y="102" width="32" height="34" rx="7" fill="#E0F2FE" stroke="#231F3E" stroke-width="3.5"/>
+    <rect x="80" y="102" width="32" height="34" rx="7" fill="#E0F2FE" stroke="#231F3E" stroke-width="3.5"/>
+
+    <!-- Mint Scooter Garage Building -->
+    <rect x="152" y="45" width="155" height="165" rx="12" fill="#A7F3D0" stroke="#231F3E" stroke-width="4"/>
+    <rect x="144" y="32" width="171" height="22" rx="8" fill="#38BDF8" stroke="#231F3E" stroke-width="4"/>
+    <path d="M182 195V115C182 96 198 82 218 82H242C262 82 278 96 278 115V195H182Z" fill="#F8FAFC" stroke="#231F3E" stroke-width="4"/>
+    <line x1="186" y1="125" x2="274" y2="125" stroke="#94A3B8" stroke-width="3.5"/>
+    <line x1="186" y1="148" x2="274" y2="148" stroke="#94A3B8" stroke-width="3.5"/>
+  </g>
+
+  <!-- Foreground Lush Park Grass -->
+  <path d="M0 715Q360 660 800 705T1600 695V1000H0V715Z" fill="#74D15B" stroke="#231F3E" stroke-width="4"/>
+
+  <!-- Cheerful Winding Cartoon Park Road at Bottom -->
+  <path d="M0 845Q420 805 800 835T1600 820V955Q1180 975 800 950T0 965V845Z" fill="#4B5563" stroke="#231F3E" stroke-width="4"/>
+  <path d="M40 902Q420 870 800 894T1560 882" stroke="#FDE047" stroke-width="6" stroke-linecap="round" stroke-dasharray="26 24"/>
+
+  <!-- Cute Puffy Cartoon Trees (Left & Right) -->
+  <g stroke="#231F3E" stroke-width="4" stroke-linejoin="round">
+    <!-- Left Tree -->
+    <rect x="372" y="618" width="22" height="72" rx="6" fill="#A16207"/>
+    <circle cx="383" cy="585" r="42" fill="#4ADE80"/>
+    <circle cx="355" cy="605" r="30" fill="#22C55E"/>
+    <circle cx="412" cy="605" r="30" fill="#86EFAC"/>
+
+    <!-- Right Tree -->
+    <rect x="1186" y="612" width="22" height="75" rx="6" fill="#A16207"/>
+    <circle cx="1197" cy="578" r="44" fill="#4ADE80"/>
+    <circle cx="1168" cy="600" r="30" fill="#22C55E"/>
+    <circle cx="1226" cy="600" r="30" fill="#86EFAC"/>
+  </g>
+
+  <!-- Cute Cartoon Traffic Light (Right Flank) -->
+  <g transform="translate(1125, 635)">
+    <rect x="18" y="56" width="10" height="76" rx="4" fill="#64748B" stroke="#231F3E" stroke-width="3.5"/>
+    <rect x="4" y="0" width="38" height="62" rx="12" fill="#334155" stroke="#231F3E" stroke-width="3.5"/>
+    <circle cx="23" cy="15" r="6.5" fill="#FB7185"/>
+    <circle cx="23" cy="31" r="6.5" fill="#FDE047"/>
+    <circle cx="23" cy="47" r="6.5" fill="#4ADE80"/>
+  </g>
+
+  <!-- LEFT MASCOT: Chibi Rider on Blue Scooter cruising the park road -->
+  <g transform="translate(150, 742)">
+    <!-- Puff exhaust clouds -->
+    <circle cx="8" cy="112" r="7" fill="#FFFFFF" stroke="#231F3E" stroke-width="3.2"/>
+    <circle cx="23" cy="118" r="9.5" fill="#FFFFFF" stroke="#231F3E" stroke-width="3.2"/>
+    <!-- Heart Speech Bubble -->
+    <circle cx="126" cy="24" r="18" fill="#FFFFFF" stroke="#231F3E" stroke-width="3.5"/>
+    <path d="M114 37L108 45L120 40" fill="#FFFFFF" stroke="#231F3E" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M126 32C126 32 117 26.2 117 20.2C117 17.2 119.3 15.2 122 15.2C123.7 15.2 125.1 16.1 126 17.6C126.9 16.1 128.3 15.2 130 15.2C132.7 15.2 135 17.2 135 20.2C135 26.2 126 32 126 32Z" fill="#FF4D6D"/>
+    <!-- Wheels -->
+    <circle cx="52" cy="128" r="15" fill="#334155" stroke="#231F3E" stroke-width="4"/>
+    <circle cx="52" cy="128" r="6" fill="#E2E8F0"/>
+    <circle cx="110" cy="128" r="16" fill="#334155" stroke="#231F3E" stroke-width="4"/>
+    <circle cx="110" cy="128" r="6.5" fill="#E2E8F0"/>
+    <!-- Blue Scooter Body -->
+    <path d="M36 119C36 105 47 96 62 96H85L96 73H108L117 114C122 116 125 120 125 125H39C37 125 36 122 36 119Z" fill="#38BDF8" stroke="#231F3E" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="48" y="90" width="31" height="10" rx="5" fill="#231F3E"/>
+    <!-- Rider Body -->
+    <rect x="57" y="68" width="32" height="26" rx="10" fill="#60A5FA" stroke="#231F3E" stroke-width="4"/>
+    <path d="M86 76H111" stroke="#231F3E" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="110" cy="76" r="7" fill="#FDE047" stroke="#231F3E" stroke-width="3.5"/>
+    <!-- Chibi Head & Red Helmet -->
+    <circle cx="73" cy="39" r="31" fill="#F43F5E" stroke="#231F3E" stroke-width="4"/>
+    <path d="M52 22C58 15 67 12 75 12" stroke="#FDA4AF" stroke-width="4" stroke-linecap="round"/>
+    <rect x="55" y="25" width="38" height="32" rx="13" fill="#FFE0BD" stroke="#231F3E" stroke-width="3.8"/>
+    <ellipse cx="66" cy="41" rx="3.5" ry="4.8" fill="#231F3E"/>
+    <circle cx="65" cy="39" r="1.4" fill="#FFFFFF"/>
+    <ellipse cx="83" cy="41" rx="3.5" ry="4.8" fill="#231F3E"/>
+    <circle cx="82" cy="39" r="1.4" fill="#FFFFFF"/>
+    <path d="M70 48C70 52 79 52 79 48Z" fill="#E11D48" stroke="#231F3E" stroke-width="2.6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- RIGHT MASCOT: Cute Yellow Scooter parked with star badge -->
+  <g transform="translate(1295, 760)">
+    <circle cx="42" cy="112" r="14" fill="#334155" stroke="#231F3E" stroke-width="4"/>
+    <circle cx="42" cy="112" r="5.5" fill="#E2E8F0"/>
+    <circle cx="96" cy="112" r="14" fill="#334155" stroke="#231F3E" stroke-width="4"/>
+    <circle cx="96" cy="112" r="5.5" fill="#E2E8F0"/>
+    <path d="M28 104H110C110 92 100 84 87 84H64L55 62H45L37 98C31 99 28 101 28 104Z" fill="#FACC15" stroke="#231F3E" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="62" y="78" width="28" height="9" rx="4.5" fill="#231F3E"/>
+    <circle cx="44" cy="65" r="6.5" fill="#FEF08A" stroke="#231F3E" stroke-width="3.5"/>
+    <!-- Cute Helmet resting on seat -->
+    <path d="M64 78C64 65 73 57 84 57C95 57 104 65 104 78H64Z" fill="#A855F7" stroke="#231F3E" stroke-width="3.8" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Little Park Flowers -->
+  <g fill="#FFF3BF" stroke="#231F3E" stroke-width="2.5">
+    <circle cx="460" cy="760" r="6"/>
+    <circle cx="482" cy="775" r="5"/>
+    <circle cx="1140" cy="755" r="6"/>
+    <circle cx="1115" cy="772" r="5"/>
+  </g>
+</svg>

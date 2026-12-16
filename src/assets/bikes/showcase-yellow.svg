@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="440" viewBox="0 0 512 440" fill="none">
+  
+  <defs>
+    <linearGradient id="ab_paint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="48%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="ab_metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="45%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+    <linearGradient id="ab_seat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="ab_brown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78350F"/>
+      <stop offset="100%" stop-color="#291203"/>
+    </linearGradient>
+    <radialGradient id="ab_tire" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="80%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </radialGradient>
+    <radialGradient id="ab_led" cx="0.4" cy="0.4" r="0.6">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#EAB308"/>
+    </radialGradient>
+  </defs>
+  
+  <g>
+    <circle cx="138" cy="336" r="62" fill="url(#ab_tire)"/>
+    <circle cx="138" cy="336" r="44.6" fill="none" stroke="#020617" stroke-width="3"/>
+    <circle cx="138" cy="336" r="40.9" fill="#0F172A" stroke="#475569" stroke-width="3.5"/>
+    <line x1="138" y1="336" x2="178.9" y2="336.0" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="138" y1="336" x2="158.5" y2="371.4" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="138" y1="336" x2="117.5" y2="371.4" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="138" y1="336" x2="97.1" y2="336.0" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="138" y1="336" x2="117.5" y2="300.6" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="138" y1="336" x2="158.5" y2="300.6" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/>
+    
+    <circle cx="138" cy="336" r="9.9" fill="url(#ab_metal)"/>
+  </g>
+  
+  <g>
+    <circle cx="376" cy="338" r="66" fill="url(#ab_tire)"/>
+    <circle cx="376" cy="338" r="47.5" fill="none" stroke="#020617" stroke-width="3"/>
+    <circle cx="376" cy="338" r="43.6" fill="#0F172A" stroke="#475569" stroke-width="3.5"/>
+    <line x1="376" y1="338" x2="419.6" y2="338.0" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="376" y1="338" x2="397.8" y2="375.7" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="376" y1="338" x2="354.2" y2="375.7" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="376" y1="338" x2="332.4" y2="338.0" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="376" y1="338" x2="354.2" y2="300.3" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/><line x1="376" y1="338" x2="397.8" y2="300.3" stroke="#334155" stroke-width="5.5" stroke-linecap="round"/>
+    <circle cx="376" cy="338" r="29.0" fill="none" stroke="#94A3B8" stroke-width="5" stroke-dasharray="4 3"/>
+       <circle cx="376" cy="338" r="23.8" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+    <circle cx="376" cy="338" r="10.6" fill="url(#ab_metal)"/>
+  </g>
+  <!-- Front Forks & Fender -->
+  <line x1="340" y1="214" x2="372" y2="336" stroke="url(#ab_metal)" stroke-width="11" stroke-linecap="round"/>
+  <path d="M326 276 Q374 252 418 278 L402 288 Q368 270 336 286 Z" fill="url(#ab_paint)" stroke="#78350F" stroke-width="1.5"/>
+  <!-- Rear Swingarm & Engine Cover -->
+  <path d="M138 334 L250 318 L244 274 L164 286 Z" fill="#1E293B"/>
+  <!-- Underbody & Footboard Tunnel -->
+  <path d="M168 326 L316 328 L334 272 L248 258 L194 276 Z" fill="#0F172A"/>
+  <!-- Upswept Matte Black Muffler with Silver Heat Shield -->
+  <path d="M124 318 L220 272 L232 294 L138 340 Z" fill="#1E293B" stroke="#090D16" stroke-width="2"/>
+  <path d="M142 316 L208 284 L214 296 L148 328 Z" fill="url(#ab_metal)"/>
+  <!-- Sculpted Air Blade Body & Sharp Front V-Fairing -->
+  <path d="M74 188 L196 206 L252 246 L296 218 L308 134 L388 158 L412 224 L352 276 L296 254 L232 292 L120 250 Z" fill="url(#ab_paint)" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Matte-Black Center Spine & Front Mask -->
+  <path d="M308 134 L366 144 L382 186 L332 178 Z" fill="#1E293B"/>
+  <path d="M328 192 L408 214 L388 232 L334 218 Z" fill="#0F172A"/>
+  <!-- Twin Angular LED Headlights -->
+  <polygon points="342,198 378,208 372,220 338,210" fill="url(#ab_led)"/>
+  <polygon points="384,210 406,216 398,226 380,221" fill="url(#ab_led)"/>
+  <!-- Stepped Sport Seat -->
+  <path d="M98 182 Q160 156 238 186 L252 216 L188 212 L94 196 Z" fill="url(#ab_seat)" stroke="#020617" stroke-width="1.5"/>
+  <!-- Handlebars & Top Cowl -->
+  
+  <g>
+    <!-- Mirrors -->
+    <path d="M308 112 L282 70 L270 64" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M340 112 L366 72 L378 68" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <polygon points="254,56 282,50 286,68 258,70" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <polygon points="358,58 388,64 384,80 356,74" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <!-- Handlebars & Grips -->
+    <rect x="274" y="114" width="32" height="10" rx="5" fill="#0F172A"/>
+    <rect x="340" y="114" width="32" height="10" rx="5" fill="#0F172A"/>
+    <path d="M278 125 L302 128" stroke="url(#ab_metal)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M342 128 L366 125" stroke="url(#ab_metal)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M294 114 Q324 98 352 114 L344 134 L302 134 Z" fill="#1E293B"/>
+</svg>

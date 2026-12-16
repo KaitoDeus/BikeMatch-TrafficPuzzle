@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
+  <defs>
+    <radialGradient id="hueSun" cx="0.78" cy="0.2" r="0.34">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+      <stop offset="40%" stop-color="#FDE047" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="perfumeRiver" x1="0" y1="288" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="470" cy="82" r="140" fill="url(#hueSun)"/>
+  <circle cx="470" cy="82" r="26" fill="#FEF9C3"/>
+  <circle cx="470" cy="82" r="18" fill="#FDE047"/>
+
+  <g fill="#FFFFFF" opacity="0.9">
+    <ellipse cx="130" cy="86" rx="48" ry="17"/>
+    <circle cx="108" cy="80" r="20"/>
+    <circle cx="136" cy="72" r="22"/>
+    <ellipse cx="340" cy="112" rx="44" ry="15"/>
+    <circle cx="322" cy="106" r="17"/>
+    <circle cx="348" cy="100" r="19"/>
+  </g>
+
+  <!-- Countryside Hills & Rice Fields -->
+  <path d="M0 245 Q120 175 260 228 Q420 165 600 232 L600 300 L0 300 Z" fill="#34D399" opacity="0.78"/>
+  <path d="M0 264 Q180 218 350 258 Q480 224 600 258 L600 305 L0 305 Z" fill="#16A34A"/>
+
+  <!-- Imperial Citadel Wall & Ngo Mon Gate -->
+  <rect x="175" y="232" width="250" height="58" rx="4" fill="#94A3B8"/>
+  <rect x="235" y="210" width="130" height="46" rx="3" fill="#DC2626"/>
+  <!-- Traditional Double Curved Roof -->
+  <path d="M214 212 Q300 186 386 212 L372 220 Q300 202 228 220 Z" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+  <path d="M242 192 Q300 170 358 192 L346 202 Q300 186 254 202 Z" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+  <rect x="282" y="250" width="36" height="40" rx="18" fill="#451A03"/>
+
+  <!-- Countryside Trees -->
+  <g fill="#15803D">
+    <circle cx="62" cy="248" r="24"/>
+    <circle cx="96" cy="256" r="20"/>
+    <circle cx="510" cy="246" r="24"/>
+    <circle cx="546" cy="256" r="20"/>
+  </g>
+
+  <!-- Perfume River & Traditional Boat -->
+  <rect x="0" y="286" width="600" height="134" fill="url(#perfumeRiver)"/>
+  <path d="M92 314 Q138 326 184 314 L172 326 L104 326 Z" fill="#92400E"/>
+  <path d="M118 314 Q138 298 158 314 Z" fill="#FEF3C7"/>
+  <g stroke="#E0F2FE" stroke-width="3" stroke-linecap="round" opacity="0.6">
+    <line x1="250" y1="316" x2="340" y2="316"/>
+    <line x1="410" y1="328" x2="495" y2="328"/>
+  </g>
+</svg>

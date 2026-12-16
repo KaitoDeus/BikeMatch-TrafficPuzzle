@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <!-- Concrete barrier obstacle -->
+  <rect x="6" y="12" width="52" height="40" rx="8" fill="#475569" stroke="#1E293B" stroke-width="2.5"/>
+  <rect x="8" y="14" width="48" height="32" rx="6" fill="#64748B"/>
+  <!-- Hazard stripes -->
+  <path d="M14 14H22L14 46H8V38L14 14Z" fill="#FACC15"/>
+  <path d="M30 14H38L30 46H22L30 14Z" fill="#FACC15"/>
+  <path d="M46 14H54L46 46H38L46 14Z" fill="#FACC15"/>
+  <!-- Top bolts -->
+  <circle cx="13" cy="19" r="2" fill="#1E293B"/>
+  <circle cx="51" cy="19" r="2" fill="#1E293B"/>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
+  <defs>
+    <radialGradient id="sgSun" cx="0.8" cy="0.18" r="0.34">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+      <stop offset="38%" stop-color="#FDE047" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sgRiver" x1="0" y1="292" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="480" cy="76" r="140" fill="url(#sgSun)"/>
+  <circle cx="480" cy="76" r="28" fill="#FEF9C3"/>
+  <circle cx="480" cy="76" r="20" fill="#FDE047"/>
+
+  <g fill="#FFFFFF" opacity="0.92">
+    <ellipse cx="116" cy="84" rx="46" ry="17"/>
+    <circle cx="96" cy="78" r="19"/>
+    <circle cx="124" cy="70" r="22"/>
+    <ellipse cx="326" cy="108" rx="48" ry="16"/>
+    <circle cx="304" cy="102" r="18"/>
+    <circle cx="332" cy="94" r="21"/>
+  </g>
+
+  <!-- Saigon Modern Skyline Backdrop -->
+  <g fill="#3B82F6" opacity="0.58">
+    <rect x="26" y="176" width="52" height="124" rx="4"/>
+    <rect x="92" y="148" width="58" height="152" rx="4"/>
+    <rect x="436" y="138" width="54" height="162" rx="4"/>
+    <!-- Tall Spire Tower -->
+    <polygon points="518,96 534,96 544,300 508,300"/>
+    <rect x="524" y="66" width="4" height="32"/>
+    <rect x="556" y="172" width="44" height="128" rx="4"/>
+  </g>
+
+  <!-- Ben Nha Rong Historic Waterfront Building -->
+  <rect x="168" y="218" width="264" height="76" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <!-- Red Tiled Roof & Twin Dragons Crest -->
+  <polygon points="154,220 300,174 446,220" fill="#DC2626" stroke="#991B1B" stroke-width="2"/>
+  <rect x="272" y="168" width="56" height="8" rx="4" fill="#F59E0B"/>
+  <circle cx="272" cy="168" r="5" fill="#FDE047"/>
+  <circle cx="328" cy="168" r="5" fill="#FDE047"/>
+  <!-- Upper & Lower Colonnade Arches -->
+  <g fill="#7C2D12" opacity="0.88">
+    <rect x="192" y="232" width="20" height="22" rx="10"/>
+    <rect x="228" y="232" width="20" height="22" rx="10"/>
+    <rect x="264" y="232" width="20" height="22" rx="10"/>
+    <rect x="316" y="232" width="20" height="22" rx="10"/>
+    <rect x="352" y="232" width="20" height="22" rx="10"/>
+    <rect x="388" y="232" width="20" height="22" rx="10"/>
+    <rect x="286" y="256" width="28" height="38" rx="14"/>
+  </g>
+
+  <!-- Riverside Trees & Promenade -->
+  <rect x="0" y="286" width="600" height="10" fill="#CBD5E1"/>
+  <g fill="#16A34A">
+    <circle cx="48" cy="272" r="22"/>
+    <circle cx="104" cy="276" r="18"/>
+    <circle cx="496" cy="274" r="20"/>
+    <circle cx="552" cy="270" r="22"/>
+  </g>
+
+  <!-- Saigon River -->
+  <rect x="0" y="294" width="600" height="126" fill="url(#sgRiver)"/>
+  <g stroke="#7DD3FC" stroke-width="3" stroke-linecap="round" opacity="0.55">
+    <line x1="70" y1="316" x2="155" y2="316"/>
+    <line x1="265" y1="326" x2="365" y2="326"/>
+    <line x1="445" y1="312" x2="530" y2="312"/>
+  </g>
+</svg>

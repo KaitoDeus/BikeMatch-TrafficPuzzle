@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="220" viewBox="0 0 240 220" fill="none">
+  <!-- Ground Contact Shadow -->
+  <ellipse cx="122" cy="196" rx="74" ry="13" fill="#231F3E" fill-opacity="0.24"/>
+
+  <!-- Animated Exhaust Puffs -->
+  <g class="exhaust-puffs">
+    <circle cx="30" cy="166" r="9" fill="#FFFFFF" stroke="#231F3E" stroke-width="3.5"/>
+    <circle cx="50" cy="174" r="12" fill="#FFFFFF" stroke="#231F3E" stroke-width="3.5"/>
+  </g>
+
+  <!-- Heart Speech Bubble -->
+  <g transform="translate(174, 22)">
+    <circle cx="20" cy="20" r="19" fill="#FFFFFF" stroke="#231F3E" stroke-width="3.8"/>
+    <path d="M8 33L2 42L14 36" fill="#FFFFFF" stroke="#231F3E" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 29C20 29 10 22.5 10 15.8C10 12.4 12.6 10 15.6 10C17.5 10 19.1 11 20 12.6C20.9 11 22.5 10 24.4 10C27.4 10 30 12.4 30 15.8C30 22.5 20 29 20 29Z" fill="#FF4D6D"/>
+  </g>
+
+  <!-- Rear & Front Wheels -->
+  <g>
+    <circle cx="78" cy="176" r="22" fill="#334155" stroke="#231F3E" stroke-width="4.5"/>
+    <circle cx="78" cy="176" r="10" fill="#CBD5E1" stroke="#231F3E" stroke-width="3"/>
+    <circle cx="164" cy="176" r="23" fill="#334155" stroke="#231F3E" stroke-width="4.5"/>
+    <circle cx="164" cy="176" r="10.5" fill="#CBD5E1" stroke="#231F3E" stroke-width="3"/>
+  </g>
+
+  <!-- Sporty Cartoon Scooter Chassis -->
+  <path d="M56 164C56 144 71 131 93 131H128L142 98H160L173 156C180 159 184 165 184 172H60C57.5 172 56 168.5 56 164Z" fill="#38BDF8" stroke="#231F3E" stroke-width="4.5" stroke-linejoin="round"/>
+  <path d="M142 154C156 150 173 155 182 166L155 170L142 154Z" fill="#0284C7" stroke="#231F3E" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M84 148H126" stroke="#BAE6FD" stroke-width="5" stroke-linecap="round"/>
+  <rect x="46" y="158" width="28" height="11" rx="5.5" fill="#94A3B8" stroke="#231F3E" stroke-width="3.5"/>
+  <rect x="74" y="123" width="44" height="13" rx="6.5" fill="#231F3E"/>
+
+  <!-- Rider Flowing Scarf & Jacket -->
+  <path d="M74 102L52 110L62 122L85 114Z" fill="#F43F5E" stroke="#231F3E" stroke-width="3.8" stroke-linejoin="round"/>
+  <rect x="86" y="94" width="44" height="34" rx="13" fill="#2563EB" stroke="#231F3E" stroke-width="4.5"/>
+  <path d="M98 126L112 152H128" stroke="#1E3A8A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="114" y="148" width="22" height="11" rx="5" fill="#F43F5E" stroke="#231F3E" stroke-width="3.5"/>
+
+  <!-- Handlebar, Arm & Headlight -->
+  <path d="M124 108L150 102" stroke="#60A5FA" stroke-width="10" stroke-linecap="round"/>
+  <path d="M124 108L150 102" stroke="#231F3E" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M138 100H168" stroke="#231F3E" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="168" cy="100" r="10" fill="#FDE047" stroke="#231F3E" stroke-width="4"/>
+
+  <!-- Cute Chibi Helmet & Happy Face -->
+  <circle cx="110" cy="54" r="42" fill="#F43F5E" stroke="#231F3E" stroke-width="4.8"/>
+  <path d="M80 30C89 20 102 16 115 16" stroke="#FDA4AF" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="74" cy="60" r="10" fill="#FB7185" stroke="#231F3E" stroke-width="3.8"/>
+  <rect x="85" y="34" width="52" height="44" rx="18" fill="#FFE0BD" stroke="#231F3E" stroke-width="4.2"/>
+  <ellipse cx="101" cy="55" rx="4.5" ry="6.2" fill="#231F3E"/>
+  <circle cx="99.5" cy="52.5" r="1.8" fill="#FFFFFF"/>
+  <ellipse cx="124" cy="55" rx="4.5" ry="6.2" fill="#231F3E"/>
+  <circle cx="122.5" cy="52.5" r="1.8" fill="#FFFFFF"/>
+  <ellipse cx="92" cy="64" rx="4.5" ry="2.6" fill="#FB7185" fill-opacity="0.65"/>
+  <ellipse cx="131" cy="64" rx="4.5" ry="2.6" fill="#FB7185" fill-opacity="0.65"/>
+  <path d="M106 64C106 70 119 70 119 64Z" fill="#E11D48" stroke="#231F3E" stroke-width="3" stroke-linejoin="round"/>
+</svg>

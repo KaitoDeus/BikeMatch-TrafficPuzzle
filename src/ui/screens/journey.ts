@@ -1,0 +1,103 @@
+import type { SoundEffects } from '../../audio/sfx.ts';
+import type { LevelData } from '../../core/types.ts';
+import type { PlayerProfile } from '../../state/player-profile.ts';
+import { renderIcon } from '../icons.ts';
+
+export const VIETNAM_JOURNEY_STOPS = [
+  { city: 'Hanoi', subtitle: 'Old Quarter Lanes · First Ride', bgTheme: 'hanoi', bgLabel: 'Hanoi City' },
+  { city: 'Da Nang', subtitle: 'Dragon Bridge Bay · 5-Color Dock', bgTheme: 'danang', bgLabel: 'Dragon Bridge' },
+  { city: 'Hue', subtitle: 'Imperial Citadel · Countryside River', bgTheme: 'hue', bgLabel: 'Hue Countryside' },
+  { city: 'Nha Trang', subtitle: 'Coastal Boulevard · Sea & Palms', bgTheme: 'nhatrang', bgLabel: 'Nha Trang Sea' },
+  { city: 'Ho Chi Minh City', subtitle: 'Ben Nha Rong · Saigon River', bgTheme: 'hcmc', bgLabel: 'Ben Nha Rong' },
+];
+
+export interface JourneyRenderDeps {
+  journeyList: HTMLDivElement;
+  levelFiles: string[];
+  levelMetas: LevelData[];
+  profile: PlayerProfile;
+  homeSelectedLevelIndex: number;
+  sfx: SoundEffects;
+  persistAndSyncProfile: () => void;
+  showToast: (msg: string) => void;
+  onSelectLevel: (idx: number) => void;
+}
+
+export function renderJourneyView(deps: JourneyRenderDeps): void {
+  const {
+    journeyList,
+    levelFiles,
+    levelMetas,
+    profile,
+    homeSelectedLevelIndex,
+    sfx,
+    persistAndSyncProfile,
+    showToast,
+    onSelectLevel,
+  } = deps;
+
+  journeyList.innerHTML = '';
+  levelFiles.forEach((file, idx) => {
+    const meta = levelMetas[idx];
+    const fallbackStop = VIETNAM_JOURNEY_STOPS[idx] ?? {
+      city: `City ${idx + 1}`,
+      subtitle: `Stage ${idx + 1}`,
+      bgTheme: 'hanoi',
+      bgLabel: `City ${idx + 1}`,
+    };
+    const stop = {
+      city: meta?.city ?? fallbackStop.city,
+      subtitle: meta?.subtitle ?? fallbackStop.subtitle,
+      bgTheme: meta?.bgTheme ?? fallbackStop.bgTheme,
+      bgLabel: meta?.bgLabel ?? fallbackStop.bgLabel,
+    };
+    const cleared = profile.clearedFiles.includes(file);
+    const isCurrent = idx === homeSelectedLevelIndex;
+    const isUsingBg = (profile.homeBackdrop || 'hanoi') === stop.bgTheme;
+
+    const card = document.createElement('div');
+    card.className = `journey-stop-card${cleared ? ' is-cleared' : isCurrent ? ' is-current' : ''}`;
+    card.innerHTML = `
+      <div class="journey-stop-left">
+        <span class="journey-num-badge">${cleared ? renderIcon('check', 16) : idx + 1}</span>
+        <div>
+          <div class="journey-city-name">Level ${idx + 1} · ${stop.city}</div>
+          <div class="journey-city-sub">${stop.subtitle}</div>
+        </div>
+      </div>
+      <div class="journey-stop-actions">
+        ${
+          cleared
+            ? `<button class="btn btn-sm ${isUsingBg ? 'btn-secondary' : 'btn-primary'}" data-use-bg="${stop.bgTheme}" type="button" ${isUsingBg ? 'disabled' : ''}>
+                ${isUsingBg ? `${renderIcon('check', 13)}<span>Using</span>` : '<span>Use</span>'}
+              </button>`
+            : ''
+        }
+        <button class="btn btn-sm ${cleared ? 'btn-success' : 'btn-primary'}" data-play-stop type="button">
+          ${renderIcon('play', 14)}
+          <span>${cleared ? 'Replay' : 'Play'}</span>
+        </button>
+      </div>
+    `;
+
+    const useBtn = card.querySelector<HTMLButtonElement>('[data-use-bg]');
+    if (useBtn) {
+      useBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfx.unlockFromGesture();
+        sfx.playUiClick();
+        profile.homeBackdrop = stop.bgTheme;
+        persistAndSyncProfile();
+        renderJourneyView(deps);
+        showToast(`Home background changed to ${stop.bgLabel}!`);
+      });
+    }
+
+    card.addEventListener('click', () => {
+      sfx.unlockFromGesture();
+      sfx.playUiClick();
+      onSelectLevel(idx);
+    });
+    journeyList.appendChild(card);
+  });
+}
