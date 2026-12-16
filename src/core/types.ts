@@ -78,6 +78,8 @@ export interface BlockerInfo {
   freeSteps: number;
   blockerCell?: { x: number; y: number };
   blockerBikeId?: string;
+  /** Shortest unobstructed cell path to the bottom exit row */
+  exitPath?: Array<{ x: number; y: number }>;
 }
 
 export interface MagnetOutcome {
@@ -92,6 +94,7 @@ export interface TapOutcome {
   tappedBike: BikeEntity;
   insertIndex: number;
   dockBeforeMatch: BikeColor[];
+  exitPath?: Array<{ x: number; y: number }>;
   matched?: {
     startIndex: number;
     color: BikeColor;

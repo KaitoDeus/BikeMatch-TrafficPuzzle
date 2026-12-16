@@ -4,7 +4,7 @@
 
 - **Bản chơi được (GitHub Pages):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
 - **Mã nguồn (GitHub):** https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle
-- **Nhật ký dùng AI:** [AI_LOG.md](./AI_LOG.md) · **Hướng dẫn đóng góp:** [CONTRIBUTING.md](./CONTRIBUTING.md) · **Giấy phép:** [LICENSE](./LICENSE)
+- **Nhật ký dùng AI:** [AI_LOG.md](./AI_LOG.md) · **Lịch sử:** [HISTORY.md](./HISTORY.md) · **Lộ trình:** [ROADMAP.md](./ROADMAP.md) · **Đóng góp:** [CONTRIBUTING.md](./CONTRIBUTING.md) · **Giấy phép:** [LICENSE](./LICENSE)
 
 ---
 
@@ -15,33 +15,33 @@ Chọn **Car Match – Traffic Puzzle** (biến thể **Bike Match**). Cơ chế
 
 ### 2. Bạn làm được gì, chưa làm được gì?
 - **Đã làm được:**
-  - **Core gameplay đúng luật & bất biến toán học (`% 3 === 0`):** Có thắng, có thua (đầy khay 7 ô, hết giờ 3 phút, hết 3 tim), nút chơi lại, mở rộng ô thứ 8 bằng Coin (1 lần/màn), xe 1 ô, xe Cargo dài 2 ô, rào chắn cố định và hầm chui xuất xe tuần tự (`garages`).
+  - **Core gameplay đúng luật & bất biến toán học (`% 3 === 0`):** Có thắng, có thua (đầy khay 7 ô, hết giờ 3 phút, hết 3 tim), nút chơi lại, mở rộng ô thứ 8 bằng Coin (mua lại nhiều lần khi còn đủ Coin), tìm đường thoát 4 hướng (BFS) vòng qua chướng ngại vật, rào chắn cố định và hầm xe xuất tuần tự (`garages`).
   - **4 Booster hoạt động thật:** *Hoàn tác (`Undo`)*, *Đảo màu (`Shuffle`)*, *Gửi tạm 3 xe (`Park 3`)*, *Hút bộ 3 (`Magnet` — khóa Undo sau khi dùng để đảm bảo công bằng)*.
-  - **Dữ liệu màn tách 100% khỏi code:** 6 màn (`level-1.json` .. `level-6.json`) khai báo trong `public/levels/manifest.json`; thêm màn mới chỉ cần thêm JSON, không sửa dòng code nào.
+  - **Dữ liệu màn tách 100% khỏi code & In-browser Level Editor:** 6 màn (`level-1.json` .. `level-6.json`) khai báo trong `public/levels/manifest.json`; tích hợp sẵn trình tạo màn trên trình duyệt kiểm chứng trực tiếp bằng Solver và xuất JSON.
   - **Công cụ kiểm màn (`npm run solve`):** Tự động kiểm tra toàn bộ màn có giải được (`SOLVABLE`), đo số bước tối thiểu (`minMoves`), đỉnh khay (`peakDock`), tỷ lệ thắng ngẫu nhiên (`randomWinRate`), cùng 1.000 bước kiểm tra bất biến Undo và 300 trạng thái Booster.
-  - **Giao diện & 3D Garage:** Màn hình Loading, Trang chủ hiển thị 6 mẫu xe 3D Three.js có đôi mắt chuyển động, hệ thống Shop, Bảng xếp hạng, Đội nhóm, Bộ sưu tập, Streak Race, Cài đặt âm lượng & thông báo, cùng CI/CD + Auto-PR Bot trên GitHub Actions.
+  - **Giao diện, Isometric & 3D Garage:** Bộ xe Isometric đồng bộ hướng + vệt khói ống xả, Garage 3D Three.js gồm 6 mẫu xe sơn bóng PBR, Popup Tutorial dạng video loop (`Basics` / `Boosters` / `Obstacles`), hệ thống Profile, Shop, Bảng xếp hạng, Đội nhóm, Streak Race, Cài đặt âm lượng & thông báo, cùng CI/CD + Auto-PR Bot trên GitHub Actions.
 - **Chưa làm được:**
   - Bảng xếp hạng và Đội nhóm hiện lưu cục bộ (`localStorage`) kết hợp đối thủ mô phỏng, chưa nối backend thời gian thực.
-  - Chưa có Level Editor kéo-thả trực quan trên trình duyệt.
+  - Chưa đóng gói APK/IPA qua Capacitor và chưa có bộ test E2E Playwright.
 
 ### 3. Màn 5 khó hơn màn 1 ở chỗ nào? Bạn tăng độ khó bằng cách nào?
 Mỗi màn tập trung dạy đúng một yếu tố mới và được kiểm chứng trực tiếp qua `npm run solve`:
 
 | Màn | Địa danh & Yếu tố mới | Lưới | Số bước (`minMoves`) | Đỉnh khay | Tỷ lệ thắng ngẫu nhiên | Số trạng thái Solver |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Màn 1** | Hà Nội (Hồ Gươm) — Thoát xe & Ghép 3 | `4×4` | 9 | `3/7` | **100.0%** | 66 |
-| **Màn 2** | Đà Nẵng — Quản lý khay 7 ô & kẹt tâm | `5×5` | 15 | `4/7` | **10.8%** | 187 |
-| **Màn 3** | Huế — Rào chắn cố định | `5×5` | 18 | `5/7` | **0.0%** | 292 |
-| **Màn 4** | Nha Trang — Xe Cargo dài 2 ô khóa chéo | `6×6` | 21 | `3/7` | **18.4%** | 265 |
-| **Màn 5** | TP.HCM — Hầm xe tuần tự + Cargo + Barrier | `6×6` | 24 | `4/7` | **4.4%** | 304 |
-| **Màn 6** | Mở rộng (JSON-only) — Phối hợp đa hầm | `6×6` | 27 | `4/7` | **2.6%** | 353 |
+| **Màn 1** | Hà Nội (Hồ Gươm) — Thoát xe & Ghép 3 | `4×4` | 9 | `3/7` | **100.0%** | 67 |
+| **Màn 2** | Đà Nẵng — Quản lý khay 7 ô & kẹt tâm | `5×5` | 15 | `3/7` | **9.0%** | 258 |
+| **Màn 3** | Huế — Rào chắn cố định | `5×5` | 18 | `3/7` | **14.4%** | 254 |
+| **Màn 4** | Nha Trang — Lưới mở rộng 6×6 & rẽ làn | `6×6` | 21 | `2/7` | **9.0%** | 760 |
+| **Màn 5** | TP.HCM — Hầm xe tuần tự + Barrier | `6×6` | 24 | `3/7` | **4.6%** | 458 |
+| **Màn 6** | Phú Quốc (JSON-only) — Phối hợp đa hầm | `6×6` | 27 | `3/7` | **2.6%** | 837 |
 
 - **Màn 1** chỉ dùng 3 màu nên theo nguyên lý Dirichlet khay tối đa chỉ chứa `3 × 2 = 6 < 7` xe — người mới không thể thua và nắm luật ngay lập tức.
-- **Màn 5** phối hợp rào chắn, xe Cargo 2 ô khóa chéo và 2 hầm chui liên tục đẩy xe mới ra khi ô cửa trống. Tỷ lệ bấm ngẫu nhiên thắng chỉ còn `4.4%`, nhưng cửa hầm luôn hiển thị sẵn số lượng và chấm màu của xe kế tiếp nên **100% công bằng, giải được bằng suy luận**.
+- **Màn 5** phối hợp rào chắn và 2 hầm chui liên tục đẩy xe mới ra khi ô cửa trống. Tỷ lệ bấm ngẫu nhiên thắng chỉ còn `4.6%`, nhưng cửa hầm luôn hiển thị sẵn số lượng và chấm màu của xe kế tiếp nên **100% công bằng, giải được bằng suy luận**.
 
 ### 4. Nếu có thêm 1 tuần, bạn làm gì trước tiên?
-1. **Ngày 1–2:** Tinh chỉnh lại đường cong độ khó giữa Màn 3 và Màn 4 để tỷ lệ thắng ngẫu nhiên giảm đều hơn, đồng thời dựng **In-browser Level Editor** gắn trực tiếp `solveFromState` để tạo nhanh 20–30 màn mới.
-2. **Ngày 3–4:** Bổ sung cơ chế chiều sâu mới (*xe khóa chìa khóa*, *đèn tín hiệu đổi hướng*) và hoàn thiện **Hint** gợi ý nước đi từ Solver.
+1. **Ngày 1–2:** Bổ sung cơ chế chiều sâu mới cho các màn nâng cao (*xe khóa chìa khóa*, *đèn tín hiệu đổi hướng*, *làn đường một chiều*) theo [ROADMAP.md](./ROADMAP.md).
+2. **Ngày 3–4:** Thêm bộ kiểm thử tự động (`vitest` cho core logic và `Playwright` E2E cho luồng chơi chính) và mở rộng thêm các địa danh Việt Nam (*Hội An, Sa Pa, Hạ Long*).
 3. **Ngày 5–7:** Kết nối backend (Supabase/Firebase) cho Bảng xếp hạng thật, đồng bộ tài khoản và đóng gói APK/PWA hoàn chỉnh qua Capacitor.
 
 ---

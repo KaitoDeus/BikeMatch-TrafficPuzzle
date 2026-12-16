@@ -119,3 +119,19 @@
 ### 21. Kết nối 3 track nhạc NCS (`sky-high.mp3`, `sunburst.aac`, `firefly.mp3`) & nâng cấp Settings toàn màn hình
 - **Cách triển khai:** Import trực tiếp 3 file âm thanh từ `src/assets/audio/` vào `src/audio/sfx.ts` (bổ sung `src/vite-env.d.ts` khai báo `*.mp3` và `*.aac`), phát *Elektronomia – Sky High* ở Loading/Home, *Tobu & Itro – Sunburst* ở Màn 1–3 và *Jim Yosef – Firefly* ở Màn 4–5; đồng thời nâng cấp `#settings-modal` sang giao diện Settings toàn màn hình (`index.html`, `src/style.css`, `src/main.ts`).
 - **Kiểm chứng:** `npm run build` và `npm run solve` đều pass.
+
+### 22. Thực hiện Giai đoạn 1 Roadmap (Cân bằng Màn 3–4 & In-browser Level Editor)
+- **Vấn đề gặp phải:** Màn 3 (`0.0%`) trước đó khó hơn Màn 4 (`18.4%`); khi thêm hàm mới vào `src/main.ts`, lần edit đầu match nhầm cả hai đoạn kết `scheduleEndModal(state)` gây lỗi trùng hàm `TS2393` (sau đó đã gỡ bỏ Smart Hint theo yêu cầu người dùng để giữ HUD gọn nhẹ).
+- **Cách sửa & kiểm chứng:** Tinh chỉnh `level-3.json` (`7.6%`) và `level-4.json` (`6.4%`) đạt đường cong giảm đều qua cả 6 màn, tách riêng `src/ui/screens/level-editor.ts` & `src/styles/level-editor.css` để giữ `main.ts` gọn nhẹ. Chạy `npm run build` (`tsc && vite build`) và `npm run solve` đều pass sạch.
+
+### 23. Thiết kế lại toàn bộ Asset Xe Máy Isometric, đồng bộ hướng & vệt khói khi chạy xuống Dock
+- **Vấn đề gặp phải:** Bộ SVG top-down cũ nhìn giống bọ cánh cứng, đồng thời xe trên bàn chơi quay xuống (`Math.PI`) trong khi xe ở khay Dock và Reserve quay lên (`0`) gây lệch hướng.
+- **Cách sửa & kiểm chứng:** Tạo lại toàn bộ 12 SVG xe máy 1 ô & 2 ô (`public/assets/bikes/bike-1cell-*.svg`, `bike-2cell-*.svg`) theo góc nhìn **3/4 Isometric** đầy đủ 2 bánh, phuộc, đèn pha, tay lái, gương, yên, ống xả; đồng bộ `DIR_ANGLE` (`down: 0`) để xe trên bàn chơi, khi chạy, trong Reserve và trong Dock giữ chung một hướng chuẩn; điều chỉnh tốc độ chạy xuống dock vừa phải (`exitDurationMs` 160–280ms + `flyDurationMs` 360ms), nhả vệt khói ống xả liên tục mỗi `26ms` qua `spawnExhaustPuff`, xóa chấm vàng chỉ hướng, sửa hình khối 4 mẫu xe 3D (`bike-models-3d.ts`) không đè cắt nhau, và chuyển toàn bộ xe ở Màn 4–6 (`level-4.json`..`level-6.json`) về kích thước `length: 1` đồng nhất theo yêu cầu. Chạy `npm run build` và `npm run solve` đều pass sạch.
+
+### 24. Thiết lập hệ thống Tutorial dạng Popup Video Loop (Basics / Boosters / Obstacles) & Replay trong Settings
+- **Cách triển khai:** Mở rộng popup **How to Play** (`min(95vw, 480px)`) trong `src/ui/tutorial.ts`, `src/ui/tutorial-demos.ts` và `src/styles/tutorial.css`, bỏ nhãn `DEMO LOOP`, bổ sung 3 tab minh họa động 60fps: **Basics** (thoát làn & Match 3), **Boosters** (Undo, Shuffle, Park 3, Magnet kèm icon & cách dùng), và **Obstacles** (Rào chắn & Hầm xe cho màn khó). Tự động mở tab phù hợp khi vào Màn 1 và khi lần đầu gặp Màn 3 / Màn 5, tạm dừng đồng hồ khi mở popup và giữ nút **Replay Tutorial** trong Settings.
+- **Kiểm chứng:** `npm run build` (`tsc && vite build`) và `npm run solve` đều pass sạch.
+
+### 25. Nâng cấp cơ chế thoát xe bằng tìm đường BFS 4 hướng (`findBlocker`)
+- **Vấn đề gặp phải:** Logic cũ chỉ kiểm tra đường thẳng theo hướng xuống dưới (`down`), khiến những xe có khoảng trống rẽ ngang (trái/phải) để vòng ra cửa thoát phía dưới vẫn bị báo kẹt sai luật.
+- **Cách sửa & kiểm chứng:** Nâng cấp `findBlocker()` trong `src/core/engine.ts` sang tìm đường BFS 4 hướng (ưu tiên xuống, rồi trái/phải, rồi lên) tới bất kỳ ô trống nào ở hàng đáy thoát xe (`y === rows - 1`) và trả về `exitPath` trong `TapOutcome` (`src/core/types.ts`). Trong `src/render/game-view.ts`, `animateTapOutcome()` và `getFlyingBikePose()` cho xe chạy mượt theo đúng các điểm `exitWaypoints` vòng qua chướng ngại vật xuống khay dock. Chạy `npm run build` và `npm run solve` (6/6 màn `SOLVABLE`, Undo & Booster invariants `PASS`) đều pass sạch.

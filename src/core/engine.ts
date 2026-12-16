@@ -121,33 +121,90 @@ export function findBlocker(state: GameState, bikeId: string): BlockerInfo {
     }
   }
 
-  const { dx, dy } = getDirectionDelta(target.direction);
-  const targetCells = getBikeCells(target);
+  const rows = state.level.rows;
+  const cols = state.level.cols;
+  const start = { x: target.x, y: target.y };
 
-  let step = 1;
-  while (true) {
-    let anyInside = false;
-    for (const cell of targetCells) {
-      const nx = cell.x + dx * step;
-      const ny = cell.y + dy * step;
-      if (nx >= 0 && nx < state.level.cols && ny >= 0 && ny < state.level.rows) {
-        anyInside = true;
-        const hit = occupied.get(`${nx},${ny}`);
-        if (hit) {
-          return {
-            canExit: false,
-            freeSteps: step - 1,
-            blockerCell: { x: nx, y: ny },
-            blockerBikeId: hit.bikeId,
-          };
+  // 4-way BFS to any open cell on the bottom exit row (y === rows - 1),
+  // prioritizing downward movement first, then left/right, then up.
+  const dirs: Array<[number, number]> = [
+    [0, 1],
+    [-1, 0],
+    [1, 0],
+    [0, -1],
+  ];
+  const queue: Array<{ x: number; y: number }> = [start];
+  const parent = new Map<string, string | null>();
+  const startKey = `${start.x},${start.y}`;
+  parent.set(startKey, null);
+
+  let exitKey: string | null = null;
+  if (start.y === rows - 1) {
+    exitKey = startKey;
+  } else {
+    let head = 0;
+    while (head < queue.length) {
+      const cur = queue[head++];
+      for (const [dx, dy] of dirs) {
+        const nx = cur.x + dx;
+        const ny = cur.y + dy;
+        if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) continue;
+        const nKey = `${nx},${ny}`;
+        if (parent.has(nKey) || occupied.has(nKey)) continue;
+        parent.set(nKey, `${cur.x},${cur.y}`);
+        if (ny === rows - 1) {
+          exitKey = nKey;
+          break;
         }
+        queue.push({ x: nx, y: ny });
       }
+      if (exitKey) break;
     }
-    if (!anyInside) {
-      return { canExit: true, freeSteps: step };
-    }
-    step++;
   }
+
+  if (exitKey) {
+    const path: Array<{ x: number; y: number }> = [];
+    let curKey: string | null = exitKey;
+    while (curKey) {
+      const [px, py] = curKey.split(',').map(Number);
+      path.push({ x: px, y: py });
+      curKey = parent.get(curKey) ?? null;
+    }
+    path.reverse();
+    return {
+      canExit: true,
+      freeSteps: path.length,
+      exitPath: path,
+    };
+  }
+
+  // Blocked: report immediate obstacle/bike along facing direction or adjacent cell
+  const { dx, dy } = getDirectionDelta(target.direction);
+  const bx = start.x + dx;
+  const by = start.y + dy;
+  const directHit = occupied.get(`${bx},${by}`);
+  if (directHit) {
+    return {
+      canExit: false,
+      freeSteps: 0,
+      blockerCell: { x: bx, y: by },
+      blockerBikeId: directHit.bikeId,
+    };
+  }
+  for (const [ndx, ndy] of dirs) {
+    const nx = start.x + ndx;
+    const ny = start.y + ndy;
+    const hit = occupied.get(`${nx},${ny}`);
+    if (hit) {
+      return {
+        canExit: false,
+        freeSteps: 0,
+        blockerCell: { x: nx, y: ny },
+        blockerBikeId: hit.bikeId,
+      };
+    }
+  }
+  return { canExit: false, freeSteps: 0 };
 }
 
 /**
@@ -161,7 +218,8 @@ export function canBikeExit(state: GameState, bikeId: string): boolean {
  * Pure move resolver returning both the next GameState and structured animation events.
  */
 export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
-  if (!canBikeExit(state, bikeId)) return null;
+  const blocker = findBlocker(state, bikeId);
+  if (!blocker.canExit) return null;
 
   const tapped = state.bikes.find((b) => b.id === bikeId)!;
   const nextBikes = state.bikes.filter((b) => b.id !== bikeId).map((b) => ({ ...b }));
@@ -299,6 +357,7 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
     tappedBike: { ...tapped },
     insertIndex,
     dockBeforeMatch,
+    exitPath: blocker.exitPath,
     matched,
     spawnedBikes,
   };
@@ -661,10 +720,11 @@ function consumeTemporaryExtraSlot(state: GameState): {
 }
 
 /**
- * Unlocks a one-time temporary 8th slot in the main dock for the next single bike selection.
+ * Unlocks a temporary 8th slot in the main dock for the next single bike selection.
+ * Can be purchased again whenever the dock is back to 7 slots.
  */
 export function unlockExtraDockSlot(state: GameState): GameState | null {
-  if (state.extraSlotUsed) return null;
+  if (state.extraSlotActive || state.level.dockCapacity >= 8) return null;
   const expandedLevel: LevelData = {
     ...state.level,
     dockCapacity: state.level.dockCapacity + 1,

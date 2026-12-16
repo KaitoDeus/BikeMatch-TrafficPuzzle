@@ -5,11 +5,11 @@ import { buildAllBikeModels } from './bike-models-3d.ts';
 
 const PAINT_HEX: Record<BikeColor, number> = {
   blue: 0x2563eb,
-  red: 0xe63946,
-  green: 0x10b981,
-  yellow: 0xf59e0b,
-  purple: 0x8b5cf6,
-  orange: 0xf97316,
+  red: 0xdc2626,
+  green: 0x059669,
+  yellow: 0xeab308,
+  purple: 0x7c3aed,
+  orange: 0xea580c,
 };
 
 function createAsphaltPadTexture(maxAniso: number): THREE.CanvasTexture {
@@ -160,11 +160,11 @@ export class HomeBike3DStage {
 
     this.paintMat = new THREE.MeshPhysicalMaterial({
       color: PAINT_HEX.blue,
-      roughness: 0.14,
-      metalness: 0.36,
+      roughness: 0.1,
+      metalness: 0.42,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      envMapIntensity: 1.45,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 1.75,
     });
 
     this.setupLights();

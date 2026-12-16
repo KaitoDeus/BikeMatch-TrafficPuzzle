@@ -1,0 +1,160 @@
+@layer components {
+  .tutorial-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 48;
+    background: rgba(9, 14, 26, 0.78);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .tutorial-layer.hidden {
+    display: none;
+  }
+
+  .tutorial-video-card {
+    width: min(95vw, 480px);
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%);
+    border: 3px solid #38bdf8;
+    border-radius: 24px;
+    padding: 18px 18px 20px;
+    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #f8fafc;
+  }
+
+  .tutorial-video-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .tutorial-video-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+  }
+
+  .tutorial-tabs {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .tutorial-tab-btn {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 10px;
+    border: 2px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.6);
+    color: #cbd5e1;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tutorial-tab-btn.is-active {
+    background: #0284c7;
+    border-color: #7dd3fc;
+    color: #ffffff;
+  }
+
+  .tutorial-canvas-wrap {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2.5px solid #334155;
+    background: #1e293b;
+    aspect-ratio: 380 / 260;
+  }
+
+  .tutorial-demo-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .tutorial-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .tutorial-info-card {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1.5px solid rgba(56, 189, 248, 0.3);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tutorial-info-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tutorial-info-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .tutorial-info-copy strong {
+    font-size: 12.5px;
+    color: #ffffff;
+  }
+
+  .tutorial-info-copy span {
+    font-size: 11px;
+    line-height: 1.25;
+    color: #cbd5e1;
+  }
+
+  .tutorial-visual-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #e2e8f0;
+    text-align: center;
+  }
+
+  .tutorial-footer-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .tutorial-play-btn {
+    flex: 1;
+    padding: 13px 18px;
+    font-size: 16px;
+    font-weight: 800;
+    border-radius: 14px;
+  }
+}

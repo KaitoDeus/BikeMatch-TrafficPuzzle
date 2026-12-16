@@ -1,51 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="128" viewBox="0 0 64 128" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 256" width="128" height="256">
   <defs>
-    <linearGradient id="body2-green" x1="20" y1="14" x2="44" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#34D399"/>
-      <stop offset="50%" stop-color="#10B981"/>
-      <stop offset="100%" stop-color="#059669"/>
+    <linearGradient id="cbody-green" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#86EFAC"/>
+      <stop offset="45%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#166534"/>
     </linearGradient>
-    <linearGradient id="seat2-green" x1="25" y1="32" x2="39" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#334155"/>
-      <stop offset="100%" stop-color="#0F172A"/>
+    <linearGradient id="cchrome-green" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E2E8F0"/>
+      <stop offset="50%" stop-color="#94A3B8"/>
+      <stop offset="100%" stop-color="#475569"/>
     </linearGradient>
+    <radialGradient id="clamp-green" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </radialGradient>
   </defs>
-  <!-- Ground shadow -->
-  <ellipse cx="32" cy="66" rx="14" ry="54" fill="#0F172A" fill-opacity="0.28"/>
-  <!-- Front & Rear exposed tires -->
-  <rect x="27" y="4" width="10" height="16" rx="5" fill="#0F172A" stroke="#334155" stroke-width="1"/>
-  <rect x="27" y="108" width="10" height="16" rx="5" fill="#0F172A" stroke="#334155" stroke-width="1"/>
-  <!-- Exhaust pipe -->
-  <rect x="39.5" y="64" width="4.5" height="36" rx="2.2" fill="#94A3B8" stroke="#334155" stroke-width="1"/>
-  <!-- Footpegs -->
-  <rect x="18" y="44" width="6" height="3" rx="1.5" fill="#475569"/>
-  <rect x="40" y="44" width="6" height="3" rx="1.5" fill="#475569"/>
-  <!-- Swept Handlebars & Rubber Grips -->
-  <path d="M11 22 C18 18 25 17.5 32 17.5 C39 17.5 46 18 53 22" stroke="#475569" stroke-width="4.2" stroke-linecap="round"/>
-  <rect x="5.5" y="19.5" width="8.5" height="5" rx="2.5" transform="rotate(-14 9.7 22)" fill="#0F172A"/>
-  <rect x="50" y="19.5" width="8.5" height="5" rx="2.5" transform="rotate(14 54.2 22)" fill="#0F172A"/>
-  <!-- Twin Round Side Mirrors -->
-  <line x1="15.5" y1="19" x2="12.5" y2="13.5" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
-  <line x1="48.5" y1="19" x2="51.5" y2="13.5" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
-  <circle cx="12" cy="13" r="3.6" fill="#1E293B" stroke="#94A3B8" stroke-width="1.2"/>
-  <circle cx="12" cy="13" r="1.9" fill="#BAE6FD" fill-opacity="0.75"/>
-  <circle cx="52" cy="13" r="3.6" fill="#1E293B" stroke="#94A3B8" stroke-width="1.2"/>
-  <circle cx="52" cy="13" r="1.9" fill="#BAE6FD" fill-opacity="0.75"/>
-  <!-- Headlight -->
-  <ellipse cx="32" cy="12" rx="5.5" ry="3.6" fill="#FEF08A" stroke="#CA8A04" stroke-width="1"/>
-  <!-- Touring / Delivery Motorbike Frame -->
-  <path d="M32 14 C38 14 41.5 18 42.5 24 C43.5 30 40.5 36 39.5 44 L40 104 C40 109 36.5 113 32 113 C27.5 113 24 109 24 104 L24.5 44 C23.5 36 20.5 30 21.5 24 C22.5 18 26 14 32 14 Z" fill="url(#body2-green)" stroke="#065F46" stroke-width="2.2" stroke-linejoin="round"/>
-  <!-- Tank Highlight -->
-  <ellipse cx="32" cy="24" rx="7" ry="5.5" fill="#FFFFFF" fill-opacity="0.24"/>
-  <!-- Rider Saddle -->
-  <path d="M32 34 C36.5 34 38 38 37.5 46 C37 54 35.5 60 32 61 C28.5 60 27 54 26.5 46 C26 38 27.5 34 32 34 Z" fill="url(#seat2-green)" stroke="#0F172A" stroke-width="1.2"/>
-  <!-- Rear Delivery Cargo Top-Box -->
-  <rect x="20" y="67" width="24" height="36" rx="6.5" fill="#D1FAE5" stroke="#065F46" stroke-width="2.2"/>
-  <rect x="23.5" y="70.5" width="17" height="29" rx="4" fill="#FFFFFF" fill-opacity="0.35" stroke="#065F46" stroke-width="1.2"/>
-  <line x1="24" y1="85" x2="40" y2="85" stroke="#065F46" stroke-width="1.8" stroke-linecap="round"/>
-  <rect x="29" y="83" width="6" height="4" rx="1.5" fill="#059669"/>
-  <!-- Taillight -->
-  <rect x="29" y="111.5" width="6" height="2.8" rx="1.4" fill="#EF4444"/>
-  <!-- Direction Arrow Cue -->
-  <path d="M32 20 L37 27 H27 L32 20 Z" fill="#FFFFFF"/>
+
+  <!-- Long Isometric Ground Shadow -->
+  <ellipse cx="64" cy="138" rx="38" ry="92" transform="rotate(-14 64 138)" fill="rgba(15,23,42,0.34)"/>
+
+  <!-- Rear Wheel (upper-right isometric) -->
+  <g transform="translate(82, 74) rotate(-24)">
+    <ellipse cx="0" cy="0" rx="14" ry="24" fill="#0F172A" stroke="#090D16" stroke-width="2.2"/>
+    <ellipse cx="-1" cy="0" rx="8" ry="15" fill="#334155" stroke="#94A3B8" stroke-width="1.6"/>
+    <ellipse cx="-1" cy="0" rx="3.5" ry="6" fill="#CBD5E1"/>
+  </g>
+
+  <!-- Long Exhaust Muffler -->
+  <path d="M76 88 L103 68 C106 67 108 72 106 75 L79 95 Z" fill="url(#cchrome-green)" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="104" cy="71.5" rx="2.8" ry="3.8" transform="rotate(-32 104 71.5)" fill="#1E293B"/>
+
+  <!-- Cargo Rack & Rear Delivery Box (Isometric Cube) -->
+  <path d="M56 36 L86 24 L104 34 L74 47 Z" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M56 36 L74 47 L74 82 L56 71 Z" fill="#CBD5E1" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M74 47 L104 34 L104 69 L74 82 Z" fill="#E2E8F0" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Colored Cargo Stripe & Latch -->
+  <path d="M74 56 L104 43 L104 51 L74 64 Z" fill="#22C55E"/>
+  <path d="M56 45 L74 56 L74 64 L56 53 Z" fill="#166534"/>
+  <rect x="85" y="42" width="7" height="5" rx="1.5" transform="rotate(-23 85 42)" fill="#334155"/>
+
+  <!-- Extended Frame & Engine Bay -->
+  <path d="M44 106 L82 82 L86 98 L50 128 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M46 115 L72 98 L75 104 L49 122 Z" fill="#475569"/>
+
+  <!-- Body Fairing -->
+  <path d="M48 80 L77 67 L85 83 L55 104 Z" fill="url(#cbody-green)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Long Rider Saddle -->
+  <path d="M49 82 C61 73 74 71 79 78 C81 84 68 95 54 100 C48 97 46 88 49 82 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M53 84 C62 77 70 76 74 79" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Front Wheel (bottom-left isometric) -->
+  <g transform="translate(44, 196) rotate(-24)">
+    <ellipse cx="0" cy="0" rx="15" ry="26" fill="#0F172A" stroke="#090D16" stroke-width="2.4"/>
+    <ellipse cx="-1.5" cy="0" rx="9" ry="17" fill="#475569" stroke="#CBD5E1" stroke-width="2"/>
+    <line x1="-1.5" y1="-14" x2="-1.5" y2="14" stroke="#CBD5E1" stroke-width="1.8"/>
+    <line x1="-8" y1="0" x2="5" y2="0" stroke="#CBD5E1" stroke-width="1.8"/>
+    <ellipse cx="-1.5" cy="0" rx="4" ry="6.5" fill="#E2E8F0" stroke="#334155" stroke-width="1.2"/>
+  </g>
+
+  <!-- Front Fender -->
+  <path d="M29 180 C35 167 51 165 59 175 C51 174 40 177 33 185 Z" fill="#22C55E" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Twin Front Fork -->
+  <line x1="44" y1="194" x2="51" y2="142" stroke="url(#cchrome-green)" stroke-width="5" stroke-linecap="round"/>
+  <line x1="52" y1="192" x2="58" y2="145" stroke="#64748B" stroke-width="3.6" stroke-linecap="round"/>
+
+  <!-- Front Cowling / Fairing -->
+  <path d="M37 142 C41 128 59 126 67 137 L63 174 C53 178 43 174 38 166 Z" fill="url(#cbody-green)" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M46 138 L58 136 L55 167 L44 164 Z" fill="#DCFCE7" opacity="0.55"/>
+
+  <!-- Headlight & Signals -->
+  <ellipse cx="47" cy="147" rx="7" ry="8.5" transform="rotate(-14 47 147)" fill="url(#clamp-green)" stroke="#1E293B" stroke-width="2.2"/>
+  <ellipse cx="45" cy="145" rx="2.6" ry="3.4" fill="#FFFFFF" opacity="0.88"/>
+  <circle cx="38.5" cy="151" r="2.4" fill="#FB923C" stroke="#7C2D12" stroke-width="1"/>
+  <circle cx="58" cy="149" r="2.4" fill="#FB923C" stroke="#7C2D12" stroke-width="1"/>
+
+  <!-- Handlebars & Mirrors -->
+  <path d="M28 128 L49 131 L71 121" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M23 127 L31 128.5" fill="none" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M68 122 L76 119" fill="none" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="51" cy="130" rx="8.5" ry="5" transform="rotate(-14 51 130)" fill="#22C55E" stroke="#0F172A" stroke-width="2.2"/>
+  <line x1="35" y1="128" x2="29" y2="114" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="28" cy="112" rx="5.5" ry="3.8" transform="rotate(-15 28 112)" fill="#E0F2FE" stroke="#0F172A" stroke-width="1.8"/>
+  <line x1="65" y1="123" x2="70" y2="109" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="71" cy="107" rx="5.5" ry="3.8" transform="rotate(-15 71 107)" fill="#E0F2FE" stroke="#0F172A" stroke-width="1.8"/>
 </svg>

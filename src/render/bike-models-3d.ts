@@ -42,10 +42,10 @@ function makeRealisticWheel(
   wg.add(tire);
 
   const rimR = (radius - tubeR * 1.45);
-  const rimMat = isChromeSpoked ? mats.chromeMat : mats.matteBlackMat;
+  const rimMat = isChromeSpoked ? mats.chromeMat : mats.chromeMat;
   const innerRim = new THREE.Mesh(
-    new THREE.TorusGeometry(rimR, tubeR * 0.28, 12, 36),
-    rimMat
+    new THREE.TorusGeometry(rimR, tubeR * 0.24, 12, 36),
+    mats.matteBlackMat
   );
   innerRim.rotation.y = Math.PI / 2;
   wg.add(innerRim);
@@ -54,8 +54,8 @@ function makeRealisticWheel(
     const ang = (Math.PI * 2 * i) / spokes;
     const spoke = new THREE.Mesh(
       new THREE.CylinderGeometry(
-        isChromeSpoked ? 0.008 : 0.018,
-        isChromeSpoked ? 0.008 : 0.022,
+        isChromeSpoked ? 0.008 : 0.013,
+        isChromeSpoked ? 0.008 : 0.016,
         rimR * 0.96,
         8
       ),
@@ -67,7 +67,7 @@ function makeRealisticWheel(
   }
 
   const hub = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 0.16, radius * 0.16, tubeR * 1.5, 16),
+    new THREE.CylinderGeometry(radius * 0.15, radius * 0.15, tubeR * 1.45, 16),
     mats.chromeMat
   );
   hub.rotation.z = Math.PI / 2;
@@ -75,11 +75,11 @@ function makeRealisticWheel(
 
   if (hasDisc) {
     const disc = new THREE.Mesh(
-      new THREE.CylinderGeometry(rimR * 0.78, rimR * 0.78, 0.014, 28),
+      new THREE.CylinderGeometry(rimR * 0.48, rimR * 0.48, 0.012, 24),
       mats.chromeMat
     );
     disc.rotation.z = Math.PI / 2;
-    disc.position.x = tubeR * 0.72;
+    disc.position.x = tubeR * 0.68;
     wg.add(disc);
   }
 
@@ -93,7 +93,7 @@ function makeSmoothSideBody(
   pts: Array<[number, number]>,
   halfWidth: number,
   mat: THREE.Material,
-  bevel = 0.055
+  bevel = 0.02
 ): THREE.Mesh {
   const vecs = pts.map(([x, y]) => new THREE.Vector2(x, y));
   const curve = new THREE.SplineCurve(vecs);
@@ -281,85 +281,85 @@ function makeExhaust(
 export function buildAllBikeModels(
   mats: BikeModelMaterials
 ): BuiltBikeModels {
-  // 1. YELLOW: Aero Glide 160 (sporty scooter)
+  // 1. YELLOW: Aero Glide 160 (Unified Sleek Maxi-Scooter)
   const airBlade = new THREE.Group();
   airBlade.add(makeRealisticWheel(0.84, 0.34, 0.088, 6, mats, true));
   airBlade.add(makeRealisticWheel(-0.78, 0.33, 0.098, 6, mats, false));
   airBlade.add(makeForkAndHandlebars(0.84, 0.34, 1.22, 0.48, 0.92, mats));
-  // Smooth sculpted Air Blade bodywork
+  // Unified sculpted scooter bodywork (slimmed width so seat & spine sit flush)
   airBlade.add(
     makeSmoothSideBody(
       [
-        [-0.96, 0.74],
-        [-0.36, 0.84],
-        [-0.08, 0.62],
-        [0.34, 0.62],
-        [0.58, 1.08],
-        [0.82, 0.78],
+        [-0.96, 0.76],
+        [-0.34, 0.84],
+        [-0.08, 0.6],
+        [0.34, 0.6],
+        [0.56, 1.06],
+        [0.8, 0.78],
         [0.64, 0.48],
-        [0.32, 0.32],
-        [-0.56, 0.34],
-        [-0.96, 0.58],
+        [0.34, 0.34],
+        [-0.56, 0.36],
+        [-0.96, 0.6],
       ],
-      0.24,
+      0.175,
       mats.paintMat,
-      0.06
+      0.02
     )
   );
-  // Matte-black center spine & footboard
+  // Flush matte-black center tunnel & footboard inside step-through
   airBlade.add(
     makeSmoothSideBody(
       [
-        [-0.26, 0.31],
-        [0.36, 0.31],
-        [0.44, 0.6],
-        [0.06, 0.56],
-        [-0.24, 0.5],
+        [-0.2, 0.36],
+        [0.3, 0.36],
+        [0.34, 0.58],
+        [0.04, 0.56],
+        [-0.18, 0.52],
       ],
-      0.255,
+      0.16,
       mats.matteBlackMat,
-      0.025
+      0.02
     )
   );
-  // Stepped two-tone Air Blade seat
+  // Stepped two-tone Air Blade seat (sits cleanly on rear fairing)
   airBlade.add(
     makeSmoothSideBody(
       [
-        [-0.84, 0.88],
-        [-0.34, 0.94],
-        [-0.08, 0.82],
-        [0.12, 0.82],
-        [0.08, 0.72],
-        [-0.82, 0.74],
+        [-0.84, 0.92],
+        [-0.34, 0.96],
+        [-0.08, 0.84],
+        [0.12, 0.84],
+        [0.08, 0.76],
+        [-0.82, 0.78],
       ],
-      0.2,
+      0.165,
       mats.seatBlackMat,
-      0.045
+      0.035
     )
   );
   // Twin angular LED headlights on front V-nose (+Z)
   for (const side of [-1, 1]) {
-    const led = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.055, 0.08), mats.headlightMat);
-    led.position.set(side * 0.12, 0.81, 0.85);
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.05, 0.08), mats.headlightMat);
+    led.position.set(side * 0.11, 0.8, 0.81);
     led.rotation.set(0.24, side * 0.22, side * 0.16);
     airBlade.add(led);
   }
-  // Connected steering neck & sculpted handlebar cowl (no floating gap)
-  const abNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.24, 16), mats.paintMat);
-  abNeck.position.set(0, 1.09, 0.51);
+  // Seamless steering neck & handlebar cowl (no gap above apron)
+  const abNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.145, 0.28, 16), mats.paintMat);
+  abNeck.position.set(0, 1.08, 0.51);
   abNeck.rotation.x = -0.22;
   abNeck.castShadow = true;
   airBlade.add(abNeck);
-  const abCowl = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 14), mats.paintMat);
-  abCowl.scale.set(1.25, 0.58, 1.05);
-  abCowl.position.set(0, 1.23, 0.49);
+  const abCowl = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 14), mats.paintMat);
+  abCowl.scale.set(1.22, 0.58, 1.02);
+  abCowl.position.set(0, 1.22, 0.49);
   abCowl.castShadow = true;
   airBlade.add(abCowl);
-  const abVisor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.14), mats.glassDarkMat);
-  abVisor.position.set(0, 1.3, 0.54);
+  const abVisor = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.085, 0.13), mats.glassDarkMat);
+  abVisor.position.set(0, 1.29, 0.54);
   abVisor.rotation.x = -0.45;
   airBlade.add(abVisor);
-  airBlade.add(makeExhaust(0.27, 0.46, -0.7, mats));
+  airBlade.add(makeExhaust(0.25, 0.44, -0.68, mats));
 
   // 2. BLUE: Metro Cub 99 (Classic Underbone)
   const dream = new THREE.Group();
@@ -539,175 +539,227 @@ export function buildAllBikeModels(
   exciter.add(exHead);
   exciter.add(makeExhaust(0.2, 0.46, -0.72, mats));
 
-  // 4. GREEN: Kawasaki Ninja PKL (Full-Fairing Superbike)
+  // 4. GREEN: Apex ZX-10 (Sleek Full-Fairing Superbike, sealed windscreen & crisp fairing)
   const ninja = new THREE.Group();
-  ninja.add(makeRealisticWheel(0.9, 0.36, 0.1, 5, mats, true));
-  ninja.add(makeRealisticWheel(-0.84, 0.36, 0.14, 5, mats, true));
-  ninja.add(makeForkAndHandlebars(0.9, 0.36, 1.18, 0.48, 0.86, mats, true, true));
+  ninja.add(makeRealisticWheel(0.9, 0.36, 0.092, 6, mats, true));
+  ninja.add(makeRealisticWheel(-0.84, 0.36, 0.125, 6, mats, true));
+  ninja.add(makeForkAndHandlebars(0.9, 0.36, 1.16, 0.48, 0.86, mats, true, true));
+  // Exposed sport engine & lower belly pan
+  const ninjaEngine = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.48), mats.matteBlackMat);
+  ninjaEngine.position.set(0, 0.52, 0.02);
+  ninjaEngine.castShadow = true;
+  ninja.add(ninjaEngine);
+  const ninjaClutch = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.26, 16), mats.chromeMat);
+  ninjaClutch.rotation.z = Math.PI / 2;
+  ninjaClutch.position.set(0, 0.48, -0.02);
+  ninja.add(ninjaClutch);
+  // Sleek aerodynamic upper fairing + sculpted fuel tank + sharp tail cowl (crisp 0.018 bevel)
   ninja.add(
     makeSmoothSideBody(
       [
-        [-1.08, 0.98],
-        [-0.46, 0.88],
-        [-0.08, 1.08],
-        [0.24, 1.16],
+        [-1.06, 0.96],
+        [-0.54, 0.86],
+        [-0.12, 1.04],
+        [0.24, 1.1],
         [0.64, 1.08],
-        [0.9, 0.82],
-        [0.54, 0.38],
-        [-0.42, 0.38],
-        [-0.68, 0.68],
-        [-1.08, 0.86],
+        [0.88, 0.86],
+        [0.58, 0.56],
+        [0.14, 0.58],
+        [-0.4, 0.72],
+        [-1.06, 0.86],
       ],
-      0.27,
+      0.125,
       mats.paintMat,
-      0.07
+      0.018
     )
   );
+  // Flush sport saddle
   ninja.add(
     makeSmoothSideBody(
       [
-        [-0.92, 1.02],
-        [-0.46, 0.94],
-        [-0.12, 0.88],
-        [-0.1, 0.78],
-        [-0.92, 0.88],
+        [-0.9, 1.0],
+        [-0.46, 0.92],
+        [-0.14, 0.88],
+        [-0.12, 0.8],
+        [-0.9, 0.88],
       ],
-      0.19,
+      0.115,
       mats.seatBlackMat,
-      0.04
+      0.015
     )
   );
+  // Matte-black cockpit dash sealing the windscreen base to the upper nose fairing
+  const ninjaDash = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.22), mats.matteBlackMat);
+  ninjaDash.position.set(0, 1.06, 0.62);
+  ninjaDash.rotation.x = 0.25;
+  ninja.add(ninjaDash);
+  // Windscreen seated flush INTO the upper nose cowl (no floating gap)
   const windScreen = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.25, 0.3, 0.36, 20, 1, true, -Math.PI * 0.38, Math.PI * 0.76),
+    new THREE.CylinderGeometry(0.18, 0.22, 0.28, 20, 1, true, -Math.PI * 0.36, Math.PI * 0.72),
     mats.glassDarkMat
   );
-  windScreen.position.set(0, 1.24, 0.62);
-  windScreen.rotation.x = -0.58;
+  windScreen.position.set(0, 1.11, 0.66);
+  windScreen.rotation.x = -0.68;
   ninja.add(windScreen);
   for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.06, 0.08), mats.headlightMat);
-    eye.position.set(side * 0.13, 0.92, 0.87);
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.08), mats.headlightMat);
+    eye.position.set(side * 0.09, 0.91, 0.86);
     eye.rotation.set(0.28, side * 0.22, side * 0.22);
     ninja.add(eye);
   }
-  ninja.add(makeExhaust(0.29, 0.5, -0.74, mats));
+  ninja.add(makeExhaust(0.22, 0.44, -0.74, mats));
 
-  // 5. ORANGE: Ducati Cafe PKL (Naked Sport / Cafe Racer)
+  // 5. ORANGE: Torino Cafe (Unified Naked Sport / Cafe Racer)
   const cafe = new THREE.Group();
   cafe.add(makeRealisticWheel(0.88, 0.36, 0.098, 12, mats, true, true));
   cafe.add(makeRealisticWheel(-0.82, 0.36, 0.13, 12, mats, true, true));
   cafe.add(makeForkAndHandlebars(0.88, 0.36, 1.18, 0.48, 0.88, mats, false, true));
-  // Exposed dark V-twin engine block + red tubular trellis frame
-  const engine = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.54), mats.matteBlackMat);
-  engine.position.set(0, 0.62, -0.02);
-  engine.castShadow = true;
-  cafe.add(engine);
-  const trellisCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.18, 0.84, -0.36),
-    new THREE.Vector3(0.18, 0.62, 0.02),
-    new THREE.Vector3(0.14, 0.96, 0.36),
-    new THREE.Vector3(-0.14, 0.96, 0.36),
-    new THREE.Vector3(-0.18, 0.62, 0.02),
-    new THREE.Vector3(-0.18, 0.84, -0.36),
-  ]);
-  cafe.add(new THREE.Mesh(new THREE.TubeGeometry(trellisCurve, 32, 0.024, 10, false), mats.trellisRedMat));
-  // Sculpted cafe tank & tail hump
+  // Sculpted V-Twin engine block + silver crankcase + cooling cylinders
+  const engineCore = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.32, 16), mats.matteBlackMat);
+  engineCore.rotation.z = Math.PI / 2;
+  engineCore.position.set(0, 0.52, -0.02);
+  engineCore.castShadow = true;
+  cafe.add(engineCore);
+  for (const tilt of [-0.36, 0.36]) {
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.28, 12), mats.matteBlackMat);
+    cyl.position.set(0, 0.68, tilt * 0.34);
+    cyl.rotation.x = tilt;
+    cyl.castShadow = true;
+    cafe.add(cyl);
+  }
+  const cafeClutch = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.35, 16), mats.chromeMat);
+  cafeClutch.rotation.z = Math.PI / 2;
+  cafeClutch.position.set(0, 0.5, -0.04);
+  cafe.add(cafeClutch);
+  // Closed tubular trellis frame connecting steering head to rear subframe
+  for (const side of [-1, 1]) {
+    const trellisCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 0.11, 0.96, 0.38),
+      new THREE.Vector3(side * 0.14, 0.72, 0.04),
+      new THREE.Vector3(side * 0.13, 0.82, -0.58),
+      new THREE.Vector3(side * 0.12, 0.92, -0.18),
+      new THREE.Vector3(side * 0.11, 0.96, 0.38),
+    ]);
+    cafe.add(new THREE.Mesh(new THREE.TubeGeometry(trellisCurve, 28, 0.022, 10, false), mats.trellisRedMat));
+  }
+  // Unified cafe fuel tank
   cafe.add(
     makeSmoothSideBody(
       [
-        [-0.44, 0.84],
-        [-0.08, 1.14],
-        [0.34, 1.12],
+        [-0.16, 0.84],
+        [-0.06, 1.12],
+        [0.34, 1.1],
         [0.42, 0.88],
-        [-0.44, 0.78],
+        [-0.14, 0.82],
       ],
-      0.23,
+      0.16,
       mats.paintMat,
-      0.06
+      0.02
     )
   );
+  // Seamless brown cafe saddle + rear tail cowl
   cafe.add(
     makeSmoothSideBody(
       [
-        [-0.96, 0.88],
-        [-0.74, 1.04],
-        [-0.56, 0.9],
-        [-0.96, 0.78],
+        [-0.64, 0.92],
+        [-0.14, 0.9],
+        [-0.14, 0.8],
+        [-0.64, 0.8],
       ],
-      0.19,
-      mats.paintMat,
-      0.05
-    )
-  );
-  cafe.add(
-    makeSmoothSideBody(
-      [
-        [-0.64, 0.9],
-        [-0.1, 0.88],
-        [-0.1, 0.78],
-        [-0.64, 0.78],
-      ],
-      0.17,
+      0.14,
       mats.seatBrownMat,
-      0.04
+      0.018
     )
   );
-  const cafeRing = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.024, 14, 28), mats.chromeMat);
-  cafeRing.position.set(0, 1.04, 0.74);
+  cafe.add(
+    makeSmoothSideBody(
+      [
+        [-0.96, 0.92],
+        [-0.76, 1.06],
+        [-0.6, 0.92],
+        [-0.96, 0.8],
+      ],
+      0.15,
+      mats.paintMat,
+      0.02
+    )
+  );
+  const cafeRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.022, 14, 28), mats.chromeMat);
+  cafeRing.position.set(0, 1.04, 0.72);
   cafe.add(cafeRing);
-  const cafeLens = new THREE.Mesh(new THREE.SphereGeometry(0.135, 18, 14), mats.headlightMat);
+  const cafeLens = new THREE.Mesh(new THREE.SphereGeometry(0.125, 18, 14), mats.headlightMat);
   cafeLens.scale.set(1, 1, 0.4);
-  cafeLens.position.set(0, 1.04, 0.73);
+  cafeLens.position.set(0, 1.04, 0.71);
   cafe.add(cafeLens);
-  cafe.add(makeExhaust(0.25, 0.46, -0.74, mats, true));
-  cafe.add(makeExhaust(-0.25, 0.46, -0.74, mats, true));
+  cafe.add(makeExhaust(0.24, 0.42, -0.68, mats, true));
+  cafe.add(makeExhaust(-0.24, 0.42, -0.68, mats, true));
 
-  // 6. PURPLE: Vespa Cargo Pro (Classic Scooter + Delivery Box, no protruding forks)
+  // 6. PURPLE: Bella Cargo (Unified Classic Scooter + Rear Rack Delivery Box)
   const vespa = new THREE.Group();
   vespa.add(makeRealisticWheel(0.76, 0.34, 0.095, 5, mats, false));
   vespa.add(makeRealisticWheel(-0.74, 0.34, 0.095, 5, mats, false));
   vespa.add(makeForkAndHandlebars(0.76, 0.34, 1.32, 0.44, 0.92, mats, false, false, true));
-  const vespaCowl = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 18), mats.paintMat);
-  vespaCowl.scale.set(1.25, 0.72, 0.85);
-  vespaCowl.position.set(0, 1.34, 0.44);
+  // Unified sculpted Vespa monocoque body (front leg shield -> floorboard -> rear fender)
+  vespa.add(
+    makeSmoothSideBody(
+      [
+        [-0.94, 0.74],
+        [-0.54, 0.92],
+        [-0.14, 0.82],
+        [0.06, 0.44],
+        [0.36, 0.44],
+        [0.54, 1.08],
+        [0.68, 0.98],
+        [0.54, 0.48],
+        [0.32, 0.34],
+        [-0.58, 0.36],
+        [-0.94, 0.6],
+      ],
+      0.195,
+      mats.paintMat,
+      0.022
+    )
+  );
+  // Cream step-through floorboard mat flush with body
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.045, 0.56), mats.creamMat);
+  deck.position.set(0, 0.41, 0.08);
+  vespa.add(deck);
+  // Connected steering neck & round Vespa headlight cowl
+  const vespaNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.24, 16), mats.paintMat);
+  vespaNeck.position.set(0, 1.18, 0.46);
+  vespaNeck.rotation.x = -0.2;
+  vespa.add(vespaNeck);
+  const vespaCowl = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 18), mats.paintMat);
+  vespaCowl.scale.set(1.25, 0.7, 0.85);
+  vespaCowl.position.set(0, 1.33, 0.44);
   vespaCowl.castShadow = true;
   vespa.add(vespaCowl);
-  const deck = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.66, 10, 18), mats.creamMat);
-  deck.rotation.x = Math.PI / 2;
-  deck.scale.set(2.8, 1.0, 0.5);
-  deck.position.set(0, 0.35, 0.04);
-  vespa.add(deck);
-  const rearBody = new THREE.Mesh(new THREE.SphereGeometry(0.48, 28, 20), mats.paintMat);
-  rearBody.scale.set(0.84, 0.76, 1.15);
-  rearBody.position.set(0, 0.68, -0.54);
-  rearBody.castShadow = true;
-  vespa.add(rearBody);
-  const apron = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.46, 12, 20), mats.paintMat);
-  apron.scale.set(1.05, 1.0, 0.5);
-  apron.position.set(0, 0.84, 0.54);
-  apron.rotation.x = -0.22;
-  apron.castShadow = true;
-  vespa.add(apron);
-  const vespaSeat = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.4, 10, 18), mats.seatBrownMat);
+  // Forward-positioned leather saddle (clear of rear cargo box)
+  const vespaSeat = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.34, 10, 18), mats.seatBrownMat);
   vespaSeat.rotation.x = Math.PI / 2;
-  vespaSeat.scale.set(1.1, 1.0, 0.6);
-  vespaSeat.position.set(0, 1.0, -0.44);
+  vespaSeat.scale.set(1.1, 1.0, 0.58);
+  vespaSeat.position.set(0, 0.98, -0.32);
   vespa.add(vespaSeat);
-  const vespaRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 14, 24), mats.chromeMat);
-  vespaRing.position.set(0, 0.88, 0.72);
+  // Round chrome-bezel headlight on front apron
+  const vespaRing = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.024, 14, 24), mats.chromeMat);
+  vespaRing.position.set(0, 0.86, 0.69);
   vespa.add(vespaRing);
-  const vespaLens = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 14), mats.headlightMat);
+  const vespaLens = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 14), mats.headlightMat);
   vespaLens.scale.set(1, 1, 0.4);
-  vespaLens.position.set(0, 0.88, 0.71);
+  vespaLens.position.set(0, 0.86, 0.68);
   vespa.add(vespaLens);
-  const box = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.42, 0.5), mats.creamMat);
-  box.position.set(0, 1.28, -0.82);
+  // Chrome cargo carrier rack supporting the delivery box cleanly above the rear cowl
+  const cargoRack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.46), mats.chromeMat);
+  cargoRack.position.set(0, 0.94, -0.82);
+  vespa.add(cargoRack);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.38, 0.46), mats.creamMat);
+  box.position.set(0, 1.15, -0.84);
   box.castShadow = true;
   vespa.add(box);
-  const boxLid = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.08, 0.54), mats.paintMat);
-  boxLid.position.set(0, 1.5, -0.82);
+  const boxLid = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.075, 0.5), mats.paintMat);
+  boxLid.position.set(0, 1.36, -0.84);
   vespa.add(boxLid);
-  vespa.add(makeExhaust(0.3, 0.42, -0.74, mats, true));
+  vespa.add(makeExhaust(0.28, 0.39, -0.7, mats, true));
 
   return {
     models: {

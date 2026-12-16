@@ -414,6 +414,12 @@
         </header>
 
         <div class="subpage-scroll">
+          <div class="editor-open-row">
+            <button id="btn-open-editor" class="btn btn-primary btn-sm" type="button">
+              <span class="ui-icon" data-icon="edit" data-icon-size="16"></span>
+              <span>Level Editor (Create &amp; Solve)</span>
+            </button>
+          </div>
           <p class="subpage-hint">
             Clear Levels 1–5 to unlock and equip new bikes!
           </p>
@@ -465,6 +471,12 @@
         </header>
 
         <div class="subpage-scroll">
+          <div class="editor-open-row">
+            <button id="btn-open-editor" class="btn btn-primary btn-sm" type="button">
+              <span class="ui-icon" data-icon="edit" data-icon-size="16"></span>
+              <span>Level Editor (Create &amp; Solve)</span>
+            </button>
+          </div>
           <p class="subpage-hint">
             Tap any Vietnamese city stop to ride and clear that level!
           </p>
@@ -539,6 +551,10 @@
             <button id="btn-edit-name" class="btn btn-secondary settings-progress-btn" type="button">
               <span class="ui-icon" data-icon="edit" data-icon-size="16"></span>
               <span>Edit Name</span>
+            </button>
+            <button id="btn-replay-tutorial" class="btn btn-secondary settings-progress-btn" type="button">
+              <span class="ui-icon" data-icon="hint" data-icon-size="16"></span>
+              <span>Replay Tutorial</span>
             </button>
           </div>
 
@@ -766,6 +782,15 @@
         </div>
       </div>
 
+      <!-- 10. IN-BROWSER LEVEL EDITOR MODAL -->
+      <div
+        id="level-editor-modal"
+        class="settings-screen hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Level Editor"
+      ></div>
+
       <!-- WIN / LOSS RESULT MODAL -->
       <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
         <div class="overlay-card">
@@ -779,6 +804,9 @@
           </div>
         </div>
       </div>
+
+      <!-- TUTORIAL LAYER (Guided Hand + Contextual Tips) -->
+      <div id="tutorial-layer" class="tutorial-layer hidden" aria-live="polite"></div>
 
       <!-- TOAST FEEDBACK PILL -->
       <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>

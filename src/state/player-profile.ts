@@ -105,6 +105,8 @@ export interface PlayerProfile {
   teamId: string | null;
   teamGiftClaimed: boolean;
   starterBundlePurchased: boolean;
+  tutorialCompleted: boolean;
+  seenTips: string[];
   boosters: Record<BoosterKind, number>;
 }
 
@@ -128,6 +130,8 @@ function createDefaultProfile(): PlayerProfile {
     teamId: null,
     teamGiftClaimed: false,
     starterBundlePurchased: false,
+    tutorialCompleted: false,
+    seenTips: [],
     boosters: {
       undo: 3,
       shuffle: 2,
@@ -154,6 +158,8 @@ export function loadProfile(): PlayerProfile {
       failedFiles: Array.isArray(parsed.failedFiles) ? parsed.failedFiles : [],
       totalWins: typeof parsed.totalWins === 'number' ? parsed.totalWins : 0,
       firstTryWins: typeof parsed.firstTryWins === 'number' ? parsed.firstTryWins : 0,
+      tutorialCompleted: Boolean(parsed.tutorialCompleted),
+      seenTips: Array.isArray(parsed.seenTips) ? parsed.seenTips : [],
       claimedStreakTiers: Array.isArray(parsed.claimedStreakTiers)
         ? parsed.claimedStreakTiers
         : [],

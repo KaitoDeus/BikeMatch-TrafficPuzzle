@@ -15,11 +15,13 @@ import { drawThemeParkBackdrop, preloadThemeImages } from './theme-backdrop.ts';
 const DEFAULT_WIDTH = 620;
 const DEFAULT_HEIGHT = 600;
 
+// Isometric bike SVGs are drawn upright facing South/Down (angle 0),
+// keeping board, reserve row, flight, and dock orientations 100% synchronized.
 const DIR_ANGLE: Record<Direction, number> = {
+  down: 0,
   up: 0,
-  right: Math.PI / 2,
-  down: Math.PI,
-  left: -Math.PI / 2,
+  right: -0.22,
+  left: 0.22,
 };
 
 interface BoardMetrics {
@@ -48,6 +50,7 @@ interface FlyingBikeAnim {
   startY: number;
   exitX: number;
   exitY: number;
+  exitWaypoints?: Array<{ x: number; y: number }>;
   targetX: number;
   targetY: number;
   startAngle: number;
@@ -58,6 +61,7 @@ interface FlyingBikeAnim {
   elapsedMs: number;
   exitDurationMs: number;
   flyDurationMs: number;
+  smokeTimerMs: number;
   landed: boolean;
   triggersMatch: boolean;
 }
@@ -155,7 +159,7 @@ export class GameCanvasView {
   private state: GameState | null = null;
   private hoveredBikeId: string | null = null;
   private hintBikeId: string | null = null;
-  private equippedSkin: BikeColor = 'blue';
+  private tutorialTargetBikeId: string | null = null;
   private themeImages: Map<string, HTMLImageElement>;
 
   private flyingBikes: FlyingBikeAnim[] = [];
@@ -354,6 +358,23 @@ export class GameCanvasView {
     this.hintBikeId = bikeId;
   }
 
+  setTutorialTargetBike(bikeId: string | null): void {
+    this.tutorialTargetBikeId = bikeId;
+  }
+
+  getBikeScreenPoint(bikeId: string): { x: number; y: number } | null {
+    if (!this.state) return null;
+    const bike = this.state.bikes.find((b) => b.id === bikeId);
+    if (!bike) return null;
+    const m = this.computeMetrics(this.state);
+    const { cx, cy } = this.getBikeWorldCenter(m, bike);
+    const rect = this.canvas.getBoundingClientRect();
+    return {
+      x: rect.left + (cx / Math.max(1, this.viewW)) * rect.width,
+      y: rect.top + (cy / Math.max(1, this.viewH)) * rect.height,
+    };
+  }
+
   isInputLocked(): boolean {
     return false;
   }
@@ -432,18 +453,33 @@ export class GameCanvasView {
     const { cx, cy } = this.getBikeWorldCenter(m, outcome.tappedBike);
     const { dx, dy } = getDirectionDelta(outcome.tappedBike.direction);
 
-    // Compute road exit point just outside the board curb along its facing direction
-    let exitX = cx;
-    let exitY = cy;
+    // Build pixel waypoints along the unobstructed BFS exit path (so turning bikes ride around blockers)
     const marginOut = m.cellSize * 0.65;
-    if (dx < 0) exitX = m.boardX - marginOut;
-    if (dx > 0) exitX = m.boardX + m.boardW + marginOut;
-    if (dy < 0) exitY = m.boardY - marginOut;
-    if (dy > 0) exitY = m.boardY + m.boardH + marginOut;
+    let exitWaypoints: Array<{ x: number; y: number }> | undefined;
+    let exitX = cx;
+    let exitY = m.boardY + m.boardH + marginOut;
+    let pathLen = Math.hypot(exitX - cx, exitY - cy);
 
-    const distToEdge = Math.hypot(exitX - cx, exitY - cy);
-    const exitDurationMs = Math.min(165, Math.max(85, distToEdge * 0.62));
-    const flyDurationMs = 185;
+    if (outcome.exitPath && outcome.exitPath.length > 0) {
+      exitWaypoints = outcome.exitPath.map((cell) => {
+        const tl = this.getCellTopLeft(m, cell.x, cell.y);
+        return { x: tl.x + m.cellSize / 2, y: tl.y + m.cellSize / 2 };
+      });
+      const lastPt = exitWaypoints[exitWaypoints.length - 1];
+      exitX = lastPt.x;
+      exitY = m.boardY + m.boardH + marginOut;
+      exitWaypoints.push({ x: exitX, y: exitY });
+      pathLen = 0;
+      for (let i = 1; i < exitWaypoints.length; i++) {
+        pathLen += Math.hypot(
+          exitWaypoints[i].x - exitWaypoints[i - 1].x,
+          exitWaypoints[i].y - exitWaypoints[i - 1].y
+        );
+      }
+    }
+
+    const exitDurationMs = Math.min(340, Math.max(160, pathLen * 1.1));
+    const flyDurationMs = 360;
 
     const slotCenter = this.getDockSlotCenter(m, outcome.insertIndex);
     const startH =
@@ -457,6 +493,7 @@ export class GameCanvasView {
       startY: cy,
       exitX,
       exitY,
+      exitWaypoints,
       targetX: slotCenter.x,
       targetY: slotCenter.y,
       startAngle: DIR_ANGLE[outcome.tappedBike.direction],
@@ -467,24 +504,13 @@ export class GameCanvasView {
       elapsedMs: 0,
       exitDurationMs,
       flyDurationMs,
+      smokeTimerMs: 0,
       landed: false,
       triggersMatch: Boolean(outcome.matched),
     });
 
-    // Exhaust dust puffs behind departing bike
-    for (let i = 0; i < 5; i++) {
-      const spread = (Math.random() - 0.5) * 14;
-      this.particles.push({
-        x: cx - dx * 12 + (dy !== 0 ? spread : 0),
-        y: cy - dy * 12 + (dx !== 0 ? spread : 0),
-        vx: -dx * (0.04 + Math.random() * 0.05) + (Math.random() - 0.5) * 0.04,
-        vy: -dy * (0.04 + Math.random() * 0.05) + (Math.random() - 0.5) * 0.04,
-        size: 4 + Math.random() * 3,
-        color: '#CBD5E1',
-        elapsedMs: 0,
-        lifeMs: 240 + Math.random() * 100,
-      });
-    }
+    // Initial exhaust smoke burst behind departing isometric bike
+    this.spawnExhaustPuff(cx, cy, dx, dy, 5);
 
     this.sfx.playExit();
 
@@ -662,10 +688,17 @@ export class GameCanvasView {
       this.trauma = Math.max(0, this.trauma - dtMs * 0.0028);
     }
 
-    // Update flying bikes
+    // Update flying bikes + continuous rear exhaust smoke trail
     for (const fb of this.flyingBikes) {
       fb.elapsedMs += dtMs;
+      fb.smokeTimerMs += dtMs;
       const total = fb.exitDurationMs + fb.flyDurationMs;
+      if (fb.elapsedMs < total && fb.smokeTimerMs >= 26) {
+        fb.smokeTimerMs = 0;
+        const pose = this.getFlyingBikePose(fb);
+        const { dx, dy } = getDirectionDelta(fb.bike.direction);
+        this.spawnExhaustPuff(pose.x, pose.y, dx, dy, 1);
+      }
       if (!fb.landed && fb.elapsedMs >= total) {
         fb.landed = true;
         this.slotBounces.set(fb.targetSlot, 1);
@@ -761,8 +794,8 @@ export class GameCanvasView {
     ctx.restore();
   }
 
-  setEquippedSkin(color: BikeColor): void {
-    this.equippedSkin = color;
+  setEquippedSkin(_color: BikeColor): void {
+    // Kept for caller compatibility; isometric sprites render cleanly without overlay dots.
   }
 
   private renderParkBackdrop(
@@ -909,6 +942,8 @@ export class GameCanvasView {
       const isExitable = state.status === 'playing' && canBikeExit(state, bike.id);
       const isHovered = this.hoveredBikeId === bike.id;
       const isHinted = this.hintBikeId === bike.id;
+      const isTutorialTarget = this.tutorialTargetBikeId === bike.id;
+      const dimForTutorial = this.tutorialTargetBikeId !== null && !isTutorialTarget;
 
       // Hover / Free-exit indicator frame
       if (isHovered || isHinted) {
@@ -922,23 +957,15 @@ export class GameCanvasView {
         ctx.stroke();
       }
 
-      // Subtle animated exit chevron on free bikes so players can read traffic flow cleanly
-      if (isExitable) {
-        const { dx, dy } = getDirectionDelta(bike.direction);
-        const tipDist = (isHoriz ? boxW : boxH) / 2 + 2 + pulse * 2.5;
-        const tipX = cx + dx * tipDist;
-        const tipY = cy + dy * tipDist;
-        ctx.beginPath();
-        ctx.arc(tipX, tipY, 2.6, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(254, 240, 138, ${0.45 + pulse * 0.45})`;
-        ctx.fill();
-      }
-
       const localW = m.cellSize * 1.15;
       const localH =
         bike.length === 2 ? m.cellSize * 2 + m.gap + 4 : m.cellSize * 1.15;
       const scale = isHovered && isExitable ? 1.05 : 1;
 
+      if (dimForTutorial) {
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+      }
       this.drawBikeWithFallback(
         ctx,
         bike,
@@ -948,6 +975,24 @@ export class GameCanvasView {
         localH * scale,
         DIR_ANGLE[bike.direction]
       );
+      if (dimForTutorial) {
+        ctx.restore();
+      }
+
+      if (isTutorialTarget) {
+        const ringPad = 4 + pulse * 3.5;
+        drawRoundedRect(
+          ctx,
+          tl.x - ringPad,
+          tl.y - ringPad,
+          boxW + ringPad * 2,
+          boxH + ringPad * 2,
+          13
+        );
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#38BDF8';
+        ctx.stroke();
+      }
 
       // Smart Hint pulsing golden badge
       if (isHinted) {
@@ -1151,38 +1196,88 @@ export class GameCanvasView {
     }
   }
 
+  private spawnExhaustPuff(
+    bx: number,
+    by: number,
+    dx: number,
+    dy: number,
+    count: number
+  ): void {
+    const colors = ['#F1F5F9', '#E2E8F0', '#CBD5E1'];
+    for (let i = 0; i < count; i++) {
+      // Rear exhaust in 3/4 isometric sits slightly upper-right behind the bike
+      const ox = bx + 11 - dx * 8 + (Math.random() - 0.5) * 7;
+      const oy = by - 14 - dy * 10 + (Math.random() - 0.5) * 6;
+      this.particles.push({
+        x: ox,
+        y: oy,
+        vx: 0.015 + (Math.random() - 0.5) * 0.03 - dx * 0.03,
+        vy: -0.045 - Math.random() * 0.03 - dy * 0.025,
+        size: 4.5 + Math.random() * 4,
+        color: colors[i % colors.length],
+        elapsedMs: 0,
+        lifeMs: 280 + Math.random() * 140,
+      });
+    }
+  }
+
+  private getFlyingBikePose(fb: FlyingBikeAnim): {
+    x: number;
+    y: number;
+    angle: number;
+    w: number;
+    h: number;
+  } {
+    if (fb.elapsedMs <= fb.exitDurationMs) {
+      const t = easeInQuad(fb.elapsedMs / fb.exitDurationMs);
+      if (fb.exitWaypoints && fb.exitWaypoints.length >= 2) {
+        const segs = fb.exitWaypoints.length - 1;
+        const scaled = t * segs;
+        const idx = Math.min(segs - 1, Math.floor(scaled));
+        const localT = scaled - idx;
+        const a = fb.exitWaypoints[idx];
+        const b = fb.exitWaypoints[idx + 1];
+        return {
+          x: a.x + (b.x - a.x) * localT,
+          y: a.y + (b.y - a.y) * localT,
+          angle: fb.startAngle,
+          w: fb.startW,
+          h: fb.startH,
+        };
+      }
+      return {
+        x: fb.startX + (fb.exitX - fb.startX) * t,
+        y: fb.startY + (fb.exitY - fb.startY) * t,
+        angle: fb.startAngle,
+        w: fb.startW,
+        h: fb.startH,
+      };
+    }
+
+    const rawT = (fb.elapsedMs - fb.exitDurationMs) / fb.flyDurationMs;
+    const t = easeOutCubic(rawT);
+    const ctrlX = (fb.exitX + fb.targetX) / 2;
+    const ctrlY = Math.min(fb.exitY, fb.targetY) - 42;
+    const inv = 1 - t;
+    const x = inv * inv * fb.exitX + 2 * inv * t * ctrlX + t * t * fb.targetX;
+    const y = inv * inv * fb.exitY + 2 * inv * t * ctrlY + t * t * fb.targetY;
+
+    // Subtle banking lean along the curve while keeping isometric bike upright
+    const lean = Math.atan2(fb.targetX - fb.exitX, Math.max(140, fb.targetY - fb.exitY)) * 0.25;
+    const angle = lerpAngle(fb.startAngle, lean * (1 - t), t);
+    const lift = 1 + Math.sin(Math.min(1, rawT) * Math.PI) * 0.12;
+    return {
+      x,
+      y,
+      angle,
+      w: (fb.startW + (fb.endSize - fb.startW) * t) * lift,
+      h: (fb.startH + (fb.endSize - fb.startH) * t) * lift,
+    };
+  }
+
   private renderFlyingBikes(ctx: CanvasRenderingContext2D): void {
     for (const fb of this.flyingBikes) {
-      let x: number;
-      let y: number;
-      let angle: number;
-      let w: number;
-      let h: number;
-
-      if (fb.elapsedMs <= fb.exitDurationMs) {
-        // Phase 1: Accelerate off the road along facing direction
-        const t = easeInQuad(fb.elapsedMs / fb.exitDurationMs);
-        x = fb.startX + (fb.exitX - fb.startX) * t;
-        y = fb.startY + (fb.exitY - fb.startY) * t;
-        angle = fb.startAngle;
-        w = fb.startW;
-        h = fb.startH;
-      } else {
-        // Phase 2: Quadratic Bezier arc into the target dock slot
-        const rawT = (fb.elapsedMs - fb.exitDurationMs) / fb.flyDurationMs;
-        const t = easeOutCubic(rawT);
-        const ctrlX = (fb.exitX + fb.targetX) / 2;
-        const ctrlY = Math.min(fb.exitY, fb.targetY) - 48;
-
-        const inv = 1 - t;
-        x = inv * inv * fb.exitX + 2 * inv * t * ctrlX + t * t * fb.targetX;
-        y = inv * inv * fb.exitY + 2 * inv * t * ctrlY + t * t * fb.targetY;
-        angle = lerpAngle(fb.startAngle, 0, t);
-
-        const lift = 1 + Math.sin(Math.min(1, rawT) * Math.PI) * 0.14;
-        w = (fb.startW + (fb.endSize - fb.startW) * t) * lift;
-        h = (fb.startH + (fb.endSize - fb.startH) * t) * lift;
-      }
+      const { x, y, angle, w, h } = this.getFlyingBikePose(fb);
 
       // Flight renders as 1-cell once compacting near dock
       const drawBikeEntity: BikeEntity =
@@ -1237,32 +1332,8 @@ export class GameCanvasView {
     localH: number,
     angleRad: number
   ): void {
-    // Soft ambient occlusion ground shadow for 3D depth (slimmer motorbike footprint)
-    ctx.save();
-    ctx.translate(cx + 1.5, cy + 3.5);
-    ctx.rotate(angleRad);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, localW * 0.24, localH * 0.44, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
     const key = `bike-${bike.length}-${bike.color}`;
     if (this.sprites.drawSpriteAngle(ctx, key, cx, cy, localW, localH, angleRad)) {
-      if (bike.color === this.equippedSkin) {
-        // Subtle gold rider crest on bikes matching the player's equipped Garage skin
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(angleRad);
-        ctx.beginPath();
-        ctx.arc(0, localH * 0.24, 3.6, 0, Math.PI * 2);
-        ctx.fillStyle = '#FACC15';
-        ctx.fill();
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = '#78350F';
-        ctx.stroke();
-        ctx.restore();
-      }
       return;
     }
 

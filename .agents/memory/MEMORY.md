@@ -19,13 +19,14 @@
 - **`public/levels/`:**
   - `manifest.json` + `level-1.json` .. `level-5.json` (thêm màn 6 chỉ cần thêm file JSON và khai báo trong `manifest.json`).
 
-## 3. Thông số kiểm chứng 5 màn chơi (`npm run solve`)
-1. `level-1.json`: `SOLVABLE` (`minMoves=9`, `peakDock=3/7`, `randomWinRate=100.0%`) — Làm quen đường thoát & ghép 3.
-2. `level-2.json`: `SOLVABLE` (`minMoves=15`, `peakDock=3/7`, `randomWinRate=37.6%`) — Quản lý khay 7 ô (5 màu).
-3. `level-3.json`: `SOLVABLE` (`minMoves=18`, `peakDock=4/7`, `randomWinRate=4.2%`) — Chướng ngại vật cố định.
-4. `level-4.json`: `SOLVABLE` (`minMoves=21`, `peakDock=4/7`, `randomWinRate=2.2%`) — Xe Cargo dài 2 ô.
-5. `level-5.json`: `SOLVABLE` (`minMoves=24`, `peakDock=5/7`, `randomWinRate=0.6%`) — Hầm xe xuất xe tuần tự.
-- Kiểm thử bất biến Undo 1.000 bước ngẫu nhiên: `PASS`.
+## 3. Thông số kiểm chứng 6 màn chơi (`npm run solve`)
+1. `level-1.json`: `SOLVABLE` (`minMoves=9`, `peakDock=3/7`, `randomWinRate=100.0%`, `states=67`)
+2. `level-2.json`: `SOLVABLE` (`minMoves=15`, `peakDock=3/7`, `randomWinRate=9.0%`, `states=258`)
+3. `level-3.json`: `SOLVABLE` (`minMoves=18`, `peakDock=3/7`, `randomWinRate=14.4%`, `states=254`)
+4. `level-4.json`: `SOLVABLE` (`minMoves=21`, `peakDock=2/7`, `randomWinRate=9.0%`, `states=760`)
+5. `level-5.json`: `SOLVABLE` (`minMoves=24`, `peakDock=3/7`, `randomWinRate=4.6%`, `states=458`)
+6. `level-6.json`: `SOLVABLE` (`minMoves=27`, `peakDock=3/7`, `randomWinRate=2.6%`, `states=837`)
+- Kiểm thử bất biến Undo 1.000 bước & Booster 300 trạng thái: `PASS`.
 
 ## 4. Trạng thái hoàn thiện MVP
 - [x] Core Engine + Solver + In-game Smart Hint + Undo + Shuffle + Magnet + Restart.

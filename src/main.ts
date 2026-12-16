@@ -36,6 +36,8 @@ import {
 } from './ui/navigation.ts';
 import { presentEndResultModal } from './ui/screens/result-modal.ts';
 import { initProfileModal } from './ui/screens/profile-modal.ts';
+import { initLevelEditor } from './ui/screens/level-editor.ts';
+import { initTutorialController, type TutorialController } from './ui/tutorial.ts';
 import { createSettingsController, type SettingsController } from './ui/screens/settings.ts';
 import { renderJourneyView } from './ui/screens/journey.ts';
 import { BOOSTER_COIN_COST, consumeBoosterOrCoins as spendBoosterOrCoins, handleShopPurchase } from './ui/screens/shop.ts';
@@ -131,6 +133,7 @@ let levelRemainingSec = LEVEL_TIME_LIMIT_SEC;
 let levelTimerIntervalId: number | null = null;
 let notificationsEnabled = localStorage.getItem('bike_match_notifications') !== '0';
 let settingsCtrl: SettingsController | null = null;
+let tutorialCtrl: TutorialController | null = null;
 
 function showToast(msg: string): void {
   toastEl.textContent = msg;
@@ -446,6 +449,7 @@ function startLevelTimer(): void {
       !state ||
       state.status !== 'playing' ||
       settingsCtrl?.isOpen() ||
+      tutorialCtrl?.isOpen() ||
       !overlay.classList.contains('hidden')
     ) {
       return;
@@ -522,11 +526,34 @@ async function startLevelByIndex(index: number, openGameplay = true): Promise<vo
     switchScreen('gameplay');
   }
   view.setState(state, true);
-  requestAnimationFrame(() => view.refreshSize());
+  requestAnimationFrame(() => {
+    view.refreshSize();
+    if (openGameplay && currentLevelData && state) {
+      tutorialCtrl?.onLevelStarted(currentLevelData.id);
+    }
+  });
 
   setStatusLine(
     currentLevelData.description ?? 'Tap a bike with a clear exit lane to match 3 of the same color.'
   );
+  syncGameplayHud();
+}
+
+function startCustomLevel(levelData: LevelData): void {
+  clearPendingModal();
+  btnUndo.classList.remove('pulse-attention');
+
+  currentLevelData = levelData;
+  state = createInitialState(levelData);
+  undoStack = [];
+  levelHearts = MAX_LEVEL_HEARTS;
+  levelRemainingSec = LEVEL_TIME_LIMIT_SEC;
+  startLevelTimer();
+
+  switchScreen('gameplay');
+  view.setState(state, true);
+  requestAnimationFrame(() => view.refreshSize());
+  setStatusLine(levelData.description ?? 'Custom level loaded!');
   syncGameplayHud();
 }
 
@@ -542,6 +569,9 @@ function restartCurrentLevel(): void {
   levelRemainingSec = LEVEL_TIME_LIMIT_SEC;
   startLevelTimer();
   view.setState(state, true);
+  if (activeScreen === 'gameplay') {
+    tutorialCtrl?.onLevelStarted(currentLevelData.id);
+  }
   setStatusLine(
     currentLevelData.description ?? 'Board reset. Tap a bike with a clear exit lane!'
   );
@@ -866,8 +896,13 @@ function bindEvents(): void {
     showToast,
     onRestart: () => restartCurrentLevel(),
     onQuitToHome: () => {
+      tutorialCtrl?.close();
       clearPendingModal();
       switchScreen('home');
+    },
+    onReplayTutorial: () => {
+      tutorialCtrl?.resetForReplay();
+      void startLevelByIndex(0, true);
     },
     onEditName: () => {
       const next = window.prompt('Enter your Leaderboard display name:', profile.playerName);
@@ -895,12 +930,12 @@ function bindEvents(): void {
   });
 
   btnOverlaySecondary.addEventListener('click', () => {
-    if (state?.status === 'lost' && state.lossReason === 'dock_full' && !state.extraSlotUsed) {
-      if (profile.coins < EXTRA_SLOT_COIN_COST) {
-        sfx.playBlocked();
-        showToast(`Need ${EXTRA_SLOT_COIN_COST} Coins to unlock 8th slot!`);
-        return;
-      }
+    if (
+      state?.status === 'lost' &&
+      state.lossReason === 'dock_full' &&
+      !state.extraSlotActive &&
+      profile.coins >= EXTRA_SLOT_COIN_COST
+    ) {
       const expanded = unlockExtraDockSlot(state);
       if (!expanded) return;
       profile.coins -= EXTRA_SLOT_COIN_COST;
@@ -1008,6 +1043,23 @@ async function init(): Promise<void> {
   document.getElementById('btn-open-profile')?.addEventListener('click', () => {
     sfx.playUiClick();
     profileModal.open();
+  });
+
+  const levelEditor = initLevelEditor({
+    sfx,
+    showToast,
+    setScreensInert,
+    onPlaytestLevel: (customLevel) => startCustomLevel(customLevel),
+  });
+  tutorialCtrl = initTutorialController({
+    profile,
+    sfx,
+    sprites,
+    persistProfile: () => saveProfile(profile),
+  });
+  document.getElementById('btn-open-editor')?.addEventListener('click', () => {
+    sfx.playUiClick();
+    levelEditor.open();
   });
 
   bindEvents();

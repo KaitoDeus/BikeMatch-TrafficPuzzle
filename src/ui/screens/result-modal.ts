@@ -121,7 +121,11 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
 
     btnOverlayPrimary.className = 'btn btn-danger';
     btnOverlayPrimary.innerHTML = `${renderIcon('restart', 16)}<span>Retry Level</span>`;
-    if (reason === 'dock_full' && !finalState.extraSlotUsed) {
+    if (
+      reason === 'dock_full' &&
+      !finalState.extraSlotActive &&
+      profile.coins >= extraSlotCoinCost
+    ) {
       btnOverlaySecondary.className = 'btn btn-primary';
       btnOverlaySecondary.innerHTML = `${renderIcon('coin', 15)}<span>+1 Slot (${extraSlotCoinCost})</span>`;
       btnOverlaySecondary.style.display = '';

@@ -18,6 +18,7 @@ export interface SettingsControllerDeps {
   onRestart: () => void;
   onQuitToHome: () => void;
   onEditName: () => void;
+  onReplayTutorial?: () => void;
 }
 
 export interface SettingsController {
@@ -40,6 +41,7 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
   const btnSettingsPrivacy = document.getElementById('btn-settings-privacy') as HTMLButtonElement;
   const btnSettingsProgress = document.getElementById('btn-settings-progress') as HTMLButtonElement;
   const btnEditName = document.getElementById('btn-edit-name') as HTMLButtonElement;
+  const btnReplayTutorial = document.getElementById('btn-replay-tutorial') as HTMLButtonElement | null;
   const sliderSfxVolume = document.getElementById('slider-sfx-volume') as HTMLInputElement;
   const labelSfxVolume = document.getElementById('label-sfx-volume') as HTMLSpanElement;
   const sliderMusicVolume = document.getElementById('slider-music-volume') as HTMLInputElement;
@@ -198,6 +200,11 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
   btnEditName.addEventListener('click', () => {
     deps.sfx.playUiClick();
     deps.onEditName();
+  });
+  btnReplayTutorial?.addEventListener('click', () => {
+    deps.sfx.playUiClick();
+    close();
+    deps.onReplayTutorial?.();
   });
 
   [sliderSfxVolume, sliderGpSfxVolume].forEach((slider) => {

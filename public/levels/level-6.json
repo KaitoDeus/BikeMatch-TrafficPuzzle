@@ -24,10 +24,10 @@
     { "id": "g2", "x": 4, "y": 0, "direction": "down", "queue": ["yellow", "red", "blue"] }
   ],
   "bikes": [
-    { "id": "c1", "color": "purple", "x": 1, "y": 1, "length": 2, "direction": "down" },
-    { "id": "c2", "color": "green", "x": 2, "y": 1, "length": 2, "direction": "down" },
-    { "id": "c3", "color": "orange", "x": 4, "y": 1, "length": 2, "direction": "down" },
-    { "id": "c4", "color": "purple", "x": 3, "y": 2, "length": 2, "direction": "down" },
+    { "id": "c1", "color": "purple", "x": 1, "y": 1, "length": 1, "direction": "down" },
+    { "id": "c2", "color": "green", "x": 2, "y": 1, "length": 1, "direction": "down" },
+    { "id": "c3", "color": "orange", "x": 4, "y": 1, "length": 1, "direction": "down" },
+    { "id": "c4", "color": "purple", "x": 3, "y": 2, "length": 1, "direction": "down" },
     { "id": "b1", "color": "yellow", "x": 0, "y": 2, "length": 1, "direction": "down" },
     { "id": "b2", "color": "green", "x": 5, "y": 2, "length": 1, "direction": "down" },
     { "id": "b3", "color": "orange", "x": 0, "y": 3, "length": 1, "direction": "down" },
