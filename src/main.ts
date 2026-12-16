@@ -995,6 +995,7 @@ async function init(): Promise<void> {
     profile,
     levelFiles,
     sfx,
+    persistAndSyncProfile,
     setScreensInert,
   });
   document.getElementById('btn-open-profile')?.addEventListener('click', () => {
