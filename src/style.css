@@ -175,10 +175,10 @@
   width: 54px;
   height: 54px;
   border-radius: 14px;
-  border: 2.5px solid rgba(255, 255, 255, 0.92);
-  background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 100%);
+  border: 2.5px solid rgba(255, 255, 255, 0.94);
+  background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
     0 4px 12px rgba(15, 23, 42, 0.42);
   display: inline-flex;
   align-items: center;
@@ -2126,19 +2126,21 @@
 }
 
 .profile-overlay {
-  background: rgba(8, 12, 28, 0.82);
-  backdrop-filter: blur(4px);
-  padding: 12px 14px 20px;
-  align-items: flex-start;
+  background: rgba(8, 12, 28, 0.88);
+  backdrop-filter: blur(5px);
+  padding: 0 14px 16px;
+  align-items: stretch;
+  justify-content: center;
   overflow-y: auto;
 }
 
 .profile-shell {
-  width: min(410px, 100%);
+  width: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: auto 0;
+  gap: 16px;
+  margin: 0;
 }
 
 .profile-top-header {
@@ -2146,7 +2148,8 @@
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  margin-top: -12px;
+  margin-top: 0;
+  flex-shrink: 0;
 }
 
 .profile-title-tab {
@@ -2237,12 +2240,12 @@
   width: 78px;
   height: 78px;
   border-radius: 18px;
-  border: 3.5px solid #c7d2fe;
-  background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+  border: 3.5px solid #e2e8f0;
+  background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.2);
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.25);
 }
 
 .profile-edit-pencil {
@@ -2326,11 +2329,14 @@
 .profile-stats-panel {
   position: relative;
   margin-top: 10px;
-  padding: 26px 12px 14px;
+  padding: 28px 14px 16px;
   border-radius: 22px;
   background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
   border: 2.5px solid #60a5fa;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .profile-stats-header-tab {
@@ -2352,15 +2358,18 @@
 .profile-stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 12px;
+  flex: 1;
 }
 
 .profile-stat-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 10px 8px 10px;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 10px;
   border-radius: 16px;
   background: linear-gradient(180deg, #fffdf9 0%, #ffedd5 100%);
   border: 2px solid #fed7aa;
