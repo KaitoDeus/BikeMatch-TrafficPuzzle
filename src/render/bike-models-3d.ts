@@ -1,78 +1,8 @@
 import * as THREE from 'three';
 import type { BikeColor } from '../core/types.ts';
 
-export interface BikeEyeRig {
-  leftEye: THREE.Group;
-  rightEye: THREE.Group;
-  leftPupil: THREE.Group;
-  rightPupil: THREE.Group;
-}
-
 export interface BuiltBikeModels {
   models: Record<BikeColor, THREE.Group>;
-  eyeRigs: BikeEyeRig[];
-}
-
-function makeEyePair(
-  xSpread: number,
-  yPos: number,
-  zPos: number,
-  paintMat: THREE.Material,
-  tiltX = 0
-): { group: THREE.Group; rig: BikeEyeRig } {
-  const group = new THREE.Group();
-  group.position.set(0, yPos, zPos);
-  group.rotation.x = tiltX;
-
-  const buildEye = (xOffset: number): { eye: THREE.Group; pupil: THREE.Group } => {
-    const eye = new THREE.Group();
-    eye.position.set(xOffset, 0, 0);
-
-    const sclera = new THREE.Mesh(
-      new THREE.SphereGeometry(0.095, 22, 18),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12 })
-    );
-    sclera.scale.set(1, 1.06, 0.6);
-    eye.add(sclera);
-
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.015, 10, 24), paintMat);
-    rim.position.z = 0.016;
-    eye.add(rim);
-
-    const pupil = new THREE.Group();
-    pupil.position.set(0, 0, 0.056);
-
-    const iris = new THREE.Mesh(
-      new THREE.SphereGeometry(0.052, 18, 14),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08 })
-    );
-    iris.scale.set(1, 1.06, 0.5);
-    pupil.add(iris);
-
-    const glint = new THREE.Mesh(
-      new THREE.SphereGeometry(0.017, 10, 10),
-      new THREE.MeshBasicMaterial({ color: 0xffffff })
-    );
-    glint.position.set(0.018, 0.022, 0.024);
-    pupil.add(glint);
-
-    eye.add(pupil);
-    return { eye, pupil };
-  };
-
-  const left = buildEye(-xSpread);
-  const right = buildEye(xSpread);
-  group.add(left.eye, right.eye);
-
-  return {
-    group,
-    rig: {
-      leftEye: left.eye,
-      rightEye: right.eye,
-      leftPupil: left.pupil,
-      rightPupil: right.pupil,
-    },
-  };
 }
 
 export interface BikeModelMaterials {
@@ -351,7 +281,6 @@ function makeExhaust(
 export function buildAllBikeModels(
   mats: BikeModelMaterials
 ): BuiltBikeModels {
-  const eyeRigs: BikeEyeRig[] = [];
   // 1. YELLOW: Aero Glide 160 (sporty scooter)
   const airBlade = new THREE.Group();
   airBlade.add(makeRealisticWheel(0.84, 0.34, 0.088, 6, mats, true));
@@ -780,21 +709,6 @@ export function buildAllBikeModels(
   vespa.add(boxLid);
   vespa.add(makeExhaust(0.3, 0.42, -0.74, mats, true));
 
-  // Attach expressive animated 3D eyes to every model
-  const eyeConfigs: Array<[THREE.Group, number, number, number, number]> = [
-    [airBlade, 0.12, 1.01, 0.76, -0.28],
-    [dream, 0.11, 1.38, 0.56, -0.12],
-    [exciter, 0.115, 1.4, 0.56, -0.1],
-    [ninja, 0.125, 1.3, 0.68, -0.16],
-    [cafe, 0.115, 1.26, 0.62, -0.1],
-    [vespa, 0.12, 1.42, 0.58, -0.06],
-  ];
-  for (const [grp, xSpread, yPos, zPos, tilt] of eyeConfigs) {
-    const eyes = makeEyePair(xSpread, yPos, zPos, mats.paintMat, tilt);
-    grp.add(eyes.group);
-    eyeRigs.push(eyes.rig);
-  }
-
   return {
     models: {
       blue: dream,
@@ -804,6 +718,5 @@ export function buildAllBikeModels(
       purple: vespa,
       orange: cafe,
     },
-    eyeRigs,
   };
 }

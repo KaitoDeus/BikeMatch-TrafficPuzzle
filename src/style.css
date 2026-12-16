@@ -344,20 +344,9 @@
   font-size: 16px;
 }
 
-/* 1. Splash Screen (Sunset Motorbike Poster + Cartoon Speed-Wing Title) */
+/* 1. Splash Screen (Clean Midnight Slate Backdrop) */
 .screen-splash {
-  background-color: #2d1b4e;
-  background-image:
-    linear-gradient(
-      180deg,
-      rgba(26, 16, 48, 0.14) 0%,
-      rgba(26, 16, 48, 0) 35%,
-      rgba(15, 23, 42, 0.72) 100%
-    ),
-    url('./assets/splash-bg.jpg');
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 52%, #0b1120 100%);
 }
 
 .splash-hero {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { BikeColor } from '../core/types.ts';
-import { buildAllBikeModels, type BikeEyeRig } from './bike-models-3d.ts';
+import { buildAllBikeModels } from './bike-models-3d.ts';
 
 const PAINT_HEX: Record<BikeColor, number> = {
   blue: 0x2563eb,
@@ -125,13 +125,10 @@ export class HomeBike3DStage {
   private chassisGroup = new THREE.Group();
   private paintMat: THREE.MeshPhysicalMaterial;
   private modelGroups: Record<BikeColor, THREE.Group> = {} as Record<BikeColor, THREE.Group>;
-  private eyeRigs: BikeEyeRig[] = [];
 
   private rafId = 0;
   private clock = new THREE.Clock();
   private elapsed = 0;
-  private nextBlinkAt = 2.2;
-  private blinkTimer = -1;
   private targetYaw = -0.62;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -331,7 +328,6 @@ export class HomeBike3DStage {
     });
 
     this.modelGroups = built.models;
-    this.eyeRigs = built.eyeRigs;
 
     for (const [key, grp] of Object.entries(this.modelGroups)) {
       grp.visible = key === 'blue';
@@ -373,28 +369,6 @@ export class HomeBike3DStage {
       const bounce = Math.sin(this.elapsed * 3.1);
       this.chassisGroup.position.y = Math.max(0, bounce) * 0.01;
       this.chassisGroup.scale.y = 1 + bounce * 0.004;
-
-      const lookX = Math.sin(this.elapsed * 1.15) * 0.024;
-      for (const rig of this.eyeRigs) {
-        rig.leftPupil.position.x = lookX;
-        rig.rightPupil.position.x = lookX;
-      }
-
-      if (this.blinkTimer < 0 && this.elapsed >= this.nextBlinkAt) {
-        this.blinkTimer = 0;
-        this.nextBlinkAt = this.elapsed + 2.4 + Math.random() * 1.4;
-      }
-      if (this.blinkTimer >= 0) {
-        this.blinkTimer += dt;
-        const blinkDur = 0.14;
-        const p = this.blinkTimer / blinkDur;
-        const sy = p >= 1 ? 1 : Math.max(0.08, Math.abs(Math.cos(p * Math.PI)));
-        if (p >= 1) this.blinkTimer = -1;
-        for (const rig of this.eyeRigs) {
-          rig.leftEye.scale.y = sy;
-          rig.rightEye.scale.y = sy;
-        }
-      }
 
       this.renderer.render(this.scene, this.camera);
       this.rafId = requestAnimationFrame(loop);
