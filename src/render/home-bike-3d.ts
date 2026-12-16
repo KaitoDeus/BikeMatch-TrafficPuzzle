@@ -161,11 +161,11 @@ export class HomeBike3DStage {
 
     this.paintMat = new THREE.MeshPhysicalMaterial({
       color: PAINT_HEX.blue,
-      roughness: 0.16,
-      metalness: 0.22,
+      roughness: 0.14,
+      metalness: 0.36,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      envMapIntensity: 1.25,
+      clearcoatRoughness: 0.05,
+      envMapIntensity: 1.45,
     });
 
     this.setupLights();
@@ -181,10 +181,10 @@ export class HomeBike3DStage {
   }
 
   private setupLights(): void {
-    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.05);
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.82);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfffbeb, 2.25);
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.5);
     sun.position.set(3.5, 6.8, 3.8);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -198,7 +198,7 @@ export class HomeBike3DStage {
     sun.shadow.normalBias = 0.02;
     this.scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0x60a5fa, 1.05);
+    const rim = new THREE.DirectionalLight(0x60a5fa, 1.3);
     rim.position.set(-4.0, 2.8, -4.5);
     this.scene.add(rim);
   }
@@ -260,10 +260,11 @@ export class HomeBike3DStage {
         envMapIntensity: 0.6,
       }),
       creamMat: new THREE.MeshPhysicalMaterial({
-        color: 0xf8fafc,
-        roughness: 0.24,
-        clearcoat: 0.7,
-        envMapIntensity: 0.9,
+        color: 0xf1f5f9,
+        roughness: 0.2,
+        metalness: 0.12,
+        clearcoat: 0.85,
+        envMapIntensity: 1.0,
       }),
       chromeMat: new THREE.MeshStandardMaterial({
         color: 0xe2e8f0,

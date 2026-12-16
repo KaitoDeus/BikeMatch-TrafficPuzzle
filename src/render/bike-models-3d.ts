@@ -29,31 +29,31 @@ function makeEyePair(
     eye.position.set(xOffset, 0, 0);
 
     const sclera = new THREE.Mesh(
-      new THREE.SphereGeometry(0.115, 22, 18),
+      new THREE.SphereGeometry(0.095, 22, 18),
       new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12 })
     );
-    sclera.scale.set(1, 1.08, 0.62);
+    sclera.scale.set(1, 1.06, 0.6);
     eye.add(sclera);
 
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.016, 10, 24), paintMat);
-    rim.position.z = 0.018;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.015, 10, 24), paintMat);
+    rim.position.z = 0.016;
     eye.add(rim);
 
     const pupil = new THREE.Group();
-    pupil.position.set(0, 0, 0.068);
+    pupil.position.set(0, 0, 0.056);
 
     const iris = new THREE.Mesh(
-      new THREE.SphereGeometry(0.062, 18, 14),
+      new THREE.SphereGeometry(0.052, 18, 14),
       new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08 })
     );
-    iris.scale.set(1, 1.08, 0.5);
+    iris.scale.set(1, 1.06, 0.5);
     pupil.add(iris);
 
     const glint = new THREE.Mesh(
-      new THREE.SphereGeometry(0.02, 10, 10),
+      new THREE.SphereGeometry(0.017, 10, 10),
       new THREE.MeshBasicMaterial({ color: 0xffffff })
     );
-    glint.position.set(0.022, 0.026, 0.028);
+    glint.position.set(0.018, 0.022, 0.024);
     pupil.add(glint);
 
     eye.add(pupil);
@@ -264,33 +264,51 @@ function makeForkAndHandlebars(
   g.add(bar);
 
   for (const side of [-1, 1]) {
+    const gripY = barY - (isClipOn ? 0.035 : 0);
+    const gripZ = barZ - (isClipOn ? 0.03 : 0);
     const grip = new THREE.Mesh(
       new THREE.CylinderGeometry(0.033, 0.033, 0.18, 12),
       mats.tireMat
     );
     grip.rotation.z = Math.PI / 2;
-    grip.position.set(side * (barW * 0.46), barY - (isClipOn ? 0.035 : 0), barZ - (isClipOn ? 0.03 : 0));
+    grip.position.set(side * (barW * 0.46), gripY, gripZ);
     if (isClipOn) grip.rotation.y = -side * 0.24;
     g.add(grip);
+
+    const barEnd = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.03, 0.028, 0.035, 12),
+      mats.chromeMat
+    );
+    barEnd.rotation.z = Math.PI / 2;
+    barEnd.position.set(side * (barW * 0.56), gripY, gripZ);
+    g.add(barEnd);
+
+    const switchBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, 0.055, 0.065),
+      mats.matteBlackMat
+    );
+    switchBox.position.set(side * (barW * 0.34), gripY, gripZ);
+    g.add(switchBox);
 
     const lever = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.014, 0.022), mats.chromeMat);
     lever.position.set(side * (barW * 0.42), barY - 0.018, barZ + 0.055);
     g.add(lever);
 
     const stalk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.011, 0.011, 0.24, 8),
-      mats.matteBlackMat
+      new THREE.CylinderGeometry(0.01, 0.01, 0.24, 8),
+      mats.chromeMat
     );
     stalk.position.set(side * (barW * 0.34), barY + 0.13, barZ + 0.02);
     stalk.rotation.z = -side * 0.28;
     g.add(stalk);
 
     const mirror = new THREE.Mesh(
-      new THREE.BoxGeometry(0.145, 0.08, 0.032),
+      new THREE.SphereGeometry(0.072, 16, 12),
       mats.matteBlackMat
     );
+    mirror.scale.set(1.15, 0.62, 0.35);
     mirror.position.set(side * (barW * 0.42), barY + 0.24, barZ + 0.03);
-    mirror.rotation.z = side * 0.12;
+    mirror.rotation.z = side * 0.16;
     g.add(mirror);
   }
 
@@ -414,68 +432,109 @@ export function buildAllBikeModels(
   airBlade.add(abVisor);
   airBlade.add(makeExhaust(0.27, 0.46, -0.7, mats));
 
-  // 2. BLUE: Honda Dream II (Classic Vietnamese Cub)
+  // 2. BLUE: Metro Cub 99 (Classic Underbone)
   const dream = new THREE.Group();
   dream.add(makeRealisticWheel(0.84, 0.36, 0.062, 14, mats, false, true));
   dream.add(makeRealisticWheel(-0.78, 0.36, 0.066, 14, mats, false, true));
-  dream.add(makeForkAndHandlebars(0.84, 0.36, 1.3, 0.46, 0.9, mats));
+  dream.add(makeForkAndHandlebars(0.84, 0.36, 1.24, 0.48, 0.9, mats));
   dream.add(
     makeSmoothSideBody(
       [
-        [-0.96, 0.76],
+        [-0.96, 0.78],
         [-0.14, 0.78],
-        [0.12, 0.56],
+        [0.14, 0.58],
         [0.44, 1.06],
-        [0.62, 1.04],
-        [0.44, 0.48],
-        [-0.64, 0.48],
-        [-0.94, 0.64],
+        [0.64, 1.02],
+        [0.44, 0.54],
+        [-0.58, 0.54],
+        [-0.94, 0.66],
       ],
-      0.145,
+      0.13,
       mats.paintMat,
       0.035
     )
   );
-  // Curved white Dream leg shields (yem trang) in front (+Z)
+  // Swept slim pearl leg shields (yem)
   for (const side of [-1, 1]) {
     const legShield = makeSmoothSideBody(
       [
-        [0.24, 0.44],
-        [0.46, 1.02],
-        [0.58, 0.98],
-        [0.4, 0.44],
+        [0.24, 0.48],
+        [0.46, 1.0],
+        [0.56, 0.96],
+        [0.38, 0.48],
       ],
-      0.045,
+      0.028,
       mats.creamMat,
-      0.015
+      0.012
     );
-    legShield.position.x = side * 0.15;
-    legShield.rotation.y = side * 0.22;
+    legShield.position.x = side * 0.125;
+    legShield.rotation.y = side * 0.18;
     dream.add(legShield);
+  }
+  // Exposed horizontal Cub engine block, finned cylinder & twin rear shocks
+  const dreamEngine = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.38), mats.matteBlackMat);
+  dreamEngine.position.set(0, 0.44, -0.02);
+  dreamEngine.castShadow = true;
+  dream.add(dreamEngine);
+  const dreamCrank = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.23, 16), mats.chromeMat);
+  dreamCrank.rotation.z = Math.PI / 2;
+  dreamCrank.position.set(0, 0.42, -0.08);
+  dream.add(dreamCrank);
+  for (const side of [-1, 1]) {
+    const shock = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.38, 12), mats.chromeMat);
+    shock.position.set(side * 0.135, 0.56, -0.68);
+    shock.rotation.x = 0.28;
+    dream.add(shock);
+    const swing = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, 0.54), mats.matteBlackMat);
+    swing.position.set(side * 0.11, 0.37, -0.52);
+    dream.add(swing);
   }
   dream.add(
     makeSmoothSideBody(
       [
-        [-0.82, 0.88],
+        [-0.82, 0.9],
         [-0.12, 0.88],
-        [-0.12, 0.76],
-        [-0.82, 0.76],
+        [-0.12, 0.78],
+        [-0.82, 0.78],
       ],
-      0.165,
+      0.15,
       mats.seatBrownMat,
-      0.04
+      0.035
     )
   );
-  const rack = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.028, 0.26), mats.chromeMat);
-  rack.position.set(0, 0.86, -0.96);
+  // Tubular chrome luggage rack + taillight
+  const rack = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.016, 10, 20, Math.PI), mats.chromeMat);
+  rack.rotation.x = Math.PI / 2;
+  rack.rotation.z = Math.PI;
+  rack.position.set(0, 0.86, -0.92);
   dream.add(rack);
-  const dreamRing = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.08), mats.chromeMat);
-  dreamRing.position.set(0, 1.24, 0.58);
+  const dreamTail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.06), mats.taillightMat);
+  dreamTail.position.set(0, 0.76, -0.98);
+  dream.add(dreamTail);
+  // Connected steering neck & sculpted handlebar cowl
+  const dreamNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.22, 14), mats.paintMat);
+  dreamNeck.position.set(0, 1.1, 0.51);
+  dreamNeck.rotation.x = -0.22;
+  dream.add(dreamNeck);
+  const dreamCowl = new THREE.Mesh(new THREE.SphereGeometry(0.18, 22, 16), mats.paintMat);
+  dreamCowl.scale.set(1.35, 0.62, 1.05);
+  dreamCowl.position.set(0, 1.24, 0.5);
+  dreamCowl.castShadow = true;
+  dream.add(dreamCowl);
+  // Round chrome-bezel headlight + amber turn signals
+  const dreamRing = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.018, 12, 24), mats.chromeMat);
+  dreamRing.position.set(0, 1.23, 0.67);
   dream.add(dreamRing);
-  const dreamLens = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.04), mats.headlightMat);
-  dreamLens.position.set(0, 1.24, 0.61);
+  const dreamLens = new THREE.Mesh(new THREE.SphereGeometry(0.088, 16, 14), mats.headlightMat);
+  dreamLens.scale.set(1, 1, 0.42);
+  dreamLens.position.set(0, 1.23, 0.66);
   dream.add(dreamLens);
-  dream.add(makeExhaust(0.21, 0.36, -0.68, mats, true));
+  for (const side of [-1, 1]) {
+    const blinker = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), mats.taillightMat);
+    blinker.position.set(side * 0.17, 1.22, 0.59);
+    dream.add(blinker);
+  }
+  dream.add(makeExhaust(0.2, 0.36, -0.68, mats, true));
 
   // 3. RED: Yamaha Exciter 155 (Sport Underbone)
   const exciter = new THREE.Group();
@@ -723,12 +782,12 @@ export function buildAllBikeModels(
 
   // Attach expressive animated 3D eyes to every model
   const eyeConfigs: Array<[THREE.Group, number, number, number, number]> = [
-    [airBlade, 0.13, 1.01, 0.76, -0.28],
-    [dream, 0.125, 1.44, 0.56, -0.08],
-    [exciter, 0.13, 1.42, 0.56, -0.1],
-    [ninja, 0.135, 1.3, 0.68, -0.16],
-    [cafe, 0.13, 1.28, 0.62, -0.1],
-    [vespa, 0.135, 1.44, 0.58, -0.06],
+    [airBlade, 0.12, 1.01, 0.76, -0.28],
+    [dream, 0.11, 1.38, 0.56, -0.12],
+    [exciter, 0.115, 1.4, 0.56, -0.1],
+    [ninja, 0.125, 1.3, 0.68, -0.16],
+    [cafe, 0.115, 1.26, 0.62, -0.1],
+    [vespa, 0.12, 1.42, 0.58, -0.06],
   ];
   for (const [grp, xSpread, yPos, zPos, tilt] of eyeConfigs) {
     const eyes = makeEyePair(xSpread, yPos, zPos, mats.paintMat, tilt);
