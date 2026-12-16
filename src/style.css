@@ -2126,9 +2126,9 @@
 }
 
 .profile-overlay {
-  background: linear-gradient(180deg, #1e3a8a 0%, #172554 100%);
-  backdrop-filter: none;
-  padding: 0 14px 16px;
+  background: rgba(7, 11, 26, 0.92);
+  backdrop-filter: blur(4px);
+  padding: 0 12px 16px;
   align-items: stretch;
   justify-content: center;
   overflow-y: auto;
@@ -2190,21 +2190,23 @@
 
 .profile-identity-card {
   position: relative;
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 12px;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  border-bottom: 1.5px solid rgba(191, 219, 254, 0.25);
-  box-shadow: none;
+  padding: 16px 16px 16px 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border: 2.5px solid #93c5fd;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 6px 16px rgba(15, 23, 42, 0.45);
 }
 
 .profile-level-badge {
   position: absolute;
-  top: 6px;
-  right: 8px;
+  top: -10px;
+  right: 14px;
   min-width: 66px;
   padding: 5px 12px;
   border-radius: 14px;
@@ -2326,12 +2328,13 @@
 
 .profile-stats-panel {
   position: relative;
-  margin-top: 6px;
-  padding: 30px 2px 4px;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  width: 90%;
+  margin: 10px auto 0;
+  padding: 28px 12px 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
+  border: 2.5px solid #60a5fa;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
   flex: 1;
   display: flex;
   flex-direction: column;
