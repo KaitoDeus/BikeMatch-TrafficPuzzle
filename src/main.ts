@@ -158,14 +158,17 @@ function updateHeartDisplays(): void {
   const full = profile.hearts >= profile.maxHearts;
   const cdText = formatHeartCooldown(profile.nextHeartAt);
 
+  document.querySelectorAll<HTMLElement>('[data-bind-heart-count]').forEach((el) => {
+    el.textContent = String(profile.hearts);
+  });
   document.querySelectorAll<HTMLElement>('[data-bind-hearts]').forEach((el) => {
-    el.textContent = full ? `${profile.hearts} · Full` : `${profile.hearts} · ${cdText}`;
+    el.textContent = full ? 'Full' : cdText;
   });
 
   const shopHeartCd = document.getElementById('shop-heart-cooldown');
   if (shopHeartCd) {
     shopHeartCd.textContent = full
-      ? 'Hearts Full (5/5) · 24h/heart'
+      ? 'Hearts Full (5/5) · 30m/heart'
       : `Next +1 heart in ${cdText}`;
   }
 }

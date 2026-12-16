@@ -154,7 +154,7 @@ export function loadProfile(): PlayerProfile {
   }
 }
 
-export const HEART_REGEN_MS = 24 * 60 * 60 * 1000;
+export const HEART_REGEN_MS = 30 * 60 * 1000;
 
 export function syncHeartRegen(profile: PlayerProfile, nowMs = Date.now()): boolean {
   let changed = false;
@@ -169,6 +169,12 @@ export function syncHeartRegen(profile: PlayerProfile, nowMs = Date.now()): bool
   if (profile.nextHeartAt === null) {
     profile.nextHeartAt = nowMs + HEART_REGEN_MS;
     return true;
+  }
+
+  // Clamp legacy 24h cooldown timestamps down to the 30-minute refill window
+  if (profile.nextHeartAt > nowMs + HEART_REGEN_MS) {
+    profile.nextHeartAt = nowMs + HEART_REGEN_MS;
+    changed = true;
   }
 
   while (
@@ -188,12 +194,15 @@ export function syncHeartRegen(profile: PlayerProfile, nowMs = Date.now()): bool
 }
 
 export function formatHeartCooldown(nextHeartAt: number | null, nowMs = Date.now()): string {
-  if (nextHeartAt === null) return '00:00:00';
+  if (nextHeartAt === null) return '00:00';
   const remSec = Math.max(0, Math.ceil((nextHeartAt - nowMs) / 1000));
   const hrs = Math.floor(remSec / 3600);
   const mins = Math.floor((remSec % 3600) / 60);
   const secs = remSec % 60;
-  return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 export function saveProfile(profile: PlayerProfile): void {
