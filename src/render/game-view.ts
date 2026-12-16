@@ -6,7 +6,7 @@ import type {
   MagnetOutcome,
   TapOutcome,
 } from '../core/types.ts';
-import { canBikeExit, getDirectionDelta } from '../core/engine.ts';
+import { canBikeExit, getBikeCells, getDirectionDelta } from '../core/engine.ts';
 import { BIKE_PALETTE } from '../ui/design-tokens.ts';
 import type { SpriteSheetManager } from './spritesheet.ts';
 import type { SoundEffects } from '../audio/sfx.ts';
@@ -180,7 +180,7 @@ export class GameCanvasView {
   private rafId = 0;
   private paused = false;
   private started = false;
-  private cachedRoadGrad: CanvasGradient | null = null;
+  private cachedRoadCanvas: HTMLCanvasElement | null = null;
   private cachedRoadKey = '';
 
   constructor(canvas: HTMLCanvasElement, sprites: SpriteSheetManager, sfx: SoundEffects) {
@@ -765,6 +765,38 @@ export class GameCanvasView {
     this.labels = this.labels.filter((lb) => lb.elapsedMs < lb.lifeMs);
   }
 
+  spawnWinFireworks(): void {
+    const palette = ['#FACC15', '#38BDF8', '#F43F5E', '#4ADE80', '#A855F7', '#FB923C'];
+    const spots = [
+      { x: this.viewW * 0.24, y: this.viewH * 0.24, delay: 0 },
+      { x: this.viewW * 0.76, y: this.viewH * 0.22, delay: 140 },
+      { x: this.viewW * 0.5, y: this.viewH * 0.18, delay: 260 },
+      { x: this.viewW * 0.34, y: this.viewH * 0.38, delay: 420 },
+      { x: this.viewW * 0.68, y: this.viewH * 0.36, delay: 560 },
+    ];
+    for (const s of spots) {
+      window.setTimeout(() => {
+        if (this.paused) return;
+        const baseColor = palette[Math.floor(Math.random() * palette.length)];
+        const count = 26;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = 0.08 + Math.random() * 0.19;
+          this.particles.push({
+            x: s.x,
+            y: s.y,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed - 0.06,
+            size: 3 + Math.random() * 3.5,
+            color: i % 3 === 0 ? '#FFFFFF' : baseColor,
+            elapsedMs: 0,
+            lifeMs: 850 + Math.random() * 380,
+          });
+        }
+      }, s.delay);
+    }
+  }
+
   private render(): void {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.viewW, this.viewH);
@@ -783,6 +815,7 @@ export class GameCanvasView {
 
     this.renderParkBackdrop(ctx, state, m);
     this.renderBoardBase(ctx, state, m);
+    this.renderEmptyRoadCells(ctx, state, m);
     this.renderObstaclesAndGarages(ctx, state, m);
     this.renderBoardBikes(ctx, state, m);
     this.renderBlockerWarning(ctx, m);
@@ -808,26 +841,141 @@ export class GameCanvasView {
 
   private renderBoardBase(
     ctx: CanvasRenderingContext2D,
-    _state: GameState,
+    state: GameState,
     m: BoardMetrics
   ): void {
-    // Dark cartoon curb rim
-    drawRoundedRect(ctx, m.boardX - 3, m.boardY - 3, m.boardW + 6, m.boardH + 6, 19);
-    ctx.fillStyle = '#231F3E';
+    // Beveled concrete curb rim
+    drawRoundedRect(ctx, m.boardX - 4, m.boardY - 4, m.boardW + 8, m.boardH + 8, 20);
+    ctx.fillStyle = '#1E293B';
     ctx.fill();
+    drawRoundedRect(ctx, m.boardX - 2, m.boardY - 2, m.boardW + 4, m.boardH + 4, 18);
+    ctx.strokeStyle = '#64748B';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
 
-    // Seamless asphalt road surface (no boxy grid squares)
-    drawRoundedRect(ctx, m.boardX, m.boardY, m.boardW, m.boardH, 16);
-    const roadKey = `${m.boardY}:${m.boardH}`;
-    if (!this.cachedRoadGrad || this.cachedRoadKey !== roadKey) {
-      const roadGrad = ctx.createLinearGradient(m.boardX, m.boardY, m.boardX, m.boardY + m.boardH);
-      roadGrad.addColorStop(0, '#333A44');
-      roadGrad.addColorStop(1, '#262C34');
-      this.cachedRoadGrad = roadGrad;
+    // Cached procedural asphalt texture (mineral grain + subtle tire tracks)
+    const w = Math.max(1, Math.round(m.boardW));
+    const h = Math.max(1, Math.round(m.boardH));
+    const roadKey = `${w}:${h}:${state.level.cols}`;
+    if (!this.cachedRoadCanvas || this.cachedRoadKey !== roadKey) {
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const octx = off.getContext('2d');
+      if (octx) {
+        const grad = octx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#363D47');
+        grad.addColorStop(0.55, '#2C323B');
+        grad.addColorStop(1, '#232830');
+        octx.fillStyle = grad;
+        octx.fillRect(0, 0, w, h);
+
+        // Micro-grain mineral aggregate speckles
+        let seed = 1337;
+        const count = Math.min(4500, Math.floor((w * h) / 28));
+        for (let i = 0; i < count; i++) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const px = (seed % w);
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const py = (seed % h);
+          octx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.038)' : 'rgba(0,0,0,0.09)';
+          octx.fillRect(px, py, 1.5, 1.5);
+        }
+
+        // Subtle weathered vertical tire tracks per lane
+        octx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        for (let c = 0; c < state.level.cols; c++) {
+          const lx = m.pad + c * (m.cellSize + m.gap) + m.cellSize * 0.5;
+          octx.fillRect(lx - m.cellSize * 0.22, 8, 5, h - 16);
+          octx.fillRect(lx + m.cellSize * 0.14, 8, 5, h - 16);
+        }
+      }
+      this.cachedRoadCanvas = off;
       this.cachedRoadKey = roadKey;
     }
-    ctx.fillStyle = this.cachedRoadGrad;
-    ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(m.boardX, m.boardY, m.boardW, m.boardH, 16);
+    ctx.clip();
+    if (this.cachedRoadCanvas) {
+      ctx.drawImage(this.cachedRoadCanvas, m.boardX, m.boardY, m.boardW, m.boardH);
+    }
+    ctx.restore();
+  }
+
+  private renderEmptyRoadCells(
+    ctx: CanvasRenderingContext2D,
+    state: GameState,
+    m: BoardMetrics
+  ): void {
+    const occupied = new Set<string>();
+    for (const o of state.level.obstacles ?? []) occupied.add(`${o.x},${o.y}`);
+    for (const g of state.garages) occupied.add(`${g.x},${g.y}`);
+    for (const b of state.bikes) {
+      for (const c of getBikeCells(b)) occupied.add(`${c.x},${c.y}`);
+    }
+
+    const garageExits = new Set<string>();
+    for (const g of state.garages) {
+      const { dx, dy } = getDirectionDelta(g.direction);
+      garageExits.add(`${g.x + dx},${g.y + dy}`);
+    }
+
+    const rows = state.level.rows;
+    const cols = state.level.cols;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const key = `${x},${y}`;
+        if (occupied.has(key)) continue;
+        const tl = this.getCellTopLeft(m, x, y);
+        const cx = tl.x + m.cellSize / 2;
+        const cy = tl.y + m.cellSize / 2;
+
+        if (y === rows - 1) {
+          // Bottom exit road: zebra crosswalk stripes
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.14)';
+          const stripeW = m.cellSize * 0.16;
+          const stripeH = m.cellSize * 0.34;
+          for (const offset of [-0.26, 0, 0.26]) {
+            drawRoundedRect(ctx, cx + offset * m.cellSize - stripeW / 2, cy - stripeH / 2 + 4, stripeW, stripeH, 2);
+            ctx.fill();
+          }
+        } else if (garageExits.has(key)) {
+          // Garage spawn bay: subtle yellow caution box
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          drawRoundedRect(ctx, tl.x + 5, tl.y + 5, m.cellSize - 10, m.cellSize - 10, 6);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          // Interior empty road: subtle corner parking bay ticks & occasional drain grate
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+          ctx.lineWidth = 1.4;
+          const p = 7;
+          const l = 6;
+          ctx.beginPath();
+          ctx.moveTo(tl.x + p, tl.y + p + l);
+          ctx.lineTo(tl.x + p, tl.y + p);
+          ctx.lineTo(tl.x + p + l, tl.y + p);
+          ctx.moveTo(tl.x + m.cellSize - p - l, tl.y + m.cellSize - p);
+          ctx.lineTo(tl.x + m.cellSize - p, tl.y + m.cellSize - p);
+          ctx.lineTo(tl.x + m.cellSize - p, tl.y + m.cellSize - p - l);
+          ctx.stroke();
+
+          if ((x * 7 + y * 13) % 5 === 0) {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, m.cellSize * 0.11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+    }
   }
 
   private renderObstaclesAndGarages(
@@ -877,24 +1025,49 @@ export class GameCanvasView {
         ctx.stroke();
       }
 
-      // Remaining count badge on garage roof
+      // Remaining count badge on garage roof (or Golden Padlock if lockedByKey)
       const { dx, dy } = getDirectionDelta(g.direction);
       const badgeX = cx - dx * (m.cellSize * 0.12);
       const badgeY = cy - dy * (m.cellSize * 0.12);
 
-      ctx.beginPath();
-      ctx.arc(badgeX, badgeY, 10, 0, Math.PI * 2);
-      ctx.fillStyle = g.queue.length > 0 ? '#0F172A' : '#475569';
-      ctx.fill();
-      ctx.lineWidth = 1.8;
-      ctx.strokeStyle = g.queue.length > 0 ? '#FACC15' : '#94A3B8';
-      ctx.stroke();
+      if (g.lockedByKey) {
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        drawRoundedRect(ctx, tl.x + 2, tl.y + 2, m.cellSize - 4, m.cellSize - 4, 8);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 12.5px Fredoka, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(g.queue.length), badgeX, badgeY + 0.5);
+        // Enlarged Golden Padlock icon with keyhole
+        ctx.fillStyle = '#FACC15';
+        drawRoundedRect(ctx, badgeX - 11, badgeY - 4, 22, 16, 4);
+        ctx.fill();
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(badgeX, badgeY - 5, 7, Math.PI, 0);
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        ctx.fillStyle = '#78350F';
+        ctx.beginPath();
+        ctx.arc(badgeX, badgeY + 4, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(badgeX, badgeY, 10, 0, Math.PI * 2);
+        ctx.fillStyle = g.queue.length > 0 ? '#0F172A' : '#475569';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = g.queue.length > 0 ? '#FACC15' : '#94A3B8';
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 12.5px Fredoka, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(g.queue.length), badgeX, badgeY + 0.5);
+      }
     }
   }
 
@@ -992,6 +1165,48 @@ export class GameCanvasView {
         ctx.lineWidth = 3;
         ctx.strokeStyle = '#38BDF8';
         ctx.stroke();
+      }
+
+      // Enlarged Golden Key badge on bikes that unlock a sealed Garage
+      if (bike.hasKey) {
+        const kx = tl.x + boxW - 14;
+        const ky = tl.y + 13 + pulse * 1.8;
+        ctx.save();
+        ctx.translate(kx, ky);
+        ctx.rotate(-0.45);
+        // Subtle dark backing pill for contrast
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.beginPath();
+        ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Thick golden key shaft & 2 teeth
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(11, 0);
+        ctx.moveTo(7, 0);
+        ctx.lineTo(7, 4.5);
+        ctx.moveTo(11, 0);
+        ctx.lineTo(11, 4.5);
+        ctx.stroke();
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+        // Golden key bow (ring)
+        ctx.fillStyle = '#FACC15';
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-4.5, 0, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.arc(-4.5, 0, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       // Smart Hint pulsing golden badge

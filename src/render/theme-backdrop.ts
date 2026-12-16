@@ -4,6 +4,7 @@ import danangBgUrl from '../assets/home-bg-danang.svg';
 import hueBgUrl from '../assets/home-bg-hue.svg';
 import nhatrangBgUrl from '../assets/home-bg-nhatrang.svg';
 import hcmcBgUrl from '../assets/home-bg-hcmc.svg';
+import phuquocBgUrl from '../assets/home-bg-phuquoc.svg';
 
 const THEME_BG_URLS: Record<string, string> = {
   hanoi: hanoiBgUrl,
@@ -11,17 +12,19 @@ const THEME_BG_URLS: Record<string, string> = {
   hue: hueBgUrl,
   nhatrang: nhatrangBgUrl,
   hcmc: hcmcBgUrl,
+  phuquoc: phuquocBgUrl,
 };
 
 const THEME_PALETTES: Record<
   string,
   { skyTop: string; skyBot: string; groundTop: string; groundBot: string }
 > = {
-  hanoi: { skyTop: '#0284C7', skyBot: '#BAE6FD', groundTop: '#059669', groundBot: '#065F46' },
-  danang: { skyTop: '#0284C7', skyBot: '#BAE6FD', groundTop: '#0EA5E9', groundBot: '#0369A1' },
-  hue: { skyTop: '#0EA5E9', skyBot: '#E0F2FE', groundTop: '#16A34A', groundBot: '#0284C7' },
-  nhatrang: { skyTop: '#0284C7', skyBot: '#BAE6FD', groundTop: '#FDE68A', groundBot: '#F59E0B' },
-  hcmc: { skyTop: '#0284C7', skyBot: '#BAE6FD', groundTop: '#3B82F6', groundBot: '#1E3A8A' },
+  hanoi: { skyTop: '#38BDF8', skyBot: '#E0F2FE', groundTop: '#34D399', groundBot: '#065F46' },
+  danang: { skyTop: '#0EA5E9', skyBot: '#E0F2FE', groundTop: '#38BDF8', groundBot: '#075985' },
+  hue: { skyTop: '#38BDF8', skyBot: '#F0F9FF', groundTop: '#4ADE80', groundBot: '#14532D' },
+  nhatrang: { skyTop: '#0284C7', skyBot: '#E0F2FE', groundTop: '#FDE68A', groundBot: '#B45309' },
+  hcmc: { skyTop: '#0369A1', skyBot: '#BAE6FD', groundTop: '#60A5FA', groundBot: '#1E3A8A' },
+  phuquoc: { skyTop: '#0284C7', skyBot: '#FED7AA', groundTop: '#2DD4BF', groundBot: '#115E59' },
 };
 
 export interface BackdropMetrics {
@@ -77,6 +80,14 @@ export function drawThemeParkBackdrop(
     const drawY = Math.min(0, m.boardY - targetH * 0.52);
     ctx.drawImage(bgImg, 0, drawY, viewW, targetH);
   }
+
+  // Soft atmospheric horizon mist & subtle natural ground vignette (reduces plastic look)
+  const hazeGrad = ctx.createLinearGradient(0, horizonY - 40, 0, horizonY + 45);
+  hazeGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  hazeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.18)');
+  hazeGrad.addColorStop(1, 'rgba(15, 23, 42, 0.14)');
+  ctx.fillStyle = hazeGrad;
+  ctx.fillRect(0, horizonY - 40, viewW, 85);
 
   const botTop = m.boardY + m.boardH + 14;
   const botH = Math.max(0, m.trayY - botTop - 8);

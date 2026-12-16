@@ -1,6 +1,11 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
 import type { GameState } from '../../core/types.ts';
-import { getStreakMultiplier, SCOOTER_COLLECTION, type PlayerProfile } from '../../state/player-profile.ts';
+import {
+  formatHeartCooldown,
+  getStreakMultiplier,
+  SCOOTER_COLLECTION,
+  type PlayerProfile,
+} from '../../state/player-profile.ts';
 import { renderIcon } from '../icons.ts';
 
 export interface EndModalRenderDeps {
@@ -13,6 +18,7 @@ export interface EndModalRenderDeps {
   sfx: SoundEffects;
   isScooterUnlocked: (unlockLevelIndex: number) => boolean;
   onNextLevelSelected: (nextIndex: number) => void;
+  onWinFireworks?: () => void;
   persistAndSyncProfile: () => void;
   setScreensInert: (isInert: boolean, hideBackground?: boolean) => void;
 }
@@ -28,6 +34,7 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
     sfx,
     isScooterUnlocked,
     onNextLevelSelected,
+    onWinFireworks,
     persistAndSyncProfile,
     setScreensInert,
   } = deps;
@@ -71,6 +78,7 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
     }
     persistAndSyncProfile();
     sfx.playWin();
+    onWinFireworks?.();
 
     const hasNext = currentLevelIndex + 1 < levelFiles.length;
     overlayBadge.style.display = '';
@@ -82,8 +90,8 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
     const unlockNote =
       newUnlockedCount > prevUnlockedCount ? ' New bike unlocked in your Garage!' : '';
     overlayMessage.style.display = '';
-    overlayMessage.textContent = `Traffic cleared in ${finalState.moves} moves (Streak: ${profile.streak}).${unlockNote}`;
-    overlayReward.innerHTML = `<span class="inline-icon-row">${renderIcon('coin', 16)}<span>+${coinGain} Coins (Base +${baseCoins} · Streak x${mult}: +${streakBonus})</span></span>`;
+    overlayMessage.textContent = `Traffic cleared in ${finalState.moves} moves!${unlockNote}`;
+    overlayReward.innerHTML = `<span class="inline-icon-row">${renderIcon('coin', 16)}<span>+${coinGain} Coins</span></span>`;
     overlayReward.style.display = 'inline-block';
 
     btnOverlayPrimary.className = 'btn btn-success';
@@ -105,8 +113,14 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
     sfx.playLose();
 
     overlayBadge.style.display = 'none';
-    overlayMessage.style.display = 'none';
     overlayReward.style.display = 'none';
+
+    const cooldownText =
+      profile.hearts < profile.maxHearts && profile.nextHeartAt
+        ? ` · Next in ${formatHeartCooldown(profile.nextHeartAt)}`
+        : '';
+    overlayMessage.style.display = '';
+    overlayMessage.innerHTML = `<span class="inline-icon-row">${renderIcon('heart', 15)}<span>Hearts Remaining: <strong>${profile.hearts}/${profile.maxHearts}</strong>${cooldownText}</span></span>`;
 
     const reason = finalState.lossReason;
     if (reason === 'out_of_hearts') {

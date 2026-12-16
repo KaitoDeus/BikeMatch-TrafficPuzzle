@@ -1,7 +1,7 @@
 import type { BikeColor } from '../core/types.ts';
 import type { SpriteSheetManager } from '../render/spritesheet.ts';
 
-export type TutorialTab = 'basics' | 'boosters' | 'obstacles';
+export type TutorialTab = 'basics' | 'rules' | 'boosters' | 'obstacles';
 
 interface DemoParticle {
   x: number;
@@ -176,10 +176,117 @@ export class TutorialDemoPlayer {
     drawBoardFrame(ctx);
     if (tab === 'basics') {
       this.renderBasics(ctx, sprites, nowMs, dtMs);
+    } else if (tab === 'rules') {
+      this.renderRules(ctx, sprites, nowMs, dtMs);
     } else if (tab === 'boosters') {
       this.renderBoosters(ctx, sprites, nowMs);
     } else {
       this.renderObstacles(ctx, sprites, nowMs, dtMs);
+    }
+  }
+
+  private renderRules(
+    ctx: CanvasRenderingContext2D,
+    sprites: SpriteSheetManager,
+    nowMs: number,
+    dtMs: number
+  ): void {
+    const loop = nowMs % 8000;
+    const phase = Math.floor(loop / 2000);
+    const pt = (loop % 2000) / 2000;
+
+    if (phase === 0) {
+      // Scenario 1: Last bike clears -> Match 3 -> WIN fireworks!
+      if (pt < 0.45) {
+        const k = easeOutCubic(pt / 0.45);
+        drawSpriteBike(ctx, sprites, 190, 220, 'blue', 36);
+        drawSpriteBike(ctx, sprites, 126, 220, 'blue', 36);
+        drawSpriteBike(ctx, sprites, 190, 96 + (220 - 96) * k, 'blue', 44 - 8 * k);
+      } else {
+        if (pt < 0.5) {
+          for (let i = 0; i < 12; i++) {
+            const ang = (Math.PI * 2 * i) / 12;
+            this.particles.push({
+              x: 190,
+              y: 92,
+              vx: Math.cos(ang) * 0.14,
+              vy: Math.sin(ang) * 0.14 - 0.03,
+              r: 4,
+              color: i % 2 === 0 ? '#4ADE80' : '#FACC15',
+              life: 0,
+              maxLife: 650,
+            });
+          }
+        }
+        drawRounded(ctx, 130, 74, 120, 44, 14);
+        ctx.fillStyle = '#15803D';
+        ctx.fill();
+        ctx.strokeStyle = '#4ADE80';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 18px Fredoka, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✓ WIN!', 190, 96);
+      }
+      this.drawParticles(ctx, dtMs);
+    } else if (phase === 1) {
+      // Scenario 2: Tap blocked bike -> bumps barrier -> Heart drops to 0/3!
+      drawSpriteBarrier(ctx, sprites, 190, 128);
+      const bump = pt > 0.25 && pt < 0.55 ? Math.sin(((pt - 0.25) / 0.3) * Math.PI * 2) * 8 : 0;
+      drawSpriteBike(ctx, sprites, 190, 62 + bump, 'red', 44);
+      if (pt < 0.35) {
+        drawPointerHand(ctx, 194, 66, pt > 0.18);
+      }
+      const hearts = pt < 0.4 ? '1/3' : '0/3';
+      drawRounded(ctx, 134, 206, 112, 30, 12);
+      ctx.fillStyle = pt >= 0.4 ? '#991B1B' : '#1E293B';
+      ctx.fill();
+      ctx.strokeStyle = '#F87171';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 15px Fredoka, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`♥ ${hearts}`, 190, 221);
+    } else if (phase === 2) {
+      // Scenario 3: Dock fills completely with no Match 3 -> FULL!
+      const colors = ['red', 'blue', 'green', 'purple'] as const;
+      colors.forEach((c, idx) => drawSpriteBike(ctx, sprites, 64 + idx * 62, 220, c, 36));
+      const k = easeOutCubic(Math.min(1, pt / 0.55));
+      drawSpriteBike(ctx, sprites, 190 + (312 - 190) * k, 88 + (220 - 88) * k, 'yellow', 44 - 8 * k);
+      if (pt >= 0.55) {
+        drawRounded(ctx, 128, 72, 124, 38, 12);
+        ctx.fillStyle = '#991B1B';
+        ctx.fill();
+        ctx.strokeStyle = '#FCA5A5';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 15px Fredoka, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✕ DOCK FULL', 190, 91);
+      }
+    } else {
+      // Scenario 4: Timer counts down 00:02 -> 00:01 -> 00:00!
+      drawSpriteBike(ctx, sprites, 118, 96, 'orange', 44);
+      drawSpriteBike(ctx, sprites, 262, 96, 'green', 44);
+      const sec = pt < 0.33 ? '00:02' : pt < 0.66 ? '00:01' : '00:00';
+      const expired = sec === '00:00';
+      drawRounded(ctx, 125, 74, 130, 44, 14);
+      ctx.fillStyle = expired ? '#991B1B' : '#0F172A';
+      ctx.fill();
+      ctx.strokeStyle = expired ? '#FCA5A5' : '#FACC15';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 18px Fredoka, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`⏱ ${sec}`, 190, 96);
     }
   }
 

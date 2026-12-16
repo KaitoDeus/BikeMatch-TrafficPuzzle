@@ -135,3 +135,19 @@
 ### 25. Nâng cấp cơ chế thoát xe bằng tìm đường BFS 4 hướng (`findBlocker`)
 - **Vấn đề gặp phải:** Logic cũ chỉ kiểm tra đường thẳng theo hướng xuống dưới (`down`), khiến những xe có khoảng trống rẽ ngang (trái/phải) để vòng ra cửa thoát phía dưới vẫn bị báo kẹt sai luật.
 - **Cách sửa & kiểm chứng:** Nâng cấp `findBlocker()` trong `src/core/engine.ts` sang tìm đường BFS 4 hướng (ưu tiên xuống, rồi trái/phải, rồi lên) tới bất kỳ ô trống nào ở hàng đáy thoát xe (`y === rows - 1`) và trả về `exitPath` trong `TapOutcome` (`src/core/types.ts`). Trong `src/render/game-view.ts`, `animateTapOutcome()` và `getFlyingBikePose()` cho xe chạy mượt theo đúng các điểm `exitWaypoints` vòng qua chướng ngại vật xuống khay dock. Chạy `npm run build` và `npm run solve` (6/6 màn `SOLVABLE`, Undo & Booster invariants `PASS`) đều pass sạch.
+
+### 26. Nâng cấp tổng thể Visuals, Key-Garage, Kinh tế 900 Coin, Khóa Level 6 & Playtest Trình duyệt
+- **Cách triển khai:**
+  - Sửa góc xoay bánh xe Isometric (`+24°`/`+22°`) trong 12 SVG tại `public/assets/bikes/` để bánh xe song song đúng trục thân xe.
+  - Tạo texture nhựa đường procedural (`cachedRoadCanvas`), làm đa dạng ô trống (`renderEmptyRoadCells`: vạch qua đường hàng đáy, góc đỗ xe, nắp cống, vùng cảnh báo trước Garage), làm dịu sương chân trời trong `src/render/theme-backdrop.ts`, và thêm pháo hoa chiến thắng `spawnWinFireworks()` trong `src/render/game-view.ts`.
+  - Bổ sung cơ chế **Key mở khóa Garage** (`hasKey`, `lockedByKey`, `unlockedGarages`) vào `src/core/` + `solver.ts` và thiết kế lại 6 màn đa dạng hình thái (`4×4`, đảo tâm, ziczac, `5×5` Garage, `5×6` Key Garage, `6×5` đại lộ 2 hầm).
+  - Tăng giá mở ô thứ 8 lên `900` Coins, bỏ hiển thị tính Streak trên modal thắng (`src/ui/screens/result-modal.ts`), thêm màn hình khóa Level 6 cho Teams & Skin Collections kèm thanh tìm kiếm 6 đội (`src/ui/screens/social.ts`), và nâng cấp Web Notification ẩn/hiện theo `document.visibilityState` (`src/io/notifications.ts`).
+- **Kiểm chứng:** `npm run build`, `npm run solve` (6/6 màn `SOLVABLE`) và Browser Playtest (`/web-game-playtest` tại `http://127.0.0.1:4173/`) đều pass sạch.
+
+### 27. Tinh chỉnh Visuals chi tiết, Tách nền Nha Trang / Phú Quốc, Rules Video Loop & Đồng bộ Notification
+- **Cách triển khai:**
+  - Căn thẳng góc bánh xe Isometric (`10°–12°`) khớp trục phuộc trước trong `public/assets/bikes/`, phóng to biểu tượng Chìa khóa & Ổ khóa Garage trong `src/render/game-view.ts`.
+  - Thay các tán cây tròn phẳng bằng cây xanh nhiều tầng có thân cành trong tất cả SVG nền (`home-city-skyline.svg`, `home-bg-danang.svg`, `home-bg-hue.svg`, `home-bg-nhatrang.svg`, `home-bg-hcmc.svg`, `home-plaza-scene.svg`), đồng thời sửa `<radialGradient>` vầng sáng mặt trời hết bị cắt cạnh.
+  - Bổ sung dãy tòa nhà ven biển + **Tháp Trầm Hương** cho `home-bg-nhatrang.svg`, tách riêng `home-bg-phuquoc.svg` (`phuquoc`) cho Màn 6.
+  - Thêm tab **Rules** dạng video loop 4 tình huống (Win / Dock Full / 0/3 Hearts / 00:00 Timer) ít text vào `src/ui/tutorial-demos.ts` & `src/ui/tutorial.ts`, hiển thị `Hearts Remaining` trên modal thua (`src/ui/screens/result-modal.ts`), và đồng bộ công tắc Notifications với `Notification.permission` + `navigator.permissions.query` (`src/io/notifications.ts`, `src/ui/screens/settings.ts`).
+- **Kiểm chứng:** `npm run build` (`tsc && vite build`) và `npm run solve` đều pass sạch.

@@ -84,6 +84,30 @@ export const TEAMS_CATALOG: TeamSpec[] = [
     baseScore: 35,
     badge: '🌊',
   },
+  {
+    id: 'hue-citadel',
+    name: 'Hue Citadel Club',
+    motto: 'Barrier maze specialists',
+    members: 16,
+    baseScore: 31,
+    badge: '🏯',
+  },
+  {
+    id: 'nhatrang-bay',
+    name: 'Nha Trang Bay',
+    motto: 'Coastal cruisers · Friendly daily gifts',
+    members: 22,
+    baseScore: 33,
+    badge: '🏖️',
+  },
+  {
+    id: 'phuquoc-express',
+    name: 'Phu Quoc Express',
+    motto: 'Island pros · Key Tunnel masters',
+    members: 12,
+    baseScore: 27,
+    badge: '🌴',
+  },
 ];
 
 export interface PlayerProfile {

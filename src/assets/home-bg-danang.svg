@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
   <defs>
-    <radialGradient id="dnSun" cx="0.82" cy="0.18" r="0.32">
-      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
-      <stop offset="35%" stop-color="#FDE047" stop-opacity="0.4"/>
+    <radialGradient id="dnSun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#FDE047" stop-opacity="0.32"/>
+      <stop offset="85%" stop-color="#BAE6FD" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="dnWater" x1="0" y1="275" x2="0" y2="420" gradientUnits="userSpaceOnUse">
@@ -11,7 +12,7 @@
     </linearGradient>
   </defs>
 
-  <circle cx="490" cy="76" r="140" fill="url(#dnSun)"/>
+  <circle cx="490" cy="76" r="72" fill="url(#dnSun)"/>
   <circle cx="490" cy="76" r="28" fill="#FEF9C3"/>
   <circle cx="490" cy="76" r="20" fill="#FDE047"/>
 
@@ -27,6 +28,19 @@
   <!-- Son Tra Green Peninsula Hills -->
   <path d="M0 280 Q90 190 195 255 Q275 215 365 268 Q470 210 600 265 L600 310 L0 310 Z" fill="#10B981" opacity="0.72"/>
   <path d="M0 295 Q130 235 245 278 Q380 242 600 282 L600 320 L0 320 Z" fill="#059669" opacity="0.85"/>
+
+  <!-- Realistic Peninsula Trees -->
+  <g>
+    <path d="M38 258 L40 234 L33 226 M40 238 L47 228" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M22 236 Q20 220 34 216 Q42 206 52 216 Q62 222 56 236 Q46 242 34 240 Z" fill="#14532D"/>
+    <path d="M26 232 Q25 218 36 215 Q42 208 50 215 Q58 220 53 232 Q44 237 34 235 Z" fill="#16A34A"/>
+    <path d="M30 225 Q33 216 42 215 Q46 219 43 225 Z" fill="#4ADE80" opacity="0.7"/>
+
+    <path d="M558 258 L560 234 L553 226 M560 238 L567 228" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M542 236 Q540 220 554 216 Q562 206 572 216 Q582 222 576 236 Q566 242 554 240 Z" fill="#14532D"/>
+    <path d="M546 232 Q545 218 556 215 Q562 208 570 215 Q578 220 573 232 Q564 237 554 235 Z" fill="#16A34A"/>
+    <path d="M550 225 Q553 216 562 215 Q566 219 563 225 Z" fill="#4ADE80" opacity="0.7"/>
+  </g>
 
   <!-- Han River Bay -->
   <rect x="0" y="278" width="600" height="142" fill="url(#dnWater)"/>

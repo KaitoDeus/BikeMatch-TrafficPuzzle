@@ -20,8 +20,8 @@
   <!-- Long Isometric Ground Shadow -->
   <ellipse cx="64" cy="138" rx="38" ry="92" transform="rotate(-14 64 138)" fill="rgba(15,23,42,0.34)"/>
 
-  <!-- Rear Wheel (upper-right isometric) -->
-  <g transform="translate(82, 74) rotate(-24)">
+  <!-- Rear Wheel (upper-right isometric, parallel to bike axis) -->
+  <g transform="translate(82, 74) rotate(22)">
     <ellipse cx="0" cy="0" rx="14" ry="24" fill="#0F172A" stroke="#090D16" stroke-width="2.2"/>
     <ellipse cx="-1" cy="0" rx="8" ry="15" fill="#334155" stroke="#94A3B8" stroke-width="1.6"/>
     <ellipse cx="-1" cy="0" rx="3.5" ry="6" fill="#CBD5E1"/>
@@ -51,8 +51,8 @@
   <path d="M49 82 C61 73 74 71 79 78 C81 84 68 95 54 100 C48 97 46 88 49 82 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
   <path d="M53 84 C62 77 70 76 74 79" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
 
-  <!-- Front Wheel (bottom-left isometric) -->
-  <g transform="translate(44, 196) rotate(-24)">
+  <!-- Front Wheel (bottom-left isometric, parallel to bike axis) -->
+  <g transform="translate(44, 196) rotate(22)">
     <ellipse cx="0" cy="0" rx="15" ry="26" fill="#0F172A" stroke="#090D16" stroke-width="2.4"/>
     <ellipse cx="-1.5" cy="0" rx="9" ry="17" fill="#475569" stroke="#CBD5E1" stroke-width="2"/>
     <line x1="-1.5" y1="-14" x2="-1.5" y2="14" stroke="#CBD5E1" stroke-width="1.8"/>

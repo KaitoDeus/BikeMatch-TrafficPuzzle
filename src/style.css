@@ -591,6 +591,10 @@
   background-image: url('./assets/home-bg-hcmc.svg');
 }
 
+.screen-home[data-home-bg='phuquoc']::before {
+  background-image: url('./assets/home-bg-phuquoc.svg');
+}
+
 .screen-home > *:not(.home-3d-stage) {
   position: relative;
   z-index: 2;

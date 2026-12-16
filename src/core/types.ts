@@ -13,6 +13,8 @@ export interface BikeEntity {
   length: number;
   /** Direction the bike exits when tapped */
   direction: Direction;
+  /** Carries a golden key that unlocks a locked Garage when this bike exits */
+  hasKey?: boolean;
 }
 
 export interface ObstacleCell {
@@ -30,9 +32,11 @@ export interface GarageSpawner {
   y: number;
   direction: Direction;
   queue: BikeColor[];
+  /** Locked until a bike carrying a key exits the board */
+  lockedByKey?: boolean;
 }
 
-export type VietnamThemeId = 'hanoi' | 'danang' | 'hue' | 'nhatrang' | 'hcmc';
+export type VietnamThemeId = 'hanoi' | 'danang' | 'hue' | 'nhatrang' | 'hcmc' | 'phuquoc';
 
 export interface LevelData {
   id: number;
@@ -99,6 +103,7 @@ export interface TapOutcome {
     startIndex: number;
     color: BikeColor;
   };
+  unlockedGarages?: Array<{ id: string; x: number; y: number }>;
   spawnedBikes: Array<{
     garageId: string;
     fromX: number;

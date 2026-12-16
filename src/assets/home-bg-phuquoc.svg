@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
+  <defs>
+    <radialGradient id="pqSun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#FB923C" stop-opacity="0.35"/>
+      <stop offset="85%" stop-color="#7DD3FC" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pqLagoon" x1="0" y1="240" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="45%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#115E59"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Pearl Island Golden Sunset -->
+  <circle cx="300" cy="108" r="102" fill="url(#pqSun)"/>
+  <circle cx="300" cy="108" r="32" fill="#FEF9C3"/>
+  <circle cx="300" cy="108" r="24" fill="#FDBA74"/>
+
+  <g fill="#FFFFFF" opacity="0.88">
+    <ellipse cx="110" cy="80" rx="46" ry="16"/>
+    <circle cx="90" cy="74" r="17"/>
+    <circle cx="116" cy="68" r="20"/>
+    <ellipse cx="486" cy="92" rx="48" ry="16"/>
+    <circle cx="466" cy="86" r="18"/>
+    <circle cx="494" cy="80" r="21"/>
+  </g>
+
+  <!-- Lush Pearl Island Emerald Peaks -->
+  <path d="M0 250 Q105 162 215 232 Q310 175 415 236 Q510 170 600 238 L600 270 L0 270 Z" fill="#059669" opacity="0.8"/>
+  <path d="M0 264 Q145 208 260 252 Q395 212 600 256 L600 280 L0 280 Z" fill="#047857"/>
+
+  <!-- Over-Sea Cable Car & Gondola -->
+  <line x1="0" y1="158" x2="600" y2="188" stroke="#1E293B" stroke-width="2" opacity="0.65"/>
+  <rect x="208" y="168" width="22" height="15" rx="4" fill="#F43F5E" stroke="#881337" stroke-width="1.5"/>
+  <rect x="404" y="178" width="22" height="15" rx="4" fill="#FACC15" stroke="#854D0E" stroke-width="1.5"/>
+
+  <!-- Turquoise Lagoon -->
+  <rect x="0" y="246" width="600" height="174" fill="url(#pqLagoon)"/>
+  <g stroke="#99F6E4" stroke-width="3" stroke-linecap="round" opacity="0.5">
+    <line x1="80" y1="306" x2="170" y2="306"/>
+    <line x1="255" y1="322" x2="355" y2="322"/>
+    <line x1="430" y1="302" x2="520" y2="302"/>
+  </g>
+
+  <!-- Iconic Kiss Bridge Arches & Wooden Pier -->
+  <path d="M120 276 Q210 232 292 272" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M480 276 Q390 232 308 272" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <rect x="236" y="274" width="128" height="10" rx="3" fill="#B45309"/>
+  <rect x="256" y="284" width="8" height="32" fill="#78350F"/>
+  <rect x="336" y="284" width="8" height="32" fill="#78350F"/>
+
+  <!-- Tropical Island Trees -->
+  <g>
+    <path d="M44 274 L47 238 L38 228 M48 242 L56 230" stroke="#78350F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M24 242 Q22 222 38 216 Q48 204 60 216 Q72 224 66 242 Q54 250 40 248 Z" fill="#14532D"/>
+    <path d="M28 236 Q26 220 40 214 Q48 207 58 214 Q66 220 62 236 Q52 242 40 240 Z" fill="#16A34A"/>
+    <path d="M34 228 Q38 217 48 216 Q54 220 50 228 Z" fill="#4ADE80" opacity="0.72"/>
+
+    <path d="M556 274 L553 238 L544 228 M552 242 L561 230" stroke="#78350F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M532 242 Q530 222 546 216 Q556 204 568 216 Q580 224 574 242 Q562 250 548 248 Z" fill="#14532D"/>
+    <path d="M536 236 Q534 220 548 214 Q556 207 566 214 Q574 220 570 236 Q560 242 548 240 Z" fill="#16A34A"/>
+    <path d="M542 228 Q546 217 556 216 Q562 220 558 228 Z" fill="#4ADE80" opacity="0.72"/>
+  </g>
+</svg>

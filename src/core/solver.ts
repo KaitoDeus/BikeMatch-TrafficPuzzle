@@ -91,7 +91,9 @@ export function serializeCanonicalState(state: GameState): string {
     .map((b) => b.id)
     .sort()
     .join(',');
-  const garageKey = state.garages.map((g) => g.queue.length).join(',');
+  const garageKey = state.garages
+    .map((g) => `${g.lockedByKey ? 'L' : 'U'}${g.queue.length}`)
+    .join(',');
 
   const counts = new Map<string, number>();
   for (const c of state.dock) {

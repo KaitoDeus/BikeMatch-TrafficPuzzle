@@ -1,17 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
   <defs>
-    <radialGradient id="ntSun" cx="0.82" cy="0.18" r="0.35">
-      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.98"/>
-      <stop offset="40%" stop-color="#FDE047" stop-opacity="0.45"/>
+    <radialGradient id="ntSun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.94"/>
+      <stop offset="48%" stop-color="#FDE047" stop-opacity="0.34"/>
+      <stop offset="85%" stop-color="#BAE6FD" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="ntSea" x1="0" y1="230" x2="0" y2="330" gradientUnits="userSpaceOnUse">
+    <linearGradient id="ntSea" x1="0" y1="242" x2="0" y2="335" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#06B6D4"/>
       <stop offset="100%" stop-color="#0284C7"/>
     </linearGradient>
+    <linearGradient id="ntTower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FB7185"/>
+      <stop offset="55%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
   </defs>
 
-  <circle cx="488" cy="76" r="145" fill="url(#ntSun)"/>
+  <circle cx="488" cy="76" r="72" fill="url(#ntSun)"/>
   <circle cx="488" cy="76" r="30" fill="#FEF9C3"/>
   <circle cx="488" cy="76" r="22" fill="#FDE047"/>
 
@@ -25,35 +31,103 @@
   </g>
 
   <!-- Distant Island Silhouette -->
-  <path d="M40 234 Q110 198 188 234 Z" fill="#0EA5E9" opacity="0.55"/>
-  <path d="M420 234 Q500 190 580 234 Z" fill="#0EA5E9" opacity="0.55"/>
+  <path d="M40 244 Q110 206 188 244 Z" fill="#0EA5E9" opacity="0.5"/>
+  <path d="M420 244 Q500 198 580 244 Z" fill="#0EA5E9" opacity="0.5"/>
+
+  <!-- Nha Trang Coastal High-Rise Hotels & Resorts along Tran Phu -->
+  <g>
+    <rect x="64" y="158" width="44" height="90" rx="4" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.6"/>
+    <rect x="72" y="168" width="10" height="70" rx="1" fill="#38BDF8" opacity="0.6"/>
+    <rect x="88" y="168" width="10" height="70" rx="1" fill="#38BDF8" opacity="0.6"/>
+
+    <rect x="116" y="136" width="52" height="112" rx="5" fill="#F8FAFC" stroke="#0284C7" stroke-width="1.8"/>
+    <rect x="124" y="146" width="36" height="8" rx="2" fill="#38BDF8"/>
+    <rect x="124" y="162" width="36" height="8" rx="2" fill="#38BDF8"/>
+    <rect x="124" y="178" width="36" height="8" rx="2" fill="#38BDF8"/>
+    <rect x="124" y="194" width="36" height="8" rx="2" fill="#38BDF8"/>
+    <rect x="124" y="210" width="36" height="8" rx="2" fill="#38BDF8"/>
+
+    <rect x="176" y="174" width="42" height="74" rx="4" fill="#BAE6FD" stroke="#0369A1" stroke-width="1.5"/>
+    <rect x="184" y="184" width="26" height="52" rx="2" fill="#0EA5E9" opacity="0.45"/>
+
+    <rect x="384" y="162" width="48" height="86" rx="4" fill="#F8FAFC" stroke="#0284C7" stroke-width="1.6"/>
+    <rect x="392" y="172" width="12" height="64" rx="1.5" fill="#38BDF8" opacity="0.65"/>
+    <rect x="412" y="172" width="12" height="64" rx="1.5" fill="#38BDF8" opacity="0.65"/>
+
+    <rect x="440" y="142" width="54" height="106" rx="5" fill="#E0F2FE" stroke="#0369A1" stroke-width="1.8"/>
+    <rect x="448" y="154" width="38" height="7" rx="2" fill="#0284C7" opacity="0.55"/>
+    <rect x="448" y="168" width="38" height="7" rx="2" fill="#0284C7" opacity="0.55"/>
+    <rect x="448" y="182" width="38" height="7" rx="2" fill="#0284C7" opacity="0.55"/>
+    <rect x="448" y="196" width="38" height="7" rx="2" fill="#0284C7" opacity="0.55"/>
+    <rect x="448" y="210" width="38" height="7" rx="2" fill="#0284C7" opacity="0.55"/>
+  </g>
 
   <!-- Turquoise Sea & Sailboat -->
-  <rect x="0" y="232" width="600" height="96" fill="url(#ntSea)"/>
-  <path d="M430 258 L468 258 L460 268 L438 268 Z" fill="#FFFFFF"/>
-  <path d="M448 224 L448 256 L468 252 Z" fill="#F97316"/>
-  <path d="M446 230 L446 256 L432 252 Z" fill="#FEF3C7"/>
+  <rect x="0" y="242" width="600" height="92" fill="url(#ntSea)"/>
+  <path d="M430 264 L468 264 L460 274 L438 274 Z" fill="#FFFFFF"/>
+  <path d="M448 232 L448 262 L468 258 Z" fill="#F97316"/>
+  <path d="M446 238 L446 262 L432 258 Z" fill="#FEF3C7"/>
 
-  <!-- Gentle Surf Foam -->
+  <!-- Gentle Surf Foam & Promenade -->
   <path d="M0 296 Q75 286 150 296 T300 296 T450 296 T600 296 L600 326 L0 326 Z" fill="#BAE6FD" opacity="0.65"/>
 
   <!-- Golden Sandy Beach -->
   <path d="M0 306 Q160 292 320 306 Q460 318 600 302 L600 420 L0 420 Z" fill="#FDE68A"/>
 
-  <!-- Coconut Palm Trees -->
-  <path d="M52 336 Q62 258 84 202" stroke="#92400E" stroke-width="11" stroke-linecap="round"/>
-  <g fill="#16A34A">
-    <path d="M84 202 Q48 186 24 208 Q54 208 84 202 Z"/>
-    <path d="M84 202 Q66 164 46 162 Q68 182 84 202 Z"/>
-    <path d="M84 202 Q112 168 134 178 Q106 190 84 202 Z"/>
-    <path d="M84 202 Q122 198 136 220 Q106 210 84 202 Z"/>
+  <!-- Iconic Thap Tram Huong (Agarwood Tower) on Beachfront Plaza -->
+  <g>
+    <!-- Plaza Base Platform -->
+    <path d="M242 296 L358 296 L346 280 L254 280 Z" fill="#F8FAFC" stroke="#9A3412" stroke-width="2"/>
+    <rect x="264" y="264" width="72" height="16" rx="3" fill="#FED7AA" stroke="#C2410C" stroke-width="1.8"/>
+    <!-- Sculptural Lotus Petals -->
+    <path d="M268 264 Q246 226 264 196 Q284 226 284 264 Z" fill="url(#ntTower)" stroke="#9A3412" stroke-width="1.8"/>
+    <path d="M332 264 Q354 226 336 196 Q316 226 316 264 Z" fill="url(#ntTower)" stroke="#9A3412" stroke-width="1.8"/>
+    <!-- Central Agarwood Flame Core -->
+    <path d="M282 264 Q276 206 288 158 L300 128 L312 158 Q324 206 318 264 Z" fill="url(#ntTower)" stroke="#9A3412" stroke-width="2"/>
+    <!-- Golden Incense Bowl & Spire Tip -->
+    <ellipse cx="300" cy="146" rx="14" ry="5" fill="#FDE047" stroke="#9A3412" stroke-width="1.5"/>
+    <path d="M295 128 Q300 108 305 128 Z" fill="#FACC15" stroke="#9A3412" stroke-width="1.4"/>
+    <circle cx="300" cy="112" r="4" fill="#FEF08A"/>
   </g>
 
-  <path d="M556 340 Q546 268 524 214" stroke="#92400E" stroke-width="10" stroke-linecap="round"/>
-  <g fill="#15803D">
-    <path d="M524 214 Q488 200 468 222 Q496 220 524 214 Z"/>
-    <path d="M524 214 Q508 176 490 176 Q510 194 524 214 Z"/>
-    <path d="M524 214 Q554 180 574 192 Q546 202 524 214 Z"/>
-    <path d="M524 214 Q562 210 576 232 Q548 222 524 214 Z"/>
+  <!-- Realistic Layered Coconut Palm Trees -->
+  <g>
+    <path d="M52 336 Q62 258 84 202" stroke="#78350F" stroke-width="11" stroke-linecap="round"/>
+    <path d="M54 334 Q63 260 84 204" stroke="#B45309" stroke-width="4" stroke-dasharray="6 8" stroke-linecap="round"/>
+    <g fill="#14532D">
+      <path d="M84 204 Q44 196 20 220 Q54 214 84 204 Z"/>
+      <path d="M84 204 Q124 206 140 232 Q108 216 84 204 Z"/>
+    </g>
+    <g fill="#16A34A">
+      <path d="M84 202 Q48 184 24 206 Q54 206 84 202 Z"/>
+      <path d="M84 202 Q66 162 44 160 Q68 180 84 202 Z"/>
+      <path d="M84 202 Q112 166 136 178 Q106 188 84 202 Z"/>
+      <path d="M84 202 Q122 196 138 220 Q106 208 84 202 Z"/>
+    </g>
+    <g fill="#4ADE80" opacity="0.72">
+      <path d="M84 201 Q68 172 52 168 Q70 184 84 201 Z"/>
+      <path d="M84 201 Q106 174 124 182 Q102 190 84 201 Z"/>
+    </g>
+    <circle cx="80" cy="206" r="4" fill="#78350F"/>
+    <circle cx="87" cy="207" r="4" fill="#92400E"/>
+
+    <path d="M556 340 Q546 268 524 214" stroke="#78350F" stroke-width="10" stroke-linecap="round"/>
+    <path d="M554 338 Q545 270 524 216" stroke="#B45309" stroke-width="3.5" stroke-dasharray="6 8" stroke-linecap="round"/>
+    <g fill="#14532D">
+      <path d="M524 216 Q484 208 464 234 Q494 226 524 216 Z"/>
+      <path d="M524 216 Q564 218 580 242 Q548 228 524 216 Z"/>
+    </g>
+    <g fill="#15803D">
+      <path d="M524 214 Q488 198 468 220 Q496 218 524 214 Z"/>
+      <path d="M524 214 Q508 174 490 174 Q510 192 524 214 Z"/>
+      <path d="M524 214 Q554 178 576 190 Q546 200 524 214 Z"/>
+      <path d="M524 214 Q562 208 578 230 Q548 220 524 214 Z"/>
+    </g>
+    <g fill="#4ADE80" opacity="0.68">
+      <path d="M524 213 Q510 182 496 180 Q512 196 524 213 Z"/>
+      <path d="M524 213 Q548 186 566 194 Q544 202 524 213 Z"/>
+    </g>
+    <circle cx="520" cy="218" r="3.8" fill="#78350F"/>
+    <circle cx="527" cy="219" r="3.8" fill="#92400E"/>
   </g>
 </svg>

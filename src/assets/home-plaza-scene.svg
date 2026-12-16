@@ -62,17 +62,15 @@
     <line x1="56" y1="224" x2="166" y2="224" stroke="#94A3B8" stroke-width="4"/>
   </g>
 
-  <!-- Cartoon Palm & Park Trees -->
-  <g stroke="#231F3E" stroke-width="4" stroke-linejoin="round">
-    <rect x="226" y="610" width="20" height="105" rx="6" fill="#A16207"/>
-    <circle cx="236" cy="585" r="38" fill="#4ADE80"/>
-    <circle cx="208" cy="604" r="26" fill="#22C55E"/>
-    <circle cx="264" cy="604" r="26" fill="#86EFAC"/>
+  <!-- Realistic Multi-Layered Park Trees -->
+  <g stroke="#231F3E" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M228 708 L232 612 L212 586 M244 708 L240 612 L260 588" fill="#78350F"/>
+    <path d="M182 612 Q174 574 206 562 Q236 534 266 562 Q298 574 288 612 Q262 628 234 624 Q204 628 182 612 Z" fill="#16A34A"/>
+    <path d="M196 594 Q202 562 230 554 Q256 558 264 584 Q236 604 196 594 Z" fill="#4ADE80" stroke="none" opacity="0.72"/>
 
-    <rect x="540" y="610" width="20" height="105" rx="6" fill="#A16207"/>
-    <circle cx="550" cy="585" r="38" fill="#4ADE80"/>
-    <circle cx="522" cy="604" r="26" fill="#22C55E"/>
-    <circle cx="578" cy="604" r="26" fill="#86EFAC"/>
+    <path d="M542 708 L546 612 L526 586 M558 708 L554 612 L574 588" fill="#78350F"/>
+    <path d="M496 612 Q488 574 520 562 Q550 534 580 562 Q612 574 602 612 Q576 628 548 624 Q518 628 496 612 Z" fill="#16A34A"/>
+    <path d="M510 594 Q516 562 544 554 Q570 558 578 584 Q550 604 510 594 Z" fill="#4ADE80" stroke="none" opacity="0.72"/>
   </g>
 
   <!-- 100% Opaque Warm Cobblestone Plaza Ground (matching Car Match Home floor) -->

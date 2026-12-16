@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
   <defs>
-    <radialGradient id="hgSun" cx="0.8" cy="0.18" r="0.34">
-      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.96"/>
-      <stop offset="38%" stop-color="#FDE047" stop-opacity="0.42"/>
+    <radialGradient id="hgSun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#FDE047" stop-opacity="0.32"/>
+      <stop offset="85%" stop-color="#BAE6FD" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="hgLake" x1="0" y1="278" x2="0" y2="420" gradientUnits="userSpaceOnUse">
@@ -17,7 +18,7 @@
   </defs>
 
   <!-- Morning Sun & Warm Halo -->
-  <circle cx="482" cy="76" r="142" fill="url(#hgSun)"/>
+  <circle cx="482" cy="76" r="72" fill="url(#hgSun)"/>
   <circle cx="482" cy="76" r="28" fill="#FEF9C3"/>
   <circle cx="482" cy="76" r="20" fill="#FDE047"/>
 
@@ -43,18 +44,37 @@
     <rect x="520" y="168" width="60" height="124" rx="4"/>
   </g>
 
-  <!-- Lakeside Green Trees & Weeping Willows -->
-  <g fill="#16A34A">
-    <circle cx="34" cy="246" r="32"/>
-    <circle cx="76" cy="256" r="26"/>
-    <circle cx="294" cy="256" r="24"/>
-    <circle cx="530" cy="246" r="30"/>
-    <circle cx="570" cy="256" r="26"/>
-  </g>
-  <g fill="#22C55E" opacity="0.88">
-    <ellipse cx="26" cy="264" rx="18" ry="26"/>
-    <ellipse cx="58" cy="268" rx="14" ry="22"/>
-    <ellipse cx="566" cy="268" rx="16" ry="24"/>
+  <!-- Realistic Multi-Layered Lakeside Trees -->
+  <g>
+    <!-- Left Tree 1 (x=38) -->
+    <path d="M33 278 L36 244 L26 232 M38 248 L48 234 M42 278 L40 244" stroke="#78350F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M10 248 Q6 226 26 220 Q38 206 54 220 Q70 226 64 248 Q50 258 36 256 Q20 258 10 248 Z" fill="#14532D"/>
+    <path d="M14 242 Q12 224 28 218 Q38 208 50 218 Q64 224 58 242 Q44 250 32 248 Q20 250 14 242 Z" fill="#16A34A"/>
+    <path d="M20 232 Q22 218 35 214 Q46 218 48 228 Q36 236 20 232 Z" fill="#4ADE80" opacity="0.72"/>
+
+    <!-- Left Tree 2 (x=82) -->
+    <path d="M79 278 L81 252 L73 242 M82 254 L90 244 M85 278 L83 252" stroke="#78350F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M60 254 Q58 236 74 232 Q84 222 96 232 Q108 238 102 254 Q88 262 76 260 Q66 262 60 254 Z" fill="#14532D"/>
+    <path d="M64 248 Q62 234 76 230 Q84 224 94 230 Q104 236 98 248 Q86 254 76 252 Z" fill="#22C55E"/>
+    <path d="M68 240 Q72 229 84 228 Q90 233 86 240 Q76 244 68 240 Z" fill="#86EFAC" opacity="0.65"/>
+
+    <!-- Center-Right Tree (x=296) -->
+    <path d="M293 278 L295 254 L288 244 M296 256 L304 246 M299 278 L297 254" stroke="#78350F" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+    <path d="M276 256 Q274 240 288 236 Q296 226 308 236 Q320 242 314 256 Q300 263 288 260 Z" fill="#14532D"/>
+    <path d="M280 250 Q278 238 290 234 Q298 228 306 234 Q314 240 310 250 Q298 256 280 250 Z" fill="#16A34A"/>
+    <path d="M284 242 Q288 232 298 231 Q304 236 298 242 Z" fill="#4ADE80" opacity="0.7"/>
+
+    <!-- Right Tree 1 (x=532) -->
+    <path d="M528 278 L530 244 L520 232 M532 248 L542 234 M536 278 L534 244" stroke="#78350F" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+    <path d="M506 248 Q502 226 522 220 Q534 206 550 220 Q564 226 558 248 Q544 258 530 256 Q516 258 506 248 Z" fill="#14532D"/>
+    <path d="M510 242 Q508 224 524 218 Q534 208 546 218 Q558 224 552 242 Q538 250 526 248 Z" fill="#16A34A"/>
+    <path d="M516 232 Q518 218 531 214 Q542 218 544 228 Q532 236 516 232 Z" fill="#4ADE80" opacity="0.72"/>
+
+    <!-- Right Tree 2 (x=572) -->
+    <path d="M569 278 L571 252 L563 242 M572 254 L580 244 M575 278 L573 252" stroke="#78350F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M550 254 Q548 236 564 232 Q574 222 586 232 Q598 238 592 254 Q578 262 566 260 Z" fill="#14532D"/>
+    <path d="M554 248 Q552 234 566 230 Q574 224 584 230 Q594 236 588 248 Q576 254 566 252 Z" fill="#22C55E"/>
+    <path d="M558 240 Q562 229 574 228 Q580 233 576 240 Z" fill="#86EFAC" opacity="0.65"/>
   </g>
 
   <!-- Hoan Kiem Emerald Lake -->

@@ -29,6 +29,29 @@ function getCapacitor(): CapacitorLike | null {
   return (window as unknown as { Capacitor?: CapacitorLike }).Capacitor ?? null;
 }
 
+export function getEffectiveNotificationState(prefEnabled: boolean): boolean {
+  const cap = getCapacitor();
+  if (cap?.isNativePlatform?.()) return prefEnabled;
+  if (typeof Notification === 'undefined') return false;
+  return prefEnabled && Notification.permission === 'granted';
+}
+
+export function observeBrowserNotificationPermission(
+  onChange: (granted: boolean) => void
+): void {
+  if (typeof navigator === 'undefined' || !navigator.permissions?.query) return;
+  void navigator.permissions
+    .query({ name: 'notifications' as PermissionName })
+    .then((status) => {
+      status.onchange = () => {
+        onChange(status.state === 'granted');
+      };
+    })
+    .catch(() => {
+      // Ignore browsers that do not support permissions.query('notifications')
+    });
+}
+
 export async function requestNotificationPermission(): Promise<boolean> {
   const cap = getCapacitor();
   if (cap?.isNativePlatform?.() && cap.Plugins?.LocalNotifications?.requestPermissions) {
@@ -79,15 +102,61 @@ export async function scheduleHeartFullNotification(
   }
 }
 
-export function notifyHeartsFullNow(enabled: boolean): void {
-  if (!enabled || typeof Notification === 'undefined') return;
-  if (Notification.permission !== 'granted') return;
+let activeWebNotif: Notification | null = null;
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && activeWebNotif) {
+      activeWebNotif.close();
+      activeWebNotif = null;
+    }
+  });
+}
+
+/**
+ * Realistic web notification:
+ * - Tab hidden + permission granted -> native browser Notification (auto-closes on tab focus)
+ * - Tab visible -> in-app toast callback
+ */
+export function notifySmart(
+  enabled: boolean,
+  title: string,
+  body: string,
+  onVisibleToast?: (msg: string) => void
+): void {
+  if (!enabled) return;
+
+  if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+    onVisibleToast?.(`${title} · ${body}`);
+    return;
+  }
+
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   try {
-    new Notification('Bike Match · Hearts Refilled!', {
-      body: 'Your hearts are ready! Tap to ride the next city stage.',
+    activeWebNotif?.close();
+    activeWebNotif = new Notification(title, {
+      body,
       icon: './favicon.svg',
+      tag: 'bike-match-live',
     });
+    activeWebNotif.onclick = () => {
+      window.focus();
+      activeWebNotif?.close();
+      activeWebNotif = null;
+    };
   } catch {
     // Ignore browser restrictions
   }
+}
+
+export function notifyHeartsFullNow(
+  enabled: boolean,
+  onVisibleToast?: (msg: string) => void
+): void {
+  notifySmart(
+    enabled,
+    'Bike Match · Hearts Refilled!',
+    'Your hearts are ready! Tap to ride the next city stage.',
+    onVisibleToast
+  );
 }

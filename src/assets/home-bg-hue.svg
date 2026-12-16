@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
   <defs>
-    <radialGradient id="hueSun" cx="0.78" cy="0.2" r="0.34">
-      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
-      <stop offset="40%" stop-color="#FDE047" stop-opacity="0.35"/>
+    <radialGradient id="hueSun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#FDE047" stop-opacity="0.32"/>
+      <stop offset="85%" stop-color="#BAE6FD" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="perfumeRiver" x1="0" y1="288" x2="0" y2="420" gradientUnits="userSpaceOnUse">
@@ -11,7 +12,7 @@
     </linearGradient>
   </defs>
 
-  <circle cx="470" cy="82" r="140" fill="url(#hueSun)"/>
+  <circle cx="470" cy="82" r="76" fill="url(#hueSun)"/>
   <circle cx="470" cy="82" r="26" fill="#FEF9C3"/>
   <circle cx="470" cy="82" r="18" fill="#FDE047"/>
 
@@ -36,12 +37,31 @@
   <path d="M242 192 Q300 170 358 192 L346 202 Q300 186 254 202 Z" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
   <rect x="282" y="250" width="36" height="40" rx="18" fill="#451A03"/>
 
-  <!-- Countryside Trees -->
-  <g fill="#15803D">
-    <circle cx="62" cy="248" r="24"/>
-    <circle cx="96" cy="256" r="20"/>
-    <circle cx="510" cy="246" r="24"/>
-    <circle cx="546" cy="256" r="20"/>
+  <!-- Realistic Countryside Trees -->
+  <g>
+    <!-- Left Tree 1 (x=54) -->
+    <path d="M50 288 L53 248 L44 236 M54 252 L63 238 M58 288 L56 248" stroke="#78350F" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M28 252 Q24 230 42 224 Q54 210 68 224 Q82 230 76 252 Q62 260 48 258 Z" fill="#14532D"/>
+    <path d="M32 246 Q30 228 44 222 Q54 212 64 222 Q76 228 70 246 Q58 252 46 250 Z" fill="#16A34A"/>
+    <path d="M38 236 Q40 222 52 219 Q62 223 62 232 Q50 239 38 236 Z" fill="#4ADE80" opacity="0.72"/>
+
+    <!-- Left Tree 2 (x=98) -->
+    <path d="M95 288 L97 256 L90 246 M98 258 L106 248 M101 288 L99 256" stroke="#78350F" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+    <path d="M78 260 Q76 242 90 238 Q100 228 110 238 Q122 244 116 260 Q104 266 92 264 Z" fill="#14532D"/>
+    <path d="M82 254 Q80 240 92 236 Q100 230 108 236 Q116 242 112 254 Q102 260 90 258 Z" fill="#22C55E"/>
+    <path d="M86 246 Q90 236 100 235 Q106 240 102 246 Z" fill="#86EFAC" opacity="0.65"/>
+
+    <!-- Right Tree 1 (x=508) -->
+    <path d="M504 288 L507 248 L498 236 M508 252 L517 238 M512 288 L510 248" stroke="#78350F" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M482 252 Q478 230 496 224 Q508 210 522 224 Q536 230 530 252 Q516 260 502 258 Z" fill="#14532D"/>
+    <path d="M486 246 Q484 228 498 222 Q508 212 518 222 Q530 228 524 246 Q512 252 500 250 Z" fill="#16A34A"/>
+    <path d="M492 236 Q494 222 506 219 Q516 223 516 232 Q504 239 492 236 Z" fill="#4ADE80" opacity="0.72"/>
+
+    <!-- Right Tree 2 (x=550) -->
+    <path d="M547 288 L549 256 L542 246 M550 258 L558 248 M553 288 L551 256" stroke="#78350F" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+    <path d="M530 260 Q528 242 542 238 Q552 228 562 238 Q574 244 568 260 Q556 266 544 264 Z" fill="#14532D"/>
+    <path d="M534 254 Q532 240 544 236 Q552 230 560 236 Q568 242 564 254 Q554 260 542 258 Z" fill="#22C55E"/>
+    <path d="M538 246 Q542 236 552 235 Q558 240 554 246 Z" fill="#86EFAC" opacity="0.65"/>
   </g>
 
   <!-- Perfume River & Traditional Boat -->

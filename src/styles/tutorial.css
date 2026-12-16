@@ -157,4 +157,77 @@
     font-weight: 800;
     border-radius: 14px;
   }
+
+  .teams-search-wrap {
+    margin: 8px 0 10px;
+  }
+
+  .teams-search-input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 2px solid #38bdf8;
+    background: rgba(15, 23, 42, 0.85);
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .teams-search-input::placeholder {
+    color: #94a3b8;
+  }
+
+  .feature-lock-card {
+    background: rgba(15, 23, 42, 0.88);
+    border: 2.5px solid #38bdf8;
+    border-radius: 18px;
+    padding: 24px 18px;
+    text-align: center;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .feature-lock-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: rgba(56, 189, 248, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #38bdf8;
+  }
+
+  .feature-lock-card h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .feature-lock-card p {
+    margin: 0;
+    font-size: 13.5px;
+    color: #cbd5e1;
+  }
+
+  .feature-lock-bar {
+    width: 100%;
+    max-width: 240px;
+    height: 10px;
+    border-radius: 999px;
+    background: #1e293b;
+    overflow: hidden;
+    border: 1px solid #334155;
+  }
+
+  .feature-lock-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #38bdf8, #22c55e);
+    border-radius: 999px;
+  }
 }

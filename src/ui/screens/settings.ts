@@ -1,5 +1,6 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
 import {
+  getEffectiveNotificationState,
   requestNotificationPermission,
   scheduleHeartFullNotification,
 } from '../../io/notifications.ts';
@@ -83,7 +84,7 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
     btnGpToggleHaptic.className = hapCls;
     btnGpToggleHaptic.innerHTML = hapIcon;
 
-    const notifOn = deps.getNotificationsEnabled();
+    const notifOn = getEffectiveNotificationState(deps.getNotificationsEnabled());
     btnToggleNotifications.className = `notif-switch${notifOn ? ' is-on' : ' is-off'}`;
     btnToggleNotifications.setAttribute('aria-pressed', String(notifOn));
     btnToggleNotifications.innerHTML = `<span class="notif-switch-text">${notifOn ? 'On' : 'Off'}</span><span class="notif-switch-knob"></span>`;
@@ -104,6 +105,7 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
   const open = (): void => {
     deps.sfx.unlockFromGesture();
     deps.sfx.playUiClick();
+    deps.setNotificationsEnabled(getEffectiveNotificationState(deps.getNotificationsEnabled()));
     updateButtons();
     if (deps.getActiveScreen() === 'gameplay') {
       deps.setScreensInert(true, false);
@@ -167,22 +169,30 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
 
   btnToggleNotifications.addEventListener('click', () => {
     deps.sfx.playUiClick();
-    const next = !deps.getNotificationsEnabled();
-    deps.setNotificationsEnabled(next);
-    localStorage.setItem('bike_match_notifications', next ? '1' : '0');
-    updateButtons();
-    if (next) {
-      void requestNotificationPermission().then((granted) => {
-        if (granted) {
-          void scheduleHeartFullNotification(true, deps.profile.nextHeartAt);
-          deps.showToast('Notifications enabled for Heart refills!');
-        } else {
-          deps.showToast('Notifications saved (enable browser permission if prompted).');
-        }
-      });
-    } else {
+    const currentlyEffectiveOn = getEffectiveNotificationState(deps.getNotificationsEnabled());
+    if (currentlyEffectiveOn) {
+      deps.setNotificationsEnabled(false);
+      localStorage.setItem('bike_match_notifications', '0');
+      updateButtons();
       void scheduleHeartFullNotification(false, null);
+      deps.showToast('Notifications turned off.');
+      return;
     }
+
+    void requestNotificationPermission().then((granted) => {
+      if (granted) {
+        deps.setNotificationsEnabled(true);
+        localStorage.setItem('bike_match_notifications', '1');
+        updateButtons();
+        void scheduleHeartFullNotification(true, deps.profile.nextHeartAt);
+        deps.showToast('Notifications enabled for Heart refills!');
+      } else {
+        deps.setNotificationsEnabled(false);
+        localStorage.setItem('bike_match_notifications', '0');
+        updateButtons();
+        deps.showToast('Browser blocked Notifications — enable them in site settings.');
+      }
+    });
   });
 
   btnSettingsTerms.addEventListener('click', () => {

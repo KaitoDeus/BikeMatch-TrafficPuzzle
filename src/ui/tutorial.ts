@@ -19,9 +19,10 @@ export interface TutorialController {
 }
 
 const TAB_LEGENDS: Record<TutorialTab, string> = {
-  basics: 'Tap Clear Bike → Unblock Lanes → Match 3 in Dock',
-  boosters: 'Tap any booster below during gameplay when stuck',
-  obstacles: 'Harder levels add Road Barriers & Garage Tunnels!',
+  basics: 'Tap → Match 3',
+  rules: '',
+  boosters: '',
+  obstacles: '',
 };
 
 export function initTutorialController(deps: TutorialDeps): TutorialController {
@@ -91,16 +92,37 @@ export function initTutorialController(deps: TutorialDeps): TutorialController {
             </div>
           </div>
         `
-        : activeTab === 'obstacles'
+        : activeTab === 'rules'
+          ? `
+            <div class="tutorial-info-grid">
+              <div class="tutorial-info-card">
+                <div class="tutorial-info-icon">${renderIcon('trophy', 18)}</div>
+                <div class="tutorial-info-copy"><strong>Win</strong><span>Clear All</span></div>
+              </div>
+              <div class="tutorial-info-card">
+                <div class="tutorial-info-icon">${renderIcon('coin', 18)}</div>
+                <div class="tutorial-info-copy"><strong>Lose</strong><span>Dock 7/7</span></div>
+              </div>
+              <div class="tutorial-info-card">
+                <div class="tutorial-info-icon">${renderIcon('heart', 18)}</div>
+                <div class="tutorial-info-copy"><strong>Lose</strong><span>0/3 Hearts</span></div>
+              </div>
+              <div class="tutorial-info-card">
+                <div class="tutorial-info-icon">${renderIcon('flag', 18)}</div>
+                <div class="tutorial-info-copy"><strong>Lose</strong><span>00:00 Time</span></div>
+              </div>
+            </div>
+          `
+          : activeTab === 'obstacles'
           ? `
             <div class="tutorial-info-grid">
               <div class="tutorial-info-card">
                 <div class="tutorial-info-icon"><img src="./assets/obstacles/barrier.svg" width="22" height="22" alt="" /></div>
-                <div class="tutorial-info-copy"><strong>Road Barriers</strong><span>Permanent blocks — route around open lanes!</span></div>
+                <div class="tutorial-info-copy"><strong>Barrier</strong><span>Route Around</span></div>
               </div>
               <div class="tutorial-info-card">
                 <div class="tutorial-info-icon"><img src="./assets/obstacles/garage.svg" width="22" height="22" alt="" style="transform: rotate(180deg);" /></div>
-                <div class="tutorial-info-copy"><strong>Garage Tunnels</strong><span>Spawns queued bikes when exit cell clears!</span></div>
+                <div class="tutorial-info-copy"><strong>Garage</strong><span>Spawns Bikes</span></div>
               </div>
             </div>
           `
@@ -114,6 +136,7 @@ export function initTutorialController(deps: TutorialDeps): TutorialController {
         </div>
         <div class="tutorial-tabs">
           <button class="tutorial-tab-btn ${activeTab === 'basics' ? 'is-active' : ''}" data-tut-tab="basics" type="button">Basics</button>
+          <button class="tutorial-tab-btn ${activeTab === 'rules' ? 'is-active' : ''}" data-tut-tab="rules" type="button">Rules</button>
           <button class="tutorial-tab-btn ${activeTab === 'boosters' ? 'is-active' : ''}" data-tut-tab="boosters" type="button">Boosters</button>
           <button class="tutorial-tab-btn ${activeTab === 'obstacles' ? 'is-active' : ''}" data-tut-tab="obstacles" type="button">Obstacles</button>
         </div>
@@ -121,7 +144,7 @@ export function initTutorialController(deps: TutorialDeps): TutorialController {
           <canvas id="tutorial-demo-canvas" class="tutorial-demo-canvas"></canvas>
         </div>
         ${cardsHtml}
-        <div class="tutorial-visual-legend">${TAB_LEGENDS[activeTab]}</div>
+        ${TAB_LEGENDS[activeTab] ? `<div class="tutorial-visual-legend">${TAB_LEGENDS[activeTab]}</div>` : ''}
         <div class="tutorial-footer-row">
           <button id="btn-tutorial-play" class="btn btn-success tutorial-play-btn" type="button">Got It · Play!</button>
         </div>

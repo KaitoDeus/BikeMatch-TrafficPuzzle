@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
   <defs>
-    <radialGradient id="sgSun" cx="0.8" cy="0.18" r="0.34">
-      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
-      <stop offset="38%" stop-color="#FDE047" stop-opacity="0.4"/>
+    <radialGradient id="sgSun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.92"/>
+      <stop offset="48%" stop-color="#FDE047" stop-opacity="0.32"/>
+      <stop offset="85%" stop-color="#BAE6FD" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="sgRiver" x1="0" y1="292" x2="0" y2="420" gradientUnits="userSpaceOnUse">
@@ -11,7 +12,7 @@
     </linearGradient>
   </defs>
 
-  <circle cx="480" cy="76" r="140" fill="url(#sgSun)"/>
+  <circle cx="480" cy="76" r="72" fill="url(#sgSun)"/>
   <circle cx="480" cy="76" r="28" fill="#FEF9C3"/>
   <circle cx="480" cy="76" r="20" fill="#FDE047"/>
 
@@ -53,13 +54,32 @@
     <rect x="286" y="256" width="28" height="38" rx="14"/>
   </g>
 
-  <!-- Riverside Trees & Promenade -->
+  <!-- Realistic Riverside Trees & Promenade -->
   <rect x="0" y="286" width="600" height="10" fill="#CBD5E1"/>
-  <g fill="#16A34A">
-    <circle cx="48" cy="272" r="22"/>
-    <circle cx="104" cy="276" r="18"/>
-    <circle cx="496" cy="274" r="20"/>
-    <circle cx="552" cy="270" r="22"/>
+  <g>
+    <!-- Left Tree 1 (x=48) -->
+    <path d="M45 288 L47 264 L40 255 M48 266 L56 256 M51 288 L49 264" stroke="#78350F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M26 268 Q24 248 40 244 Q48 232 60 244 Q72 250 66 268 Q54 275 42 273 Z" fill="#14532D"/>
+    <path d="M30 262 Q28 246 42 242 Q48 235 58 242 Q66 248 62 262 Q52 268 40 266 Z" fill="#16A34A"/>
+    <path d="M35 254 Q38 244 48 242 Q54 247 50 254 Z" fill="#4ADE80" opacity="0.7"/>
+
+    <!-- Left Tree 2 (x=104) -->
+    <path d="M101 288 L103 268 L97 260 M104 270 L110 261 M107 288 L105 268" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M84 272 Q82 256 96 252 Q104 242 114 252 Q124 258 118 272 Q108 278 96 276 Z" fill="#14532D"/>
+    <path d="M88 266 Q86 254 98 250 Q104 245 112 250 Q118 256 114 266 Q106 272 96 270 Z" fill="#22C55E"/>
+    <path d="M92 258 Q96 250 104 249 Q108 253 105 258 Z" fill="#86EFAC" opacity="0.65"/>
+
+    <!-- Right Tree 1 (x=496) -->
+    <path d="M493 288 L495 268 L489 260 M496 270 L502 261 M499 288 L497 268" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M476 272 Q474 256 488 252 Q496 242 506 252 Q516 258 510 272 Q500 278 488 276 Z" fill="#14532D"/>
+    <path d="M480 266 Q478 254 490 250 Q496 245 504 250 Q510 256 506 266 Q498 272 488 270 Z" fill="#22C55E"/>
+    <path d="M484 258 Q488 250 496 249 Q500 253 497 258 Z" fill="#86EFAC" opacity="0.65"/>
+
+    <!-- Right Tree 2 (x=552) -->
+    <path d="M549 288 L551 264 L544 255 M552 266 L560 256 M555 288 L553 264" stroke="#78350F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <path d="M530 268 Q528 248 544 244 Q552 232 564 244 Q576 250 570 268 Q558 275 546 273 Z" fill="#14532D"/>
+    <path d="M534 262 Q532 246 546 242 Q552 235 562 242 Q570 248 566 262 Q556 268 544 266 Z" fill="#16A34A"/>
+    <path d="M539 254 Q542 244 552 242 Q558 247 554 254 Z" fill="#4ADE80" opacity="0.7"/>
   </g>
 
   <!-- Saigon River -->

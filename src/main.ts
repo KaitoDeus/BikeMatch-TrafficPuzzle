@@ -16,7 +16,12 @@ import { GameCanvasView } from './render/game-view.ts';
 import { HomeBike3DStage } from './render/home-bike-3d.ts';
 import { SoundEffects } from './audio/sfx.ts';
 import { loadLevel, loadManifest } from './io/levels.ts';
-import { notifyHeartsFullNow, scheduleHeartFullNotification } from './io/notifications.ts';
+import {
+  getEffectiveNotificationState,
+  notifyHeartsFullNow,
+  observeBrowserNotificationPermission,
+  scheduleHeartFullNotification,
+} from './io/notifications.ts';
 import {
   formatHeartCooldown,
   getStreakMultiplier,
@@ -127,11 +132,13 @@ let toastTimeoutId: number | null = null;
 
 const MAX_LEVEL_HEARTS = 3;
 const LEVEL_TIME_LIMIT_SEC = 180;
-const EXTRA_SLOT_COIN_COST = 150;
+const EXTRA_SLOT_COIN_COST = 900;
 let levelHearts = MAX_LEVEL_HEARTS;
 let levelRemainingSec = LEVEL_TIME_LIMIT_SEC;
 let levelTimerIntervalId: number | null = null;
-let notificationsEnabled = localStorage.getItem('bike_match_notifications') !== '0';
+let notificationsEnabled = getEffectiveNotificationState(
+  localStorage.getItem('bike_match_notifications') !== '0'
+);
 let settingsCtrl: SettingsController | null = null;
 let tutorialCtrl: TutorialController | null = null;
 
@@ -352,6 +359,8 @@ function renderLeaderboard(): void {
   renderLeaderboardView(profile, activeLbTab, lbPodium, lbList);
 }
 
+let teamsSearchQuery = '';
+
 function renderTeams(): void {
   renderTeamsView(
     profile,
@@ -361,7 +370,9 @@ function renderTeams(): void {
     btnTeamGift,
     teamsList,
     showToast,
-    persistAndSyncProfile
+    persistAndSyncProfile,
+    teamsSearchQuery,
+    () => void startLevelByIndex(homeSelectedLevelIndex, true)
   );
 }
 
@@ -374,7 +385,8 @@ function renderCollection(): void {
       homeCarouselIndex = idx;
     },
     showToast,
-    persistAndSyncProfile
+    persistAndSyncProfile,
+    () => void startLevelByIndex(homeSelectedLevelIndex, true)
   );
 }
 
@@ -496,6 +508,9 @@ function scheduleEndModal(finalState: GameState): void {
       isScooterUnlocked,
       onNextLevelSelected: (nextIndex) => {
         homeSelectedLevelIndex = nextIndex;
+      },
+      onWinFireworks: () => {
+        view.spawnWinFireworks();
       },
       persistAndSyncProfile,
       setScreensInert,
@@ -866,6 +881,11 @@ function bindEvents(): void {
     persistAndSyncProfile();
   });
 
+  document.getElementById('teams-search-input')?.addEventListener('input', (e) => {
+    teamsSearchQuery = (e.target as HTMLInputElement).value;
+    renderTeams();
+  });
+
   // Streak & Journey Screens
   btnCloseStreak.addEventListener('click', () => {
     sfx.playUiClick();
@@ -912,6 +932,11 @@ function bindEvents(): void {
         showToast(`Updated name: ${profile.playerName}`);
       }
     },
+  });
+
+  observeBrowserNotificationPermission((granted) => {
+    notificationsEnabled = granted && localStorage.getItem('bike_match_notifications') !== '0';
+    settingsCtrl?.updateButtons();
   });
 
   // Win / Loss Result Modal
@@ -1069,7 +1094,7 @@ async function init(): Promise<void> {
     if (syncHeartRegen(profile)) {
       persistAndSyncProfile();
       if (!wasFull && profile.hearts >= profile.maxHearts) {
-        notifyHeartsFullNow(notificationsEnabled);
+        notifyHeartsFullNow(notificationsEnabled, showToast);
       }
     } else {
       updateHeartDisplays();

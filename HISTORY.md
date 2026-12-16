@@ -48,7 +48,8 @@
 - **Bộ Asset Xe Máy Isometric & Vệt khói (`public/assets/bikes/`, `src/render/game-view.ts`):** Thiết kế lại toàn bộ 12 SVG xe máy 3/4 Isometric, đồng bộ hướng xe trên bàn chơi/bay/dock, nhả vệt khói ống xả liên tục và xóa chấm vàng chỉ hướng.
 - **Tìm đường thoát 4 hướng BFS (`src/core/engine.ts`) & Ô thứ 8 mua lại nhiều lần (`result-modal.ts`):** Nâng cấp `findBlocker()` sang BFS 4 hướng vòng qua chướng ngại vật xuống hàng đáy, và cho phép mua lại ô dock thứ 8 nhiều lần khi còn đủ Coin.
 - **Nâng cấp 3D Garage PBR (`bike-models-3d.ts`, `home-bike-3d.ts`):** Giảm độ phình bevel, tăng độ bóng sơn clearcoat, lộ mâm nan hoa chrome và gắn khít kính chắn gió xe xanh lá.
-- **Tutorial Popup Video Loop (`src/ui/tutorial.ts`, `src/ui/tutorial-demos.ts`):** Popup **How to Play** tự động mở với 3 tab minh họa 60fps (**Basics**, **Boosters**, **Obstacles**) dùng chung bộ sprite thật của game và hỗ trợ **Replay Tutorial** trong Settings.
+- **Tutorial Popup Video Loop (`src/ui/tutorial.ts`, `src/ui/tutorial-demos.ts`):** Popup **How to Play** tự động mở với 4 tab minh họa 60fps (**Basics**, **Rules** với 4 tình huống Thắng/Thua ít text, **Boosters**, **Obstacles**) dùng chung bộ sprite thật của game và hỗ trợ **Replay Tutorial** trong Settings.
+- **Tinh chỉnh Asset & Địa danh (`public/assets/bikes/`, `src/assets/`):** Căn thẳng góc bánh xe Isometric (`10°–12°`), thay toàn bộ cây xanh tròn phẳng bằng cây 3 tầng có thân cành, tách riêng nền **Level 4 Nha Trang** (thêm dãy khách sạn + **Tháp Trầm Hương**) và **Level 6 Phú Quốc** (`home-bg-phuquoc.svg`), sửa vầng sáng mặt trời không bị cắt cạnh, phóng to Chìa khóa & Ổ khóa Garage, đồng bộ nút Notifications với `Notification.permission` trình duyệt và hiển thị `Hearts Remaining` khi thua.
 
 ---
 

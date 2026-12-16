@@ -228,6 +228,16 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
     queue: [...g.queue],
   }));
 
+  const unlockedGarages: Array<{ id: string; x: number; y: number }> = [];
+  if (tapped.hasKey) {
+    for (const g of nextGarages) {
+      if (g.lockedByKey) {
+        g.lockedByKey = false;
+        unlockedGarages.push({ id: g.id, x: g.x, y: g.y });
+      }
+    }
+  }
+
   // Build occupied set after tapped bike vacates the board so garages can spawn into freed front cells
   const occupied = new Set<string>();
   for (const obs of state.level.obstacles ?? []) {
@@ -244,7 +254,7 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
 
   const spawnedBikes: TapOutcome['spawnedBikes'] = [];
   for (const g of nextGarages) {
-    if (g.queue.length === 0) continue;
+    if (g.lockedByKey || g.queue.length === 0) continue;
     const { dx, dy } = getDirectionDelta(g.direction);
     const sx = g.x + dx;
     const sy = g.y + dy;
@@ -359,6 +369,7 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
     dockBeforeMatch,
     exitPath: blocker.exitPath,
     matched,
+    unlockedGarages: unlockedGarages.length > 0 ? unlockedGarages : undefined,
     spawnedBikes,
   };
 }

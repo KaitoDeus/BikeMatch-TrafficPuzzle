@@ -22,23 +22,27 @@
   - Nút **Check Level (Solver)** gọi trực tiếp `validateLevelSchema`, `solveFromState()` và `estimateRandomWinRate()`, kèm **Playtest Now**, **Copy JSON** và **Download JSON**.
 ---
 
-## Giai đoạn 2: Trung hạn (v1.2 – Chiều sâu Cơ chế & Tự động hóa Kiểm thử)
-- **Mở rộng cơ chế Puzzle mới:**
-  - **Xe khóa / Chìa khóa (*Locked Bikes*):** Cần giải phóng xe mang chìa khóa trước khi mở khóa xe bị xích.
-  - **Đèn tín hiệu / Đảo chiều (*Traffic Signal*):** Xe đổi hướng di chuyển sau mỗi lượt hoặc khi kích hoạt nút chuyển làn.
-  - **Làn đường một chiều & Hầm đôi:** Tăng tính chiến thuật cho các màn từ Level 10 trở lên.
-- **Mở rộng bản đồ Địa danh Việt Nam:**
-  - Bổ sung các chặng mới (*Hội An, Sa Pa, Hạ Long, Phú Quốc*) với backdrop riêng trong `theme-backdrop.ts` và phần thưởng mở khóa màn.
-- **Bộ Test Tự động (Unit & E2E):**
-  - Thêm test suite (`vitest`) kiểm tra chi tiết edge-case cho `src/core/engine.ts` và `src/state/player-profile.ts`.
-  - Thêm kiểm thử E2E trên trình duyệt (Playwright) cho luồng Loading → Home → Gameplay → Win/Loss → Profile.
+## Giai đoạn 2: Trung hạn (v1.2 – Chiều sâu Cơ chế, Địa danh & Kiểm thử)
+- [x] **Tách riêng nền Phú Quốc (Màn 6) & Nha Trang (Màn 4) với Tháp Trầm Hương** (`home-bg-phuquoc.svg`, `home-bg-nhatrang.svg`).
+- [x] **Cơ chế Chìa khóa mở khóa Garage (`hasKey` / `lockedByKey`)** cho Màn 5–6.
+- **Mở rộng cơ chế Puzzle mới (Màn 7–25+):**
+  - **Multi-Key & Colored Locks:** Nhiều chìa khóa mở các hầm Garage khác nhau; xe Cargo 2 ô trở lại ở làn rộng.
+  - **Đèn tín hiệu (*Traffic Signal*) & Mystery Bike:** Đèn xanh/đỏ đóng mở làn theo lượt; xe phủ bạt chỉ lộ màu khi xe trước thoát.
+  - **Daily Challenge & Remote Level Packs:** Tải màn chơi mới từ CDN/Supabase Storage không cần build lại app.
+- **Mở rộng bản đồ Địa danh Việt Nam:** Bổ sung *Hội An, Sa Pa, Hạ Long, Cần Thơ* với backdrop riêng.
+- **Bộ Test Tự động:** Unit test (`vitest`) cho `src/core/` & `src/state/`, kết hợp Playwright E2E smoke test.
 
 ---
 
-## Giai đoạn 3: Dài hạn (v2.0 – Backend Thời gian thực & Mobile Production)
-- **Kết nối Backend (Supabase / Firebase):**
-  - Đồng bộ hồ sơ người chơi (`PlayerProfile`), Coin, Streak và tiến độ màn lên cloud thay cho `localStorage`.
-  - **Leaderboard & Rider Teams thời gian thực:** Bảng xếp hạng thật giữa người chơi và hệ thống đội nhóm trực tuyến.
-- **Đóng gói Mobile App (Capacitor / PWA):**
-  - Đóng gói bản build Android (APK/AAB) và iOS từ `dist/`.
-  - Tích hợp Push Notifications gốc trên thiết bị di động cho thông báo hồi tim (30 phút) và nhắc nhở Streak Race.
+## Giai đoạn 3: Dài hạn (v2.0 – Backend, Cloud Save, Guilds & Monetization)
+- **Server quản lý Player & Anti-cheat (Supabase / PostgreSQL + Edge Functions):**
+  - Xác thực kết quả thắng màn (`moves >= minMoves`), quản lý giao dịch Coin/Booster (`economy_ledger`) phía server.
+- **Lưu trữ Save Game Hybrid (Local-First + Cloud Sync):**
+  - Đọc/ghi tức thì qua `localStorage`/IndexedDB và đồng bộ lên PostgreSQL (`player_saves` JSONB) có xử lý xung đột theo tiến độ/thời gian.
+- **Liên kết Tài khoản:** Guest ẩn danh mặc định, nâng cấp mượt sang **Google Sign-In**, **Apple Sign-In** (iOS) và Facebook/Email không mất dữ liệu.
+- **Leaderboard thật & Guilds/Clans:**
+  - Weekly Cup chia bảng 30–50 người (Redis Sorted Sets), Global All-Time, tạo/tìm kiếm Clan, xin/tặng Tim hằng ngày, Weekend Clan Chest & Safe Quick-Chat.
+- **Microtransactions (IAP) & Ads:**
+  - **Rewarded Video Ads** (AdMob / H5 Games Ads): xem để nhận +1 Tim, mở ô Dock thứ 8, hoặc x2 Coin thắng màn.
+  - **IAP** (Google Play / App Store / Stripe + server receipt verification): *Starter City Bundle*, *Coin Packs*, *No Ads*, *Vietnam Tour Pass*.
+- **Đóng gói Mobile App (Capacitor):** Build APK/AAB & iOS kèm Push Notifications gốc.

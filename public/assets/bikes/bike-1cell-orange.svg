@@ -17,49 +17,49 @@
     </radialGradient>
   </defs>
 
-  <!-- Isometric ground contact shadow -->
-  <ellipse cx="64" cy="76" rx="34" ry="42" transform="rotate(-22 64 76)" fill="rgba(15,23,42,0.34)"/>
+  <!-- Compact ground contact shadow directly under wheelbase -->
+  <ellipse cx="62" cy="78" rx="28" ry="34" transform="rotate(16 62 78)" fill="rgba(15,23,42,0.34)"/>
 
-  <!-- Rear Wheel (top-right isometric) -->
-  <g transform="translate(80, 42) rotate(-26)">
-    <ellipse cx="0" cy="0" rx="12" ry="20" fill="#0F172A" stroke="#090D16" stroke-width="2"/>
-    <ellipse cx="-1" cy="0" rx="7" ry="13" fill="#334155" stroke="#94A3B8" stroke-width="1.5"/>
-    <ellipse cx="-1" cy="0" rx="3" ry="5.5" fill="#CBD5E1"/>
+  <!-- Rear Wheel (peeking cleanly under rear fender, aligned with fork/chassis) -->
+  <g transform="translate(76, 52) rotate(12)">
+    <ellipse cx="0" cy="0" rx="10.5" ry="17" fill="#0F172A" stroke="#090D16" stroke-width="2"/>
+    <ellipse cx="-1" cy="0" rx="6" ry="10.5" fill="#334155" stroke="#94A3B8" stroke-width="1.4"/>
+    <ellipse cx="-1" cy="0" rx="2.5" ry="4.2" fill="#CBD5E1"/>
   </g>
 
   <!-- Exhaust Muffler (right-rear side) -->
-  <path d="M77 45 L97 34 C100 33 102 37 100 40 L80 51 Z" fill="url(#chrome-orange)" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
-  <ellipse cx="98.5" cy="37" rx="2.5" ry="3.4" transform="rotate(-28 98.5 37)" fill="#1E293B"/>
+  <path d="M74 52 L93 43 C96 42 98 46 95 49 L76 58 Z" fill="url(#chrome-orange)" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
+  <ellipse cx="94.5" cy="46" rx="2.3" ry="3.1" transform="rotate(-24 94.5 46)" fill="#1E293B"/>
 
   <!-- Rear Fairing & Tail -->
-  <path d="M56 32 C68 24 85 25 90 35 C92 42 84 53 71 58 L52 49 Z" fill="url(#body-orange)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M55 34 C66 27 82 28 86 38 C88 45 81 55 69 60 L51 50 Z" fill="url(#body-orange)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>
   <!-- Tail Light + Grab Rail -->
-  <path d="M84 26 C89 27 91 31 89 34" fill="none" stroke="#CBD5E1" stroke-width="2.4" stroke-linecap="round"/>
-  <ellipse cx="87" cy="31" rx="3" ry="2" transform="rotate(-25 87 31)" fill="#EF4444" stroke="#7F1D1D" stroke-width="1"/>
+  <path d="M81 29 C86 30 88 34 86 37" fill="none" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="84" cy="34" rx="2.8" ry="1.9" transform="rotate(-22 84 34)" fill="#EF4444" stroke="#7F1D1D" stroke-width="1"/>
 
   <!-- Engine / Underbody Frame & Footboard -->
-  <path d="M48 53 L74 44 L78 58 L54 71 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M47 59 L66 50 L68 55 L49 65 Z" fill="#475569"/>
+  <path d="M49 55 L72 47 L75 60 L54 71 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M48 61 L66 53 L68 57 L50 66 Z" fill="#475569"/>
 
   <!-- Sculpted Leather Seat -->
-  <path d="M55 34 C66 28 79 29 82 36 C83 41 72 48 60 51 C54 48 52 39 55 34 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M59 36 C67 32 74 33 77 36" fill="none" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M54 36 C64 30 76 31 79 38 C80 43 70 49 59 52 C53 49 51 41 54 36 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M58 38 C65 34 72 35 75 38" fill="none" stroke="#64748B" stroke-width="1.5" stroke-linecap="round"/>
 
-  <!-- Front Wheel (bottom-left isometric) -->
-  <g transform="translate(44, 88) rotate(-26)">
-    <ellipse cx="0" cy="0" rx="13.5" ry="23" fill="#0F172A" stroke="#090D16" stroke-width="2.2"/>
-    <ellipse cx="-1.5" cy="0" rx="8" ry="15" fill="#475569" stroke="#CBD5E1" stroke-width="1.8"/>
-    <line x1="-1.5" y1="-12" x2="-1.5" y2="12" stroke="#CBD5E1" stroke-width="1.6"/>
-    <line x1="-7" y1="0" x2="4" y2="0" stroke="#CBD5E1" stroke-width="1.6"/>
-    <ellipse cx="-1.5" cy="0" rx="3.5" ry="5.5" fill="#E2E8F0" stroke="#334155" stroke-width="1"/>
+  <!-- Front Wheel (planted upright, aligned 1:1 with front fork) -->
+  <g transform="translate(47, 87) rotate(10)">
+    <ellipse cx="0" cy="0" rx="11.5" ry="19" fill="#0F172A" stroke="#090D16" stroke-width="2.2"/>
+    <ellipse cx="-1" cy="0" rx="6.8" ry="12" fill="#475569" stroke="#CBD5E1" stroke-width="1.6"/>
+    <line x1="-1" y1="-10" x2="-1" y2="10" stroke="#CBD5E1" stroke-width="1.5"/>
+    <line x1="-6" y1="0" x2="4" y2="0" stroke="#CBD5E1" stroke-width="1.5"/>
+    <ellipse cx="-1" cy="0" rx="3" ry="4.5" fill="#E2E8F0" stroke="#334155" stroke-width="1"/>
   </g>
 
   <!-- Front Fender -->
-  <path d="M31 74 C36 63 50 61 57 70 C50 69 40 72 34 79 Z" fill="#F97316" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M35 74 C40 65 53 64 59 72 C53 71 44 73 38 78 Z" fill="#F97316" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
 
-  <!-- Front Fork Tubes -->
-  <line x1="44" y1="86" x2="50" y2="49" stroke="url(#chrome-orange)" stroke-width="4.5" stroke-linecap="round"/>
-  <line x1="51" y1="84" x2="56" y2="51" stroke="#64748B" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Front Fork Tubes (aligned directly into front wheel hub) -->
+  <line x1="47" y1="86" x2="52" y2="51" stroke="url(#chrome-orange)" stroke-width="4.2" stroke-linecap="round"/>
+  <line x1="53" y1="84" x2="57" y2="53" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
 
   <!-- Main Front Cowling / Leg Shield -->
   <path d="M39 50 C42 40 57 38 64 46 L61 71 C53 74 44 71 40 65 Z" fill="url(#body-orange)" stroke="#0F172A" stroke-width="2.2" stroke-linejoin="round"/>

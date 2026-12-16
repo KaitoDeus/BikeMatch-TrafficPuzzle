@@ -8,9 +8,14 @@ import {
 import { renderIcon, renderScooterSkinIcon } from '../icons.ts';
 
 export type LeaderboardTab = 'weekly' | 'players' | 'teams';
+export const LEVEL6_UNLOCK_CLEARED = 5;
+
+export function isLevel6FeatureUnlocked(profile: PlayerProfile): boolean {
+  return profile.clearedFiles.length >= LEVEL6_UNLOCK_CLEARED;
+}
 
 export function isScooterUnlocked(profile: PlayerProfile, unlockLevelIndex: number): boolean {
-  return profile.clearedFiles.length >= unlockLevelIndex;
+  return isLevel6FeatureUnlocked(profile) && profile.clearedFiles.length >= unlockLevelIndex;
 }
 
 export function renderLeaderboardView(
@@ -123,8 +128,34 @@ export function renderTeamsView(
   btnTeamGift: HTMLButtonElement,
   teamsList: HTMLDivElement,
   showToast: (msg: string) => void,
-  persistAndSyncProfile: () => void
+  persistAndSyncProfile: () => void,
+  searchQuery = '',
+  onGoPlay?: () => void
 ): void {
+  const searchInput = document.getElementById('teams-search-input') as HTMLInputElement | null;
+  if (!isLevel6FeatureUnlocked(profile)) {
+    teamStatusTitle.textContent = 'Rider Teams · Locked';
+    teamStatusDesc.textContent = `Clear 5 levels to reach Level 6 (${profile.clearedFiles.length}/${LEVEL6_UNLOCK_CLEARED} cleared).`;
+    btnTeamGift.disabled = true;
+    btnTeamGift.innerHTML = `${renderIcon('lock', 16)}<span>Unlock at Level 6</span>`;
+    if (searchInput) searchInput.style.display = 'none';
+    teamsList.innerHTML = `
+      <div class="feature-lock-card">
+        <div class="feature-lock-icon">${renderIcon('lock', 36)}</div>
+        <h3>Teams Unlock at Level 6</h3>
+        <p>Progress: <strong>${profile.clearedFiles.length} / ${LEVEL6_UNLOCK_CLEARED}</strong> levels cleared</p>
+        <div class="feature-lock-bar"><span style="width:${Math.min(100, (profile.clearedFiles.length / LEVEL6_UNLOCK_CLEARED) * 100)}%"></span></div>
+        <button id="btn-teams-lock-play" class="btn btn-success btn-sm" type="button">Play Next Level</button>
+      </div>
+    `;
+    teamsList.querySelector('#btn-teams-lock-play')?.addEventListener('click', () => {
+      sfx.playUiClick();
+      onGoPlay?.();
+    });
+    return;
+  }
+
+  if (searchInput) searchInput.style.display = '';
   const currentTeam = TEAMS_CATALOG.find((t) => t.id === profile.teamId) ?? null;
   if (currentTeam) {
     teamStatusTitle.textContent = `Current Team: ${currentTeam.name}`;
@@ -135,19 +166,33 @@ export function renderTeamsView(
       : `${renderIcon('gift', 18)}<span>Claim Team Gift (+80 Coins & Full Hearts)</span>`;
   } else {
     teamStatusTitle.textContent = 'You have not joined a Team yet!';
-    teamStatusDesc.textContent = 'Pick one of the 3 teams below to claim +80 Coins & Full Hearts.';
+    teamStatusDesc.textContent = 'Search or pick a team below to claim +80 Coins & Full Hearts.';
     btnTeamGift.disabled = true;
     btnTeamGift.innerHTML = `${renderIcon('lock', 16)}<span>Join a Team to unlock Gift</span>`;
   }
 
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = TEAMS_CATALOG.filter(
+    (t) =>
+      q.length === 0 ||
+      t.name.toLowerCase().includes(q) ||
+      t.motto.toLowerCase().includes(q)
+  );
+
   teamsList.innerHTML = '';
-  for (const team of TEAMS_CATALOG) {
+  if (filtered.length === 0) {
+    teamsList.innerHTML = `<div class="rank-item"><span>No teams matching "${searchQuery}"</span></div>`;
+    return;
+  }
+
+  for (const team of filtered) {
     const joined = profile.teamId === team.id;
+    const memberCount = team.members + (joined ? 1 : 0);
     const row = document.createElement('div');
     row.className = `rank-item${joined ? ' is-player' : ''}`;
     row.innerHTML = `
       <div class="text-left">
-        <div class="inline-icon-row">${renderIcon('team', 16)}<strong>${team.name}</strong><span class="text-slate-700 font-semibold text-sm">(${team.members + (joined ? 1 : 0)}/30)</span></div>
+        <div class="inline-icon-row">${renderIcon('team', 16)}<strong>${team.name}</strong><span class="text-slate-700 font-semibold text-sm">(${memberCount}/30 members)</span></div>
         <div class="text-xs font-semibold text-slate-600 mt-0.5">${team.motto}</div>
       </div>
     `;
@@ -174,9 +219,26 @@ export function renderCollectionView(
   collectionGrid: HTMLDivElement,
   onEquipIndex: (idx: number) => void,
   showToast: (msg: string) => void,
-  persistAndSyncProfile: () => void
+  persistAndSyncProfile: () => void,
+  onGoPlay?: () => void
 ): void {
   collectionGrid.innerHTML = '';
+  if (!isLevel6FeatureUnlocked(profile)) {
+    collectionGrid.innerHTML = `
+      <div class="feature-lock-card" style="grid-column: 1 / -1;">
+        <div class="feature-lock-icon">${renderIcon('lock', 36)}</div>
+        <h3>Skin Collections Unlock at Level 6</h3>
+        <p>Progress: <strong>${profile.clearedFiles.length} / ${LEVEL6_UNLOCK_CLEARED}</strong> levels cleared</p>
+        <div class="feature-lock-bar"><span style="width:${Math.min(100, (profile.clearedFiles.length / LEVEL6_UNLOCK_CLEARED) * 100)}%"></span></div>
+        <button id="btn-collection-lock-play" class="btn btn-success btn-sm" type="button">Play Next Level</button>
+      </div>
+    `;
+    collectionGrid.querySelector('#btn-collection-lock-play')?.addEventListener('click', () => {
+      sfx.playUiClick();
+      onGoPlay?.();
+    });
+    return;
+  }
   SCOOTER_COLLECTION.forEach((card, idx) => {
     const unlocked = isScooterUnlocked(profile, card.unlockLevelIndex);
     const equipped = profile.equippedScooter === card.id;
