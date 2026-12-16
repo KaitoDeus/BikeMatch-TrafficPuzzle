@@ -35,6 +35,7 @@ import {
   type ScreenId,
 } from './ui/navigation.ts';
 import { presentEndResultModal } from './ui/screens/result-modal.ts';
+import { initProfileModal } from './ui/screens/profile-modal.ts';
 import { createSettingsController, type SettingsController } from './ui/screens/settings.ts';
 import { renderJourneyView } from './ui/screens/journey.ts';
 import { BOOSTER_COIN_COST, consumeBoosterOrCoins as spendBoosterOrCoins, handleShopPurchase } from './ui/screens/shop.ts';
@@ -957,7 +958,10 @@ function bindEvents(): void {
   attachTabSwipeGesture({
     sfx,
     getActiveScreen: () => activeScreen,
-    isModalOpen: () => Boolean(settingsCtrl?.isOpen()) || !overlay.classList.contains('hidden'),
+    isModalOpen: () =>
+      Boolean(settingsCtrl?.isOpen()) ||
+      !overlay.classList.contains('hidden') ||
+      !(document.getElementById('profile-modal')?.classList.contains('hidden') ?? true),
     onSuppressTap: () => {
       suppressBikeTap = true;
       window.setTimeout(() => {
@@ -986,6 +990,17 @@ async function init(): Promise<void> {
   // Default Home level selection to first uncleared level
   const firstUncleared = levelFiles.findIndex((f) => !profile.clearedFiles.includes(f));
   homeSelectedLevelIndex = firstUncleared >= 0 ? firstUncleared : 0;
+
+  const profileModal = initProfileModal({
+    profile,
+    levelFiles,
+    sfx,
+    setScreensInert,
+  });
+  document.getElementById('btn-open-profile')?.addEventListener('click', () => {
+    sfx.playUiClick();
+    profileModal.open();
+  });
 
   bindEvents();
   persistAndSyncProfile();

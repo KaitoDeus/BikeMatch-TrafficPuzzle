@@ -46,7 +46,11 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
       isScooterUnlocked(c.unlockLevelIndex)
     ).length;
 
+    profile.totalWins = (profile.totalWins ?? 0) + 1;
     if (currentFile && !profile.clearedFiles.includes(currentFile)) {
+      if (!(profile.failedFiles ?? []).includes(currentFile)) {
+        profile.firstTryWins = (profile.firstTryWins ?? 0) + 1;
+      }
       profile.clearedFiles.push(currentFile);
     }
     profile.streak += 1;
@@ -87,6 +91,14 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
     btnOverlaySecondary.textContent = 'Replay';
     btnOverlaySecondary.style.display = '';
   } else {
+    const failedFile = levelFiles[currentLevelIndex];
+    if (
+      failedFile &&
+      !profile.clearedFiles.includes(failedFile) &&
+      !(profile.failedFiles ?? []).includes(failedFile)
+    ) {
+      profile.failedFiles = [...(profile.failedFiles ?? []), failedFile];
+    }
     profile.streak = 0;
     profile.hearts = Math.max(1, profile.hearts - 1);
     persistAndSyncProfile();

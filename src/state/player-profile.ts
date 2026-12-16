@@ -97,6 +97,9 @@ export interface PlayerProfile {
   bestStreak: number;
   claimedStreakTiers: number[];
   clearedFiles: string[];
+  failedFiles: string[];
+  totalWins: number;
+  firstTryWins: number;
   equippedScooter: BikeColor;
   homeBackdrop: string;
   teamId: string | null;
@@ -117,6 +120,9 @@ function createDefaultProfile(): PlayerProfile {
     bestStreak: 0,
     claimedStreakTiers: [],
     clearedFiles: [],
+    failedFiles: [],
+    totalWins: 0,
+    firstTryWins: 0,
     equippedScooter: 'blue',
     homeBackdrop: 'hanoi',
     teamId: null,
@@ -145,6 +151,9 @@ export function loadProfile(): PlayerProfile {
         ...(parsed.boosters ?? {}),
       },
       clearedFiles: Array.isArray(parsed.clearedFiles) ? parsed.clearedFiles : [],
+      failedFiles: Array.isArray(parsed.failedFiles) ? parsed.failedFiles : [],
+      totalWins: typeof parsed.totalWins === 'number' ? parsed.totalWins : 0,
+      firstTryWins: typeof parsed.firstTryWins === 'number' ? parsed.firstTryWins : 0,
       claimedStreakTiers: Array.isArray(parsed.claimedStreakTiers)
         ? parsed.claimedStreakTiers
         : [],
