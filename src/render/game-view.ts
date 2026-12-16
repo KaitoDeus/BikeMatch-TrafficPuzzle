@@ -174,6 +174,10 @@ export class GameCanvasView {
   private clockMs = 0;
   private lastFrameMs = performance.now();
   private rafId = 0;
+  private paused = false;
+  private started = false;
+  private cachedRoadGrad: CanvasGradient | null = null;
+  private cachedRoadKey = '';
 
   constructor(canvas: HTMLCanvasElement, sprites: SpriteSheetManager, sfx: SoundEffects) {
     this.canvas = canvas;
@@ -189,16 +193,33 @@ export class GameCanvasView {
     }
   }
 
+  private tick = (now: number): void => {
+    if (this.paused) return;
+    const dt = Math.min(48, Math.max(0, now - this.lastFrameMs));
+    this.lastFrameMs = now;
+    this.update(dt);
+    this.render();
+    this.rafId = requestAnimationFrame(this.tick);
+  };
+
+  setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (paused) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    } else if (this.started) {
+      this.lastFrameMs = performance.now();
+      this.rafId = requestAnimationFrame(this.tick);
+    }
+  }
+
   start(): void {
+    this.started = true;
     this.lastFrameMs = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(48, Math.max(0, now - this.lastFrameMs));
-      this.lastFrameMs = now;
-      this.update(dt);
-      this.render();
-      this.rafId = requestAnimationFrame(tick);
-    };
-    this.rafId = requestAnimationFrame(tick);
+    if (!this.paused) {
+      this.rafId = requestAnimationFrame(this.tick);
+    }
   }
 
   stop(): void {
@@ -764,10 +785,15 @@ export class GameCanvasView {
 
     // Seamless asphalt road surface (no boxy grid squares)
     drawRoundedRect(ctx, m.boardX, m.boardY, m.boardW, m.boardH, 16);
-    const roadGrad = ctx.createLinearGradient(m.boardX, m.boardY, m.boardX, m.boardY + m.boardH);
-    roadGrad.addColorStop(0, '#333A44');
-    roadGrad.addColorStop(1, '#262C34');
-    ctx.fillStyle = roadGrad;
+    const roadKey = `${m.boardY}:${m.boardH}`;
+    if (!this.cachedRoadGrad || this.cachedRoadKey !== roadKey) {
+      const roadGrad = ctx.createLinearGradient(m.boardX, m.boardY, m.boardX, m.boardY + m.boardH);
+      roadGrad.addColorStop(0, '#333A44');
+      roadGrad.addColorStop(1, '#262C34');
+      this.cachedRoadGrad = roadGrad;
+      this.cachedRoadKey = roadKey;
+    }
+    ctx.fillStyle = this.cachedRoadGrad;
     ctx.fill();
   }
 

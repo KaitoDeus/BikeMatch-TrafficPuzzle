@@ -297,6 +297,13 @@ function switchScreen(target: ScreenId): void {
       renderJourneyScreen();
     }
   }
+  syncRenderLoops();
+}
+
+function syncRenderLoops(): void {
+  const hidden = typeof document !== 'undefined' && document.hidden;
+  homeBike3D.setPaused(hidden || activeScreen !== 'home');
+  view.setPaused(hidden || activeScreen !== 'gameplay');
 }
 
 function isScooterUnlocked(unlockLevelIndex: number): boolean {
@@ -1018,6 +1025,7 @@ async function init(): Promise<void> {
   }, 1000);
   view.start();
   homeBike3D.start();
+  document.addEventListener('visibilitychange', syncRenderLoops);
 
   if (levelFiles.length > 0) {
     await startLevelByIndex(homeSelectedLevelIndex, false);

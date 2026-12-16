@@ -127,6 +127,8 @@ export class HomeBike3DStage {
   private modelGroups: Record<BikeColor, THREE.Group> = {} as Record<BikeColor, THREE.Group>;
 
   private rafId = 0;
+  private paused = false;
+  private started = false;
   private clock = new THREE.Clock();
   private elapsed = 0;
   private targetYaw = -0.62;
@@ -139,7 +141,7 @@ export class HomeBike3DStage {
       alpha: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -184,7 +186,7 @@ export class HomeBike3DStage {
     const sun = new THREE.DirectionalLight(0xfffbeb, 2.5);
     sun.position.set(3.5, 6.8, 3.8);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 18;
     sun.shadow.camera.left = -2.5;
@@ -358,22 +360,39 @@ export class HomeBike3DStage {
     this.renderer.setSize(w, h, false);
   }
 
+  private loop = (): void => {
+    if (this.paused) return;
+    const dt = Math.min(0.05, this.clock.getDelta());
+    this.elapsed += dt;
+
+    this.rootGroup.rotation.y = this.targetYaw;
+
+    const bounce = Math.sin(this.elapsed * 3.1);
+    this.chassisGroup.position.y = Math.max(0, bounce) * 0.01;
+    this.chassisGroup.scale.y = 1 + bounce * 0.004;
+
+    this.renderer.render(this.scene, this.camera);
+    this.rafId = requestAnimationFrame(this.loop);
+  };
+
+  setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (paused) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    } else if (this.started) {
+      this.clock.getDelta();
+      this.rafId = requestAnimationFrame(this.loop);
+    }
+  }
+
   start(): void {
+    this.started = true;
     this.clock.start();
-    const loop = () => {
-      const dt = Math.min(0.05, this.clock.getDelta());
-      this.elapsed += dt;
-
-      this.rootGroup.rotation.y = this.targetYaw;
-
-      const bounce = Math.sin(this.elapsed * 3.1);
-      this.chassisGroup.position.y = Math.max(0, bounce) * 0.01;
-      this.chassisGroup.scale.y = 1 + bounce * 0.004;
-
-      this.renderer.render(this.scene, this.camera);
-      this.rafId = requestAnimationFrame(loop);
-    };
-    this.rafId = requestAnimationFrame(loop);
+    if (!this.paused) {
+      this.rafId = requestAnimationFrame(this.loop);
+    }
   }
 
   dispose(): void {
