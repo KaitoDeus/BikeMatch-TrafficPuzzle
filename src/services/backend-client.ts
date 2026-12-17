@@ -274,7 +274,7 @@ export async function linkAccountProvider(
   emailHint?: string
 ): Promise<{ ok: boolean; message: string }> {
   const cfg = getCloudConfig();
-  const label = provider === 'google' ? 'Google' : 'Facebook';
+  const label = 'Google';
 
   if (cfg.enabled && typeof window !== 'undefined' && window.location?.origin) {
     const redirectTo = `${window.location.origin}${window.location.pathname}`;
@@ -351,9 +351,7 @@ export async function captureOAuthSessionFromUrl(profile: PlayerProfile): Promis
     });
     profile.userId = user.id;
     const providers = user.app_metadata?.providers ?? [];
-    if (providers.includes('facebook') || user.app_metadata?.provider === 'facebook') {
-      profile.authProvider = 'facebook';
-    } else if (providers.includes('google') || user.app_metadata?.provider === 'google') {
+    if (providers.includes('google') || user.app_metadata?.provider === 'google') {
       profile.authProvider = 'google';
     }
     if (user.email) {

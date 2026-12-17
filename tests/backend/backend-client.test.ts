@@ -120,10 +120,10 @@ describe('Backend Client & Monetization', () => {
     assert.equal(res.entries[0]?.isMe, true);
   });
 
-  it('linkAccountProvider supports google and facebook linking', async () => {
+  it('linkAccountProvider supports google linking', async () => {
     const profile = makeProfile({ playerName: 'RiderVN' });
-    const fb = await linkAccountProvider(profile, 'facebook');
-    assert.equal(fb.ok, true);
-    assert.equal(profile.authProvider, 'facebook');
+    const g = await linkAccountProvider(profile, 'google');
+    assert.equal(g.ok, true);
+    assert.equal(profile.authProvider, 'google');
   });
 });

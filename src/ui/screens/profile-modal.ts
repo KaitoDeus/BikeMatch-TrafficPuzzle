@@ -57,11 +57,7 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
     const cloudBar = document.getElementById('profile-cloud-bar');
     if (cloudBar) {
       const providerLabel =
-        profile.authProvider === 'google'
-          ? 'Google Linked'
-          : profile.authProvider === 'facebook'
-            ? 'Facebook Linked'
-            : 'Guest Account';
+        profile.authProvider === 'google' ? 'Google Linked' : 'Guest Account';
       const syncTime = profile.lastSyncedAt
         ? new Date(profile.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         : 'Local Only';
@@ -73,8 +69,7 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
         <div class="profile-cloud-actions">
           ${
             profile.authProvider === 'guest'
-              ? `<button id="btn-link-google" class="btn btn-primary btn-sm" type="button">Link Google</button>
-                 <button id="btn-link-facebook" class="btn btn-secondary btn-sm" type="button">Link Facebook</button>`
+              ? `<button id="btn-link-google" class="btn btn-primary btn-sm" type="button">Link Google</button>`
               : `<span class="tier-chip is-reached">${profile.linkedEmail ?? providerLabel}</span>`
           }
           <button id="btn-cloud-sync-now" class="btn btn-success btn-sm" type="button">Sync Cloud</button>
@@ -84,13 +79,6 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
       cloudBar.querySelector('#btn-link-google')?.addEventListener('click', async () => {
         deps.sfx.playUiClick();
         const res = await linkAccountProvider(profile, 'google');
-        deps.persistAndSyncProfile();
-        syncFields();
-        deps.showToast?.(res.message);
-      });
-      cloudBar.querySelector('#btn-link-facebook')?.addEventListener('click', async () => {
-        deps.sfx.playUiClick();
-        const res = await linkAccountProvider(profile, 'facebook');
         deps.persistAndSyncProfile();
         syncFields();
         deps.showToast?.(res.message);

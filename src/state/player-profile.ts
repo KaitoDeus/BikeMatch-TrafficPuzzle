@@ -110,7 +110,7 @@ export const TEAMS_CATALOG: TeamSpec[] = [
   },
 ];
 
-export type AuthProvider = 'guest' | 'google' | 'facebook';
+export type AuthProvider = 'guest' | 'google';
 
 export interface PlayerProfile {
   userId: string;
@@ -200,7 +200,7 @@ export function loadProfile(): PlayerProfile {
       ...def,
       ...parsed,
       userId: typeof parsed.userId === 'string' && parsed.userId.length > 0 ? parsed.userId : def.userId,
-      authProvider: parsed.authProvider === 'google' || parsed.authProvider === 'facebook' ? parsed.authProvider : 'guest',
+      authProvider: parsed.authProvider === 'google' ? 'google' : 'guest',
       linkedEmail: typeof parsed.linkedEmail === 'string' ? parsed.linkedEmail : null,
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : def.updatedAt,
       lastSyncedAt: typeof parsed.lastSyncedAt === 'number' ? parsed.lastSyncedAt : null,
