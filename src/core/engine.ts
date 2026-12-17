@@ -503,6 +503,15 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
   const nextBikes = state.bikes.filter((b) => !removeIds.has(b.id)).map((b) => ({ ...b }));
   const nextGarages = state.garages.map((g) => ({ ...g, queue: [...g.queue] }));
 
+  // If Magnet removed a key-bearing bike from the board, unlock all key-locked garages!
+  if (removedBoardBikes.some((b) => b.hasKey)) {
+    for (const g of nextGarages) {
+      if (g.lockedByKey) {
+        g.lockedByKey = false;
+      }
+    }
+  }
+
   if (needed > 0) {
     for (const g of nextGarages) {
       if (needed <= 0) break;
@@ -528,7 +537,7 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
 
   const spawnedBikes: TapOutcome['spawnedBikes'] = [];
   for (const g of nextGarages) {
-    if (g.queue.length === 0) continue;
+    if (g.lockedByKey || g.queue.length === 0) continue;
     const { dx, dy } = getDirectionDelta(g.direction);
     const sx = g.x + dx;
     const sy = g.y + dy;

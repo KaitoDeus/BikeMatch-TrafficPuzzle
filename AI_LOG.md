@@ -211,3 +211,7 @@
 ## 37. Xóa Edit Name trong Settings & Nâng cấp nút Save Your Progress
 - Xóa nút `#btn-edit-name` khỏi bảng Settings trong [index.html](file:///d:/.BikeMatch-TrafficPuzzle/index.html) và [settings.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/settings.ts) (việc đổi tên/avatar được tập trung ở Profile Modal).
 - Nâng cấp nút `#btn-settings-progress` trong [settings.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/settings.ts) thành **`Sync Cloud Save`** / **`Google Cloud · Sync Now`** gọi thẳng `syncProfileToCloud(deps.profile)` kèm trạng thái `Syncing…`.
+
+## 38. Sửa lỗi Màn 6 (`No Valid Exits!` khi dùng Magnet hút xe giữ Chìa Khóa)
+- **Nguyên nhân:** Trong [engine.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/core/engine.ts) (`useMagnet`), khi người chơi dùng booster **Magnet** hút bộ 3 màu cam (bao gồm xe `b5` mang `hasKey: true` ở Màn 6), hàm chỉ xóa xe khỏi bàn mà chưa mở khóa `g.lockedByKey = false` cho hầm xe `g2`, khiến hầm bị khóa vĩnh viễn dù bàn đã trống (`No Valid Exits!`). Đồng thời vòng lặp spawn trong `useMagnet` cũng thiếu kiểm tra `g.lockedByKey`.
+- **Giải pháp:** Mở khóa `g.lockedByKey = false` khi `removedBoardBikes.some((b) => b.hasKey)` và kiểm tra `if (g.lockedByKey || g.queue.length === 0) continue;` trong `useMagnet`.
