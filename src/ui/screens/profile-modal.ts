@@ -1,4 +1,5 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
+import { linkAccountProvider, syncProfileToCloud } from '../../services/backend-client.ts';
 import {
   getStreakMultiplier,
   SCOOTER_COLLECTION,
@@ -12,6 +13,7 @@ export interface ProfileModalDeps {
   sfx: SoundEffects;
   persistAndSyncProfile: () => void;
   setScreensInert: (isInert: boolean, hideBackground?: boolean) => void;
+  showToast?: (msg: string) => void;
 }
 
 export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
@@ -51,6 +53,56 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
     if (clearedEl) clearedEl.textContent = `${profile.clearedFiles.length}/${levelFiles.length}`;
     if (bikesEl) bikesEl.textContent = `${unlockedBikes}/${SCOOTER_COLLECTION.length}`;
     if (scoreEl) scoreEl.textContent = profile.score.toLocaleString('en-US');
+
+    const cloudBar = document.getElementById('profile-cloud-bar');
+    if (cloudBar) {
+      const providerLabel =
+        profile.authProvider === 'google'
+          ? 'Google Linked'
+          : profile.authProvider === 'apple'
+            ? 'Apple Linked'
+            : 'Guest Account';
+      const syncTime = profile.lastSyncedAt
+        ? new Date(profile.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : 'Local Only';
+      cloudBar.innerHTML = `
+        <div class="profile-cloud-meta">
+          <strong>${providerLabel}</strong>
+          <span>ID: ${profile.userId.slice(0, 8)} · Synced: ${syncTime}</span>
+        </div>
+        <div class="profile-cloud-actions">
+          ${
+            profile.authProvider === 'guest'
+              ? `<button id="btn-link-google" class="btn btn-primary btn-sm" type="button">Link Google</button>
+                 <button id="btn-link-apple" class="btn btn-secondary btn-sm" type="button">Link Apple</button>`
+              : `<span class="tier-chip is-reached">${profile.linkedEmail ?? providerLabel}</span>`
+          }
+          <button id="btn-cloud-sync-now" class="btn btn-success btn-sm" type="button">Sync Cloud</button>
+        </div>
+      `;
+
+      cloudBar.querySelector('#btn-link-google')?.addEventListener('click', async () => {
+        deps.sfx.playUiClick();
+        const res = await linkAccountProvider(profile, 'google');
+        deps.persistAndSyncProfile();
+        syncFields();
+        deps.showToast?.(res.message);
+      });
+      cloudBar.querySelector('#btn-link-apple')?.addEventListener('click', async () => {
+        deps.sfx.playUiClick();
+        const res = await linkAccountProvider(profile, 'apple');
+        deps.persistAndSyncProfile();
+        syncFields();
+        deps.showToast?.(res.message);
+      });
+      cloudBar.querySelector('#btn-cloud-sync-now')?.addEventListener('click', async () => {
+        deps.sfx.playUiClick();
+        const res = await syncProfileToCloud(profile);
+        deps.persistAndSyncProfile();
+        syncFields();
+        deps.showToast?.(res.message);
+      });
+    }
   };
 
   const close = (): void => {

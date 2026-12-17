@@ -1,8 +1,15 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
 import {
+  createCustomClan,
+  getAllClans,
+  getClanHeartRequests,
+  getClanQuickChats,
+  postClanQuickChat,
+  saveClanHeartRequests,
+} from '../../services/backend-client.ts';
+import {
   getStreakMultiplier,
   SCOOTER_COLLECTION,
-  TEAMS_CATALOG,
   type PlayerProfile,
 } from '../../state/player-profile.ts';
 import { renderIcon, renderScooterSkinIcon } from '../icons.ts';
@@ -32,7 +39,7 @@ export function renderLeaderboardView(
   const playerScore = profile.score + profile.clearedFiles.length * 3;
 
   if (activeLbTab === 'teams') {
-    const entries = TEAMS_CATALOG.map((t) => ({
+    const entries = getAllClans().map((t) => ({
       name: t.name,
       score: t.baseScore + (profile.teamId === t.id ? playerScore : 0),
       isMe: profile.teamId === t.id,
@@ -156,7 +163,8 @@ export function renderTeamsView(
   }
 
   if (searchInput) searchInput.style.display = '';
-  const currentTeam = TEAMS_CATALOG.find((t) => t.id === profile.teamId) ?? null;
+  const allClans = getAllClans();
+  const currentTeam = allClans.find((t) => t.id === profile.teamId) ?? null;
   if (currentTeam) {
     teamStatusTitle.textContent = `Current Team: ${currentTeam.name}`;
     teamStatusDesc.textContent = currentTeam.motto;
@@ -166,13 +174,13 @@ export function renderTeamsView(
       : `${renderIcon('gift', 18)}<span>Claim Team Gift (+80 Coins & Full Hearts)</span>`;
   } else {
     teamStatusTitle.textContent = 'You have not joined a Team yet!';
-    teamStatusDesc.textContent = 'Search or pick a team below to claim +80 Coins & Full Hearts.';
+    teamStatusDesc.textContent = 'Search, join, or create a Clan below to unlock Heart Requests & Chest.';
     btnTeamGift.disabled = true;
     btnTeamGift.innerHTML = `${renderIcon('lock', 16)}<span>Join a Team to unlock Gift</span>`;
   }
 
   const q = searchQuery.trim().toLowerCase();
-  const filtered = TEAMS_CATALOG.filter(
+  const filtered = allClans.filter(
     (t) =>
       q.length === 0 ||
       t.name.toLowerCase().includes(q) ||
@@ -180,6 +188,138 @@ export function renderTeamsView(
   );
 
   teamsList.innerHTML = '';
+
+  // Clan Hub: Create Clan + Heart Request/Donate + Weekend Clan Chest + Safe Quick-Chat
+  const hubCard = document.createElement('div');
+  hubCard.className = 'clan-hub-card';
+  if (currentTeam) {
+    const requests = getClanHeartRequests(currentTeam.id, profile.playerName);
+    const chats = getClanQuickChats(currentTeam.id);
+    const weekKey = new Date().toISOString().slice(0, 10);
+    const clanWins = Math.min(25, 18 + (profile.totalWins ?? 0));
+    const chestClaimed = profile.clanChestClaimedWeek === weekKey;
+
+    hubCard.innerHTML = `
+      <div class="clan-hub-section">
+        <div class="clan-hub-head">
+          <strong>Weekend Clan Chest (${clanWins}/25 Wins)</strong>
+          <button id="btn-claim-clan-chest" class="btn btn-sm ${chestClaimed ? 'btn-secondary' : 'btn-success'}" type="button" ${chestClaimed || clanWins < 18 ? 'disabled' : ''}>
+            ${chestClaimed ? 'Chest Claimed' : 'Claim +500 Coins'}
+          </button>
+        </div>
+        <div class="feature-lock-bar"><span style="width:${Math.min(100, (clanWins / 25) * 100)}%"></span></div>
+      </div>
+      <div class="clan-hub-section">
+        <div class="clan-hub-head">
+          <strong>Clan Heart Requests</strong>
+          <button id="btn-request-clan-heart" class="btn btn-primary btn-sm" type="button">Request Hearts</button>
+        </div>
+        <div id="clan-requests-list" class="clan-mini-list">
+          ${requests
+            .map(
+              (r) => `
+            <div class="clan-mini-row">
+              <span>${r.requesterName} (${r.heartsReceived}/${r.heartsNeeded} ♥)</span>
+              <button data-donate-req="${r.id}" class="btn btn-sm ${r.donatedByMe || r.isMe ? 'btn-secondary' : 'btn-success'}" type="button" ${r.donatedByMe || r.isMe ? 'disabled' : ''}>
+                ${r.isMe ? 'Yours' : r.donatedByMe ? 'Sent' : 'Donate +15c'}
+              </button>
+            </div>`
+            )
+            .join('')}
+        </div>
+      </div>
+      <div class="clan-hub-section">
+        <div class="clan-hub-head">
+          <strong>Safe Quick-Chat</strong>
+          <div class="clan-quick-btns">
+            <button data-quick-chat="Need hearts for next level! 🛵" class="btn btn-secondary btn-sm" type="button">🛵 Need ♥</button>
+            <button data-quick-chat="Great ride everyone! 🔥" class="btn btn-secondary btn-sm" type="button">🔥 GG</button>
+            <button data-quick-chat="Let's finish the Clan Chest! 🏆" class="btn btn-secondary btn-sm" type="button">🏆 Chest</button>
+          </div>
+        </div>
+        <div class="clan-mini-list">
+          ${chats
+            .slice(0, 3)
+            .map((c) => `<div class="clan-chat-line"><strong>${c.sender}:</strong> ${c.text} <span>${c.timeLabel}</span></div>`)
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    hubCard.querySelector('#btn-claim-clan-chest')?.addEventListener('click', () => {
+      sfx.playBooster();
+      profile.clanChestClaimedWeek = weekKey;
+      profile.coins += 500;
+      showToast('Claimed Weekend Clan Chest: +500 Coins!');
+      persistAndSyncProfile();
+    });
+
+    hubCard.querySelector('#btn-request-clan-heart')?.addEventListener('click', () => {
+      sfx.playUiClick();
+      const next = requests.filter((r) => !r.isMe);
+      next.unshift({
+        id: `${currentTeam.id}-me`,
+        clanId: currentTeam.id,
+        requesterName: profile.playerName,
+        heartsReceived: 0,
+        heartsNeeded: 5,
+        isMe: true,
+        donatedByMe: false,
+      });
+      saveClanHeartRequests(next);
+      showToast('Heart request sent to Clanmates!');
+      persistAndSyncProfile();
+    });
+
+    hubCard.querySelectorAll<HTMLButtonElement>('[data-donate-req]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const reqId = btn.dataset.donateReq;
+        const target = requests.find((r) => r.id === reqId);
+        if (!target || target.donatedByMe || target.isMe) return;
+        sfx.playBooster();
+        target.donatedByMe = true;
+        target.heartsReceived = Math.min(target.heartsNeeded, target.heartsReceived + 1);
+        profile.coins += 15;
+        profile.score += 2;
+        saveClanHeartRequests(requests);
+        showToast(`Sent Heart to ${target.requesterName}! +15 Coins`);
+        persistAndSyncProfile();
+      });
+    });
+
+    hubCard.querySelectorAll<HTMLButtonElement>('[data-quick-chat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sfx.playUiClick();
+        const msg = btn.dataset.quickChat ?? 'GG!';
+        postClanQuickChat(currentTeam.id, profile.playerName, msg);
+        persistAndSyncProfile();
+      });
+    });
+  } else {
+    hubCard.innerHTML = `
+      <div class="clan-hub-head">
+        <strong>Create Your Own Clan (500 Coins)</strong>
+        <button id="btn-create-clan" class="btn btn-primary btn-sm" type="button">Create Clan</button>
+      </div>
+    `;
+    hubCard.querySelector('#btn-create-clan')?.addEventListener('click', () => {
+      sfx.playUiClick();
+      if (profile.coins < 500) {
+        sfx.playBlocked();
+        showToast('Need 500 Coins to create a Clan!');
+        return;
+      }
+      const clanName = window.prompt('Enter your Clan name:', `${profile.playerName} Club`);
+      if (!clanName || !clanName.trim()) return;
+      const motto = window.prompt('Enter Clan motto:', 'Active riders · Daily hearts!') ?? '';
+      const created = createCustomClan(clanName, motto);
+      profile.coins -= 500;
+      profile.teamId = created.id;
+      showToast(`Created & joined ${created.name}!`);
+      persistAndSyncProfile();
+    });
+  }
+  teamsList.appendChild(hubCard);
   if (filtered.length === 0) {
     teamsList.innerHTML = `<div class="rank-item"><span>No teams matching "${searchQuery}"</span></div>`;
     return;

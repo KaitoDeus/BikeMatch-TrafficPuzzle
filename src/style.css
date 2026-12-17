@@ -2412,3 +2412,93 @@
   text-align: center;
 }
 }
+
+/* === Live-Service Cloud Sync, Clans Hub & Store IAP Extensions === */
+.profile-cloud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 10px 12px;
+  color: #ffffff;
+}
+.profile-cloud-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+.profile-cloud-meta span {
+  opacity: 0.85;
+  font-size: 11px;
+}
+.profile-cloud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.clan-hub-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.clan-hub-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.clan-hub-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: #0f172a;
+}
+.clan-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.clan-mini-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+.clan-quick-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.clan-chat-line {
+  font-size: 12px;
+  color: #334155;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.clan-chat-line span {
+  opacity: 0.65;
+  font-size: 11px;
+  margin-left: 4px;
+}
+.shop-iap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}

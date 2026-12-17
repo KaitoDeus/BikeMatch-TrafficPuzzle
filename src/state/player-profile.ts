@@ -110,7 +110,14 @@ export const TEAMS_CATALOG: TeamSpec[] = [
   },
 ];
 
+export type AuthProvider = 'guest' | 'google' | 'apple';
+
 export interface PlayerProfile {
+  userId: string;
+  authProvider: AuthProvider;
+  linkedEmail: string | null;
+  updatedAt: number;
+  lastSyncedAt: number | null;
   playerName: string;
   coins: number;
   hearts: number;
@@ -128,14 +135,29 @@ export interface PlayerProfile {
   homeBackdrop: string;
   teamId: string | null;
   teamGiftClaimed: boolean;
+  clanChestClaimedWeek: string | null;
   starterBundlePurchased: boolean;
+  noAdsOwned: boolean;
+  tourPassOwned: boolean;
   tutorialCompleted: boolean;
   seenTips: string[];
   boosters: Record<BoosterKind, number>;
 }
 
+function generateGuestUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `guest-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 function createDefaultProfile(): PlayerProfile {
   return {
+    userId: generateGuestUuid(),
+    authProvider: 'guest',
+    linkedEmail: null,
+    updatedAt: Date.now(),
+    lastSyncedAt: null,
     playerName: 'Player One',
     coins: 450,
     hearts: 5,
@@ -153,7 +175,10 @@ function createDefaultProfile(): PlayerProfile {
     homeBackdrop: 'hanoi',
     teamId: null,
     teamGiftClaimed: false,
+    clanChestClaimedWeek: null,
     starterBundlePurchased: false,
+    noAdsOwned: false,
+    tourPassOwned: false,
     tutorialCompleted: false,
     seenTips: [],
     boosters: {
@@ -174,6 +199,11 @@ export function loadProfile(): PlayerProfile {
     return {
       ...def,
       ...parsed,
+      userId: typeof parsed.userId === 'string' && parsed.userId.length > 0 ? parsed.userId : def.userId,
+      authProvider: parsed.authProvider === 'google' || parsed.authProvider === 'apple' ? parsed.authProvider : 'guest',
+      linkedEmail: typeof parsed.linkedEmail === 'string' ? parsed.linkedEmail : null,
+      updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : def.updatedAt,
+      lastSyncedAt: typeof parsed.lastSyncedAt === 'number' ? parsed.lastSyncedAt : null,
       boosters: {
         ...def.boosters,
         ...(parsed.boosters ?? {}),

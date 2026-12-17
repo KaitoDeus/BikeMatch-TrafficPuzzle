@@ -1064,6 +1064,7 @@ async function init(): Promise<void> {
     sfx,
     persistAndSyncProfile,
     setScreensInert,
+    showToast,
   });
   document.getElementById('btn-open-profile')?.addEventListener('click', () => {
     sfx.playUiClick();

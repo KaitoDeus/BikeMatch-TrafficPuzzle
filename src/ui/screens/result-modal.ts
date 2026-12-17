@@ -1,5 +1,6 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
 import type { GameState } from '../../core/types.ts';
+import { syncProfileToCloud, verifyLevelWinWithServer } from '../../services/backend-client.ts';
 import {
   formatHeartCooldown,
   getStreakMultiplier,
@@ -77,6 +78,19 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
       onNextLevelSelected(currentLevelIndex + 1);
     }
     persistAndSyncProfile();
+    if (currentFile) {
+      void verifyLevelWinWithServer(
+        {
+          levelFile: currentFile,
+          levelIndex: currentLevelIndex,
+          moves: finalState.moves,
+          durationSec: Math.max(5, finalState.moves * 3),
+          firstTry: !(profile.failedFiles ?? []).includes(currentFile),
+        },
+        profile
+      );
+    }
+    void syncProfileToCloud(profile);
     sfx.playWin();
     onWinFireworks?.();
 

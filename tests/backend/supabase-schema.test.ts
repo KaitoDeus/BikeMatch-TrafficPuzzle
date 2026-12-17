@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, it } from 'node:test';
+
+const root = resolve(import.meta.dirname, '../..');
+
+describe('Supabase Schema, RLS & Edge Functions', () => {
+  const sql001 = readFileSync(resolve(root, 'supabase/migrations/001_initial_schema.sql'), 'utf8');
+  const sql002 = readFileSync(
+    resolve(root, 'supabase/migrations/002_postgres_best_practices.sql'),
+    'utf8'
+  );
+  const verifyWinFn = readFileSync(resolve(root, 'supabase/functions/verify-win/index.ts'), 'utf8');
+  const verifyReceiptFn = readFileSync(
+    resolve(root, 'supabase/functions/verify-receipt/index.ts'),
+    'utf8'
+  );
+
+  it('001_initial_schema defines all required tables and views with RLS enabled', () => {
+    const requiredTables = [
+      'public.player_profiles',
+      'public.player_saves',
+      'public.transactions',
+      'public.level_completions',
+      'public.clans',
+      'public.clan_members',
+      'public.clan_heart_requests',
+      'public.remote_levels',
+      'public.iap_receipts',
+    ];
+    for (const tbl of requiredTables) {
+      assert.match(sql001, new RegExp(`create table if not exists ${tbl.replace('.', '\\.')}`));
+    }
+    assert.match(sql001, /create or replace view public\.leaderboard_global/);
+    assert.match(sql001, /enable row level security/);
+  });
+
+  it('002_postgres_best_practices adds FK indexes, cached (select auth.uid()) RLS, and leaderboard RPC', () => {
+    const requiredIndexes = [
+      'player_profiles_leaderboard_idx',
+      'transactions_user_created_idx',
+      'level_completions_user_created_idx',
+      'clans_owner_id_idx',
+      'clan_heart_requests_clan_created_idx',
+      'clan_heart_requests_requester_id_idx',
+      'iap_receipts_user_id_idx',
+      'remote_levels_active_sort_idx',
+    ];
+    for (const idx of requiredIndexes) {
+      assert.match(sql002, new RegExp(`create index if not exists ${idx}`));
+    }
+    assert.match(sql002, /\(select auth\.uid\(\)\)/);
+    assert.match(sql002, /create or replace function public\.get_global_leaderboard/);
+    assert.match(sql002, /set search_path = ''/);
+  });
+
+  it('Edge functions enforce auth.getUser() and return 401 when unauthorized', () => {
+    for (const fnSource of [verifyWinFn, verifyReceiptFn]) {
+      assert.match(fnSource, /supabase\.auth\.getUser\(\)/);
+      assert.match(fnSource, /status:\s*401/);
+      assert.match(fnSource, /Deno\.serve/);
+    }
+  });
+});

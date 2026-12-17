@@ -34,6 +34,9 @@ jobs:
       - name: Verify all levels & invariants with Solver
         run: npm run solve
 
+      - name: Run automated backend & schema tests
+        run: npm run test:backend
+
       - name: Upload production dist artifact
         uses: actions/upload-artifact@v4
         with:

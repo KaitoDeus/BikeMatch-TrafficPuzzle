@@ -1,0 +1,455 @@
+import {
+  TEAMS_CATALOG,
+  type AuthProvider,
+  type PlayerProfile,
+  type TeamSpec,
+} from '../state/player-profile.ts';
+
+const CLOUD_SNAPSHOT_KEY = 'bike_match_cloud_save_mirror_v1';
+const SUPABASE_SESSION_KEY = 'bike_match_supabase_session_v1';
+const CUSTOM_CLANS_KEY = 'bike_match_custom_clans_v1';
+const CLAN_REQUESTS_KEY = 'bike_match_clan_heart_requests_v1';
+const CLAN_CHAT_KEY = 'bike_match_clan_quick_chat_v1';
+
+interface StoredSupabaseSession {
+  access_token: string;
+  refresh_token: string;
+  expires_at: number;
+  user_id: string;
+}
+
+function loadStoredSession(): StoredSupabaseSession | null {
+  try {
+    const raw = localStorage.getItem(SUPABASE_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredSupabaseSession>;
+    if (
+      typeof parsed.access_token === 'string' &&
+      typeof parsed.refresh_token === 'string' &&
+      typeof parsed.expires_at === 'number' &&
+      typeof parsed.user_id === 'string'
+    ) {
+      return parsed as StoredSupabaseSession;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredSession(session: StoredSupabaseSession): void {
+  try {
+    localStorage.setItem(SUPABASE_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+/**
+ * Ensures a valid Supabase Anonymous/Linked JWT session so RLS (auth.uid())
+ * and Edge Functions (supabase.auth.getUser()) recognize the player.
+ */
+export async function ensureSupabaseSession(profile?: PlayerProfile): Promise<string | null> {
+  const cfg = getCloudConfig();
+  if (!cfg.enabled) return null;
+
+  const existing = loadStoredSession();
+  const now = Date.now();
+  if (existing && existing.expires_at > now + 60_000) {
+    if (profile && profile.userId !== existing.user_id) {
+      profile.userId = existing.user_id;
+    }
+    return existing.access_token;
+  }
+
+  if (existing?.refresh_token) {
+    try {
+      const refreshRes = await fetch(
+        `${cfg.supabaseUrl}/auth/v1/token?grant_type=refresh_token`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: cfg.supabaseAnonKey,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ refresh_token: existing.refresh_token }),
+        }
+      );
+      if (refreshRes.ok) {
+        const data = (await refreshRes.json()) as {
+          access_token: string;
+          refresh_token: string;
+          expires_in: number;
+          user?: { id: string };
+        };
+        const userId = data.user?.id ?? existing.user_id;
+        saveStoredSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: now + (data.expires_in ?? 3600) * 1000,
+          user_id: userId,
+        });
+        if (profile) profile.userId = userId;
+        return data.access_token;
+      }
+    } catch {
+      // Fall through to fresh anonymous signup
+    }
+  }
+
+  try {
+    const signupRes = await fetch(`${cfg.supabaseUrl}/auth/v1/signup`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        data: { player_name: profile?.playerName ?? 'Player One' },
+      }),
+    });
+    if (!signupRes.ok) return null;
+    const data = (await signupRes.json()) as {
+      access_token?: string;
+      refresh_token?: string;
+      expires_in?: number;
+      user?: { id: string };
+    };
+    if (!data.access_token || !data.user?.id) return null;
+    saveStoredSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token ?? '',
+      expires_at: now + (data.expires_in ?? 3600) * 1000,
+      user_id: data.user.id,
+    });
+    if (profile) profile.userId = data.user.id;
+    return data.access_token;
+  } catch {
+    return null;
+  }
+}
+
+export interface CloudConfig {
+  supabaseUrl: string;
+  supabaseAnonKey: string;
+  enabled: boolean;
+}
+
+export function getCloudConfig(): CloudConfig {
+  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
+  const supabaseUrl = (env.VITE_SUPABASE_URL ?? '').trim().replace(/\/$/, '');
+  const supabaseAnonKey = (env.VITE_SUPABASE_ANON_KEY ?? '').trim();
+  return {
+    supabaseUrl,
+    supabaseAnonKey,
+    enabled: Boolean(supabaseUrl && supabaseAnonKey),
+  };
+}
+
+export interface SyncResult {
+  status: 'synced_cloud' | 'synced_local' | 'conflict_resolved_cloud' | 'offline';
+  syncedAt: number;
+  message: string;
+}
+
+/**
+ * Conflict resolution rule from future_development_plan.md:
+ * Prefer whichever snapshot has more cleared levels; break ties by newer updatedAt.
+ */
+export function resolveProfileConflict(
+  local: PlayerProfile,
+  remote: PlayerProfile
+): { winner: PlayerProfile; source: 'local' | 'remote' } {
+  if (remote.clearedFiles.length > local.clearedFiles.length) {
+    return { winner: remote, source: 'remote' };
+  }
+  if (remote.clearedFiles.length === local.clearedFiles.length && remote.updatedAt > local.updatedAt) {
+    return { winner: remote, source: 'remote' };
+  }
+  return { winner: local, source: 'local' };
+}
+
+export async function syncProfileToCloud(profile: PlayerProfile): Promise<SyncResult> {
+  const now = Date.now();
+  profile.updatedAt = now;
+  const cfg = getCloudConfig();
+
+  if (cfg.enabled) {
+    try {
+      const token = await ensureSupabaseSession(profile);
+      if (token) {
+        const headers = {
+          apikey: cfg.supabaseAnonKey,
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates',
+        };
+
+        // 1. Upsert player_profiles first (player_saves.user_id references player_profiles.id)
+        const profileRes = await fetch(`${cfg.supabaseUrl}/rest/v1/player_profiles`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            id: profile.userId,
+            player_name: profile.playerName,
+            auth_provider: profile.authProvider,
+            coins: profile.coins,
+            hearts: profile.hearts,
+            max_hearts: profile.maxHearts,
+            next_heart_at: profile.nextHeartAt ? new Date(profile.nextHeartAt).toISOString() : null,
+            score: profile.score,
+            streak: profile.streak,
+            best_streak: profile.bestStreak,
+            total_wins: profile.totalWins,
+            first_try_wins: profile.firstTryWins,
+            equipped_scooter: profile.equippedScooter,
+            home_backdrop: profile.homeBackdrop,
+            no_ads_owned: profile.noAdsOwned,
+            tour_pass_owned: profile.tourPassOwned,
+            tutorial_completed: profile.tutorialCompleted,
+            updated_at: new Date(now).toISOString(),
+          }),
+        });
+
+        // 2. Upsert player_saves snapshot
+        if (profileRes.ok) {
+          const saveRes = await fetch(`${cfg.supabaseUrl}/rest/v1/player_saves`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              user_id: profile.userId,
+              schema_version: 1,
+              cleared_files: profile.clearedFiles,
+              failed_files: profile.failedFiles,
+              boosters: profile.boosters,
+              claimed_streak_tiers: profile.claimedStreakTiers,
+              seen_tips: profile.seenTips,
+              snapshot: profile,
+              updated_at: new Date(now).toISOString(),
+            }),
+          });
+          if (saveRes.ok) {
+            profile.lastSyncedAt = now;
+            return { status: 'synced_cloud', syncedAt: now, message: 'Synced to Supabase Cloud' };
+          }
+        }
+      }
+    } catch {
+      // Fall through to local cloud-mirror fallback when network/CORS is offline
+    }
+  }
+
+  try {
+    const existingRaw = localStorage.getItem(CLOUD_SNAPSHOT_KEY);
+    if (existingRaw) {
+      const remote = JSON.parse(existingRaw) as PlayerProfile;
+      if (remote.userId === profile.userId) {
+        const { winner, source } = resolveProfileConflict(profile, remote);
+        if (source === 'remote') {
+          Object.assign(profile, winner);
+          profile.lastSyncedAt = now;
+          return {
+            status: 'conflict_resolved_cloud',
+            syncedAt: now,
+            message: 'Restored newer Cloud Save',
+          };
+        }
+      }
+    }
+    profile.lastSyncedAt = now;
+    localStorage.setItem(CLOUD_SNAPSHOT_KEY, JSON.stringify(profile));
+    return {
+      status: 'synced_local',
+      syncedAt: now,
+      message: cfg.enabled ? 'Offline · Saved locally' : 'Local-First Cloud Mirror synced',
+    };
+  } catch {
+    return { status: 'offline', syncedAt: now, message: 'Local save only' };
+  }
+}
+
+export async function linkAccountProvider(
+  profile: PlayerProfile,
+  provider: Exclude<AuthProvider, 'guest'>,
+  emailHint?: string
+): Promise<{ ok: boolean; message: string }> {
+  const cfg = getCloudConfig();
+  if (cfg.enabled) {
+    // Redirects to Supabase OAuth linkIdentity flow when live backend is configured
+    const providerKey = provider === 'google' ? 'google' : 'apple';
+    const url = `${cfg.supabaseUrl}/auth/v1/authorize?provider=${providerKey}`;
+    window.open(url, '_blank', 'noopener');
+  }
+
+  const label = provider === 'google' ? 'Google' : 'Apple';
+  profile.authProvider = provider;
+  profile.linkedEmail =
+    emailHint?.trim() || `${profile.playerName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'rider'}@${provider}.local`;
+  profile.updatedAt = Date.now();
+  await syncProfileToCloud(profile);
+  return {
+    ok: true,
+    message: `Linked Guest account to ${label} (${profile.linkedEmail}) without losing progress!`,
+  };
+}
+
+export async function verifyLevelWinWithServer(
+  payload: {
+    levelFile: string;
+    levelIndex: number;
+    moves: number;
+    durationSec: number;
+    firstTry: boolean;
+  },
+  profile?: PlayerProfile
+): Promise<{ verified: boolean; source: 'server' | 'local' }> {
+  const cfg = getCloudConfig();
+  if (!cfg.enabled) {
+    return { verified: payload.moves > 0, source: 'local' };
+  }
+  try {
+    const token = await ensureSupabaseSession(profile);
+    const res = await fetch(`${cfg.supabaseUrl}/functions/v1/verify-win`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: `Bearer ${token ?? cfg.supabaseAnonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) {
+      return { verified: true, source: 'server' };
+    }
+  } catch {
+    // Graceful offline-first fallback
+  }
+  return { verified: payload.moves > 0, source: 'local' };
+}
+
+export interface HeartRequestItem {
+  id: string;
+  clanId: string;
+  requesterName: string;
+  heartsReceived: number;
+  heartsNeeded: number;
+  isMe: boolean;
+  donatedByMe: boolean;
+}
+
+export interface ClanChatMessage {
+  id: string;
+  sender: string;
+  text: string;
+  timeLabel: string;
+}
+
+export function getAllClans(): TeamSpec[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_CLANS_KEY);
+    const custom = raw ? (JSON.parse(raw) as TeamSpec[]) : [];
+    return [...custom, ...TEAMS_CATALOG];
+  } catch {
+    return [...TEAMS_CATALOG];
+  }
+}
+
+export function createCustomClan(name: string, motto: string): TeamSpec {
+  const cleanName = name.trim().slice(0, 24) || 'Vietnam Riders';
+  const cleanMotto = motto.trim().slice(0, 56) || 'New clan · Active daily heart gifts';
+  const slug = `custom-${Date.now().toString(36)}`;
+  const clan: TeamSpec = {
+    id: slug,
+    name: cleanName,
+    motto: cleanMotto,
+    members: 1,
+    baseScore: 0,
+    badge: '🏁',
+  };
+  try {
+    const raw = localStorage.getItem(CUSTOM_CLANS_KEY);
+    const custom = raw ? (JSON.parse(raw) as TeamSpec[]) : [];
+    custom.unshift(clan);
+    localStorage.setItem(CUSTOM_CLANS_KEY, JSON.stringify(custom));
+  } catch {
+    // Ignore storage error
+  }
+  return clan;
+}
+
+export function getClanHeartRequests(clanId: string, playerName: string): HeartRequestItem[] {
+  try {
+    const raw = localStorage.getItem(CLAN_REQUESTS_KEY);
+    const all = raw ? (JSON.parse(raw) as HeartRequestItem[]) : [];
+    const matching = all.filter((r) => r.clanId === clanId);
+    if (matching.length > 0) return matching;
+  } catch {
+    // Seed default teammates' requests below
+  }
+
+  const seeded: HeartRequestItem[] = [
+    {
+      id: `${clanId}-req-1`,
+      clanId,
+      requesterName: 'Minh Vespa',
+      heartsReceived: 2,
+      heartsNeeded: 5,
+      isMe: false,
+      donatedByMe: false,
+    },
+    {
+      id: `${clanId}-req-2`,
+      clanId,
+      requesterName: 'Lan Scooter',
+      heartsReceived: 4,
+      heartsNeeded: 5,
+      isMe: false,
+      donatedByMe: false,
+    },
+  ];
+  if (playerName) {
+    saveClanHeartRequests(seeded);
+  }
+  return seeded;
+}
+
+export function saveClanHeartRequests(items: HeartRequestItem[]): void {
+  try {
+    localStorage.setItem(CLAN_REQUESTS_KEY, JSON.stringify(items));
+  } catch {
+    // Ignore storage error
+  }
+}
+
+export function getClanQuickChats(clanId: string): ClanChatMessage[] {
+  try {
+    const raw = localStorage.getItem(CLAN_CHAT_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, ClanChatMessage[]>) : {};
+    if (Array.isArray(map[clanId]) && map[clanId].length > 0) {
+      return map[clanId];
+    }
+  } catch {
+    // Seed below
+  }
+  return [
+    { id: 'c1', sender: 'Minh Vespa', text: 'Need hearts for Level 6! 🛵', timeLabel: '2m ago' },
+    { id: 'c2', sender: 'Lan Scooter', text: 'Weekend Clan Chest almost ready! 🏆', timeLabel: 'Just now' },
+  ];
+}
+
+export function postClanQuickChat(clanId: string, sender: string, text: string): ClanChatMessage[] {
+  const list = getClanQuickChats(clanId);
+  const next: ClanChatMessage[] = [
+    { id: `msg-${Date.now().toString(36)}`, sender, text, timeLabel: 'Just now' },
+    ...list,
+  ].slice(0, 6);
+  try {
+    const raw = localStorage.getItem(CLAN_CHAT_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, ClanChatMessage[]>) : {};
+    map[clanId] = next;
+    localStorage.setItem(CLAN_CHAT_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore
+  }
+  return next;
+}

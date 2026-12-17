@@ -1,4 +1,5 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
+import { purchaseIapProduct, showRewardedVideoAd } from '../../services/monetization.ts';
 import type { BoosterKind, PlayerProfile } from '../../state/player-profile.ts';
 
 export const BOOSTER_COIN_COST: Record<BoosterKind, number> = {
@@ -39,6 +40,38 @@ export function consumeBoosterOrCoins(
 
 export function handleShopPurchase(itemId: string, ctx: ShopContext): void {
   const { profile, sfx, showToast, persistAndSyncProfile } = ctx;
+
+  if (itemId === 'watch-ad-heart') {
+    if (profile.hearts >= profile.maxHearts) {
+      sfx.playBlocked();
+      showToast('Hearts are already full (5/5)!');
+      return;
+    }
+    sfx.playUiClick();
+    void showRewardedVideoAd('free_heart').then((res) => {
+      if (!res.rewarded) return;
+      profile.hearts = Math.min(profile.maxHearts, profile.hearts + 1);
+      sfx.playBooster();
+      showToast('Rewarded Ad complete: +1 Free Heart!');
+      persistAndSyncProfile();
+    });
+    return;
+  }
+
+  if (itemId.startsWith('iap-')) {
+    sfx.playUiClick();
+    void purchaseIapProduct(itemId, profile).then((res) => {
+      if (!res.ok) {
+        sfx.playBlocked();
+        showToast(res.message);
+        return;
+      }
+      sfx.playBooster();
+      showToast(res.message);
+      persistAndSyncProfile();
+    });
+    return;
+  }
 
   if (itemId === 'starter-bundle' && profile.starterBundlePurchased) {
     sfx.playBlocked();

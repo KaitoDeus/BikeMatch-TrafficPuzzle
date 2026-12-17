@@ -151,3 +151,33 @@
   - Bổ sung dãy tòa nhà ven biển + **Tháp Trầm Hương** cho `home-bg-nhatrang.svg`, tách riêng `home-bg-phuquoc.svg` (`phuquoc`) cho Màn 6.
   - Thêm tab **Rules** dạng video loop 4 tình huống (Win / Dock Full / 0/3 Hearts / 00:00 Timer) ít text vào `src/ui/tutorial-demos.ts` & `src/ui/tutorial.ts`, hiển thị `Hearts Remaining` trên modal thua (`src/ui/screens/result-modal.ts`), và đồng bộ công tắc Notifications với `Notification.permission` + `navigator.permissions.query` (`src/io/notifications.ts`, `src/ui/screens/settings.ts`).
 - **Kiểm chứng:** `npm run build` (`tsc && vite build`) và `npm run solve` đều pass sạch.
+
+## 28. Triển khai Lộ trình Tương lai (Pha A, B, C — Cloud Backend, Clans Hub, Remote Levels, IAP/Ads & Capacitor)
+- **Vấn đề:** Cần chuyển đổi từ lưu trữ thuần `localStorage` sang kiến trúc Hybrid Offline-First + Supabase Cloud, hỗ trợ liên kết tài khoản Guest → Google/Apple, Clans tương tác (tạo Clan, xin/tặng Tim, Weekend Clan Chest, Quick-Chat), tải màn từ Remote CDN, Rewarded Ads, IAP và cấu hình đóng gói Mobile.
+- **Giải pháp:**
+  - Tạo schema PostgreSQL + RLS đầy đủ tại `supabase/migrations/001_initial_schema.sql` cùng 2 Edge Functions (`supabase/functions/verify-win/index.ts`, `supabase/functions/verify-receipt/index.ts`).
+  - Xây dựng `src/services/backend-client.ts` (Hybrid Cloud Sync với giải quyết xung đột theo `clearedFiles.length` / `updatedAt`, Link Identity Guest → Google/Apple, xác thực thắng màn, quản lý Clan động) và gắn vào `src/ui/screens/profile-modal.ts` & `src/ui/screens/result-modal.ts`.
+  - Nâng cấp `src/ui/screens/social.ts` với Create Clan (500 Coins), Clan Heart Request/Donate (+15 Coins), Weekend Clan Chest (+500 Coins) và Safe Quick-Chat.
+  - Nâng cấp `src/io/levels.ts` hỗ trợ `VITE_REMOTE_LEVELS_URL` (CDN fallback về `./levels/`), tạo `src/services/monetization.ts` (Rewarded Video Ads & IAP packs), tích hợp vào `src/ui/screens/shop.ts` và thêm `capacitor.config.json`.
+  - *Lỗi phát sinh khi build:* `result-modal.ts` tham chiếu `finalState.timeLeftSec` không tồn tại trên `GameState` — đã sửa thành `Math.max(5, finalState.moves * 3)` và xác minh `npm run build` + `npm run solve` pass 100%.
+
+## 29. Tối ưu Supabase PostgreSQL theo `supabase-postgres-best-practices`
+- **Vấn đề:** `001_initial_schema.sql` chưa có index cho các cột khóa ngoại (`transactions.user_id`, `level_completions.user_id`, `clans.owner_id`, `clan_heart_requests.*`, `iap_receipts.user_id`) và các policy RLS gọi trực tiếp `auth.uid()` theo từng dòng.
+- **Giải pháp:** Tạo [002_postgres_best_practices.sql](file:///d:/.BikeMatch-TrafficPuzzle/supabase/migrations/002_postgres_best_practices.sql):
+  - Thêm 8 index cho toàn bộ Foreign Key, bảng xếp hạng (`score desc, first_try_wins desc`) và partial index cho `remote_levels` (`where is_active = true`).
+  - Bọc `(select auth.uid())` trong toàn bộ RLS policy và giới hạn `to authenticated` để Postgres cache 1 lần/truy vấn.
+  - Bổ sung RLS cho `remote_levels`, `level_completions`, `iap_receipts`, trigger tự động cập nhật `updated_at`, và hàm `public.get_global_leaderboard(p_limit)` (`SECURITY DEFINER`, `set search_path = ''`) chỉ trả về cột không nhạy cảm.
+
+## 30. Nâng cấp Supabase Anonymous JWT Auth & Upsert `player_profiles` + `player_saves`
+- **Vấn đề:** Trước đây `backend-client.ts` chỉ gửi `VITE_SUPABASE_ANON_KEY`, khiến `auth.uid()` trên Supabase trả về `NULL` và bị RLS (`to authenticated`) hoặc Edge Function `getUser()` từ chối (`401`). Ngoài ra `player_saves` có khóa ngoại tới `player_profiles(id)`.
+- **Giải pháp:**
+  - Thêm `ensureSupabaseSession(profile)` vào [backend-client.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/services/backend-client.ts): tự động gọi `/auth/v1/signup` (Anonymous Sign-In) hoặc `/auth/v1/token?grant_type=refresh_token`, lưu session vào `localStorage`, đồng bộ `profile.userId = user.id`.
+  - `syncProfileToCloud(profile)` thực hiện upsert `player_profiles` trước rồi upsert `player_saves` với header `Authorization: Bearer <access_token>`.
+  - Cập nhật `verifyLevelWinWithServer` và `purchaseIapProduct` ([monetization.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/services/monetization.ts)) gửi JWT thật tới Edge Functions `verify-win` & `verify-receipt`.
+
+## 31. Bộ kiểm thử tự động Backend (`npm run test:backend`) & CI/CD Supabase
+- **Vấn đề:** Cần có bộ kiểm thử tự động cho logic backend client, IAP, Supabase schema/RLS/Edge Functions và pipeline CI/CD tự động chạy khi push lên GitHub.
+- **Giải pháp:**
+  - Thêm script `"test:backend": "node --test --experimental-strip-types tests/backend/*.test.ts"` vào `package.json`.
+  - Tạo [backend-client.test.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/backend/backend-client.test.ts) (kiểm tra `resolveProfileConflict`, `syncProfileToCloud`, `verifyLevelWinWithServer`, `ensureSupabaseSession`, `purchaseIapProduct`) và [supabase-schema.test.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/backend/supabase-schema.test.ts) (kiểm tra 10 bảng/view, 8 index FK, `(select auth.uid())` RLS, RPC `get_global_leaderboard`, và kiểm tra `auth.getUser()` + `401` trong Edge Functions).
+  - Tích hợp `npm run test:backend` vào [.github/workflows/ci.yml](file:///d:/.BikeMatch-TrafficPuzzle/.github/workflows/ci.yml) và tạo [.github/workflows/supabase-deploy.yml](file:///d:/.BikeMatch-TrafficPuzzle/.github/workflows/supabase-deploy.yml) để tự động chạy test + `supabase db push` + deploy Edge Functions khi push lên `main` (nếu đã cấu hình Secrets).
