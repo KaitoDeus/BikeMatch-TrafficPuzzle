@@ -274,14 +274,39 @@ export async function linkAccountProvider(
   emailHint?: string
 ): Promise<{ ok: boolean; message: string }> {
   const cfg = getCloudConfig();
-  if (cfg.enabled) {
-    // Redirects to Supabase OAuth linkIdentity flow when live backend is configured
-    const providerKey = provider === 'google' ? 'google' : 'apple';
-    const url = `${cfg.supabaseUrl}/auth/v1/authorize?provider=${providerKey}`;
-    window.open(url, '_blank', 'noopener');
+  const label = provider === 'google' ? 'Google' : 'Facebook';
+
+  if (cfg.enabled && typeof window !== 'undefined' && window.location?.origin) {
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const token = await ensureSupabaseSession(profile);
+    if (token) {
+      try {
+        const res = await fetch(
+          `${cfg.supabaseUrl}/auth/v1/user/identities/authorize?provider=${provider}&redirect_to=${encodeURIComponent(redirectTo)}&skip_http_redirect=true`,
+          {
+            method: 'GET',
+            headers: {
+              apikey: cfg.supabaseAnonKey,
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        if (res.ok) {
+          const data = (await res.json()) as { url?: string };
+          if (data.url) {
+            window.location.assign(data.url);
+            return { ok: true, message: `Redirecting to ${label} sign-in…` };
+          }
+        }
+      } catch {
+        // Fallback to standard OAuth authorize below
+      }
+    }
+    const url = `${cfg.supabaseUrl}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(redirectTo)}`;
+    window.location.assign(url);
+    return { ok: true, message: `Redirecting to ${label} sign-in…` };
   }
 
-  const label = provider === 'google' ? 'Google' : 'Apple';
   profile.authProvider = provider;
   profile.linkedEmail =
     emailHint?.trim() || `${profile.playerName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'rider'}@${provider}.local`;
@@ -290,6 +315,208 @@ export async function linkAccountProvider(
   return {
     ok: true,
     message: `Linked Guest account to ${label} (${profile.linkedEmail}) without losing progress!`,
+  };
+}
+
+export async function captureOAuthSessionFromUrl(profile: PlayerProfile): Promise<boolean> {
+  const cfg = getCloudConfig();
+  if (!cfg.enabled || typeof window === 'undefined' || !window.location?.hash) return false;
+  const hash = window.location.hash.replace(/^#/, '');
+  if (!hash.includes('access_token=')) return false;
+
+  const params = new URLSearchParams(hash);
+  const accessToken = params.get('access_token');
+  const refreshToken = params.get('refresh_token') ?? '';
+  const expiresIn = Number(params.get('expires_in') ?? '3600');
+  if (!accessToken) return false;
+
+  try {
+    const userRes = await fetch(`${cfg.supabaseUrl}/auth/v1/user`, {
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    if (!userRes.ok) return false;
+    const user = (await userRes.json()) as {
+      id: string;
+      email?: string;
+      app_metadata?: { provider?: string; providers?: string[] };
+    };
+    saveStoredSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_at: Date.now() + expiresIn * 1000,
+      user_id: user.id,
+    });
+    profile.userId = user.id;
+    const providers = user.app_metadata?.providers ?? [];
+    if (providers.includes('facebook') || user.app_metadata?.provider === 'facebook') {
+      profile.authProvider = 'facebook';
+    } else if (providers.includes('google') || user.app_metadata?.provider === 'google') {
+      profile.authProvider = 'google';
+    }
+    if (user.email) {
+      profile.linkedEmail = user.email;
+    }
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    await syncProfileToCloud(profile);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  name: string;
+  score: number;
+  firstTryWins: number;
+  totalWins: number;
+  clanId: string | null;
+  isMe: boolean;
+}
+
+export async function fetchGlobalLeaderboard(
+  profile: PlayerProfile,
+  limit = 50
+): Promise<{ entries: LeaderboardEntry[]; isLive: boolean }> {
+  const cfg = getCloudConfig();
+  const localPlayerScore = profile.score + profile.clearedFiles.length * 3;
+
+  if (cfg.enabled) {
+    try {
+      const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/get_global_leaderboard`, {
+        method: 'POST',
+        headers: {
+          apikey: cfg.supabaseAnonKey,
+          Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ p_limit: limit }),
+      });
+      if (res.ok) {
+        const rows = (await res.json()) as Array<{
+          id: string;
+          player_name: string;
+          score: number;
+          first_try_wins: number;
+          total_wins: number;
+          clan_id: string | null;
+        }>;
+        const entries: LeaderboardEntry[] = rows.map((r) => ({
+          id: r.id,
+          name: r.player_name || 'Rider',
+          score: r.score ?? 0,
+          firstTryWins: r.first_try_wins ?? 0,
+          totalWins: r.total_wins ?? 0,
+          clanId: r.clan_id ?? null,
+          isMe: r.id === profile.userId,
+        }));
+        if (!entries.some((e) => e.isMe)) {
+          entries.push({
+            id: profile.userId,
+            name: profile.playerName,
+            score: localPlayerScore,
+            firstTryWins: profile.firstTryWins ?? 0,
+            totalWins: profile.totalWins ?? 0,
+            clanId: profile.teamId,
+            isMe: true,
+          });
+        }
+        entries.sort((a, b) => b.score - a.score || b.firstTryWins - a.firstTryWins);
+        return { entries, isLive: true };
+      }
+    } catch {
+      // Fall back to local player entry when offline
+    }
+  }
+
+  return {
+    entries: [
+      {
+        id: profile.userId,
+        name: profile.playerName,
+        score: localPlayerScore,
+        firstTryWins: profile.firstTryWins ?? 0,
+        totalWins: profile.totalWins ?? 0,
+        clanId: profile.teamId,
+        isMe: true,
+      },
+    ],
+    isLive: false,
+  };
+}
+
+export function subscribeLeaderboardRealtime(onUpdate: () => void): () => void {
+  const cfg = getCloudConfig();
+  if (!cfg.enabled || typeof WebSocket === 'undefined') {
+    return () => {};
+  }
+
+  let closed = false;
+  let ws: WebSocket | null = null;
+  let heartbeatId: number | null = null;
+  let refCounter = 1;
+
+  try {
+    const wsBase = cfg.supabaseUrl.replace(/^http/, 'ws');
+    const wsUrl = `${wsBase}/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.supabaseAnonKey)}&vsn=1.0.0`;
+    ws = new WebSocket(wsUrl);
+
+    ws.addEventListener('open', () => {
+      if (closed || !ws) return;
+      ws.send(
+        JSON.stringify({
+          topic: 'realtime:public:player_profiles',
+          event: 'phx_join',
+          payload: {
+            config: {
+              broadcast: { self: false },
+              presence: { key: '' },
+              postgres_changes: [
+                { event: '*', schema: 'public', table: 'player_profiles' },
+              ],
+            },
+          },
+          ref: String(refCounter++),
+        })
+      );
+
+      heartbeatId = window.setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(
+            JSON.stringify({
+              topic: 'phoenix',
+              event: 'heartbeat',
+              payload: {},
+              ref: String(refCounter++),
+            })
+          );
+        }
+      }, 25000);
+    });
+
+    ws.addEventListener('message', (ev) => {
+      try {
+        const msg = JSON.parse(String(ev.data)) as { event?: string };
+        if (msg.event === 'postgres_changes') {
+          onUpdate();
+        }
+      } catch {
+        // Ignore malformed frame
+      }
+    });
+  } catch {
+    // Ignore WS setup failure
+  }
+
+  return () => {
+    closed = true;
+    if (heartbeatId !== null) window.clearInterval(heartbeatId);
+    if (ws && ws.readyState <= WebSocket.OPEN) {
+      ws.close();
+    }
   };
 }
 

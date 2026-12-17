@@ -193,3 +193,9 @@
   - Xóa hoàn toàn nút mở Level Editor (`#btn-open-editor`), `#level-editor-modal` trong `index.html`, module `src/ui/screens/level-editor.ts` và `src/styles/level-editor.css`.
   - Cập nhật [journey.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/journey.ts): chỉ mở khóa Màn 1 (`idx === 0`) và các màn có màn liền trước nằm trong `profile.clearedFiles`; các màn chưa mở hiển thị biểu tượng khóa (`Locked`) và chặn bấm chơi.
   - Cập nhật [main.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/main.ts): mũi tên chuyển xe ở màn Home (`#btn-prev-scooter`, `#btn-next-scooter`) chỉ duyệt qua các skin đã mở khóa và ẩn khi chỉ có 1 skin khả dụng.
+
+## 34. Link Google & Facebook (bỏ Apple) + Leaderboard Realtime Player thật
+- **Thay đổi:**
+  - Chuyển `AuthProvider` trong [player-profile.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/state/player-profile.ts) sang `'guest' | 'google' | 'facebook'`; cập nhật [profile-modal.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/profile-modal.ts) thành **Link Google** & **Link Facebook** (bỏ Apple).
+  - Bổ sung `captureOAuthSessionFromUrl` và nâng cấp `linkAccountProvider` trong [backend-client.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/services/backend-client.ts) dùng Supabase OAuth Link Identity (`/auth/v1/user/identities/authorize`) để liên kết Google/Facebook không mất dữ liệu Guest.
+  - Xóa toàn bộ danh sách đối thủ giả lập trong [social.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/social.ts); thay bằng `fetchGlobalLeaderboard` gọi RPC `get_global_leaderboard` và `subscribeLeaderboardRealtime` qua Supabase Realtime WebSocket (`public:player_profiles`).

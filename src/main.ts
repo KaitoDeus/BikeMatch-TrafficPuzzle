@@ -40,6 +40,7 @@ import {
   type ScreenId,
 } from './ui/navigation.ts';
 import { presentEndResultModal } from './ui/screens/result-modal.ts';
+import { captureOAuthSessionFromUrl, subscribeLeaderboardRealtime } from './services/backend-client.ts';
 import { cancelWinCelebration, showWinCelebration } from './ui/screens/win-celebration.ts';
 import { initProfileModal } from './ui/screens/profile-modal.ts';
 import { initTutorialController, type TutorialController } from './ui/tutorial.ts';
@@ -365,8 +366,17 @@ function renderJourneyScreen(): void {
   });
 }
 
+let unsubscribeLeaderboardRt: (() => void) | null = null;
+
 function renderLeaderboard(): void {
   renderLeaderboardView(profile, activeLbTab, lbPodium, lbList);
+  if (!unsubscribeLeaderboardRt) {
+    unsubscribeLeaderboardRt = subscribeLeaderboardRealtime(() => {
+      if (activeScreen === 'leaderboard') {
+        renderLeaderboardView(profile, activeLbTab, lbPodium, lbList);
+      }
+    });
+  }
 }
 
 let teamsSearchQuery = '';
@@ -1084,6 +1094,8 @@ async function init(): Promise<void> {
     sprites,
     persistProfile: () => saveProfile(profile),
   });
+
+  await captureOAuthSessionFromUrl(profile);
 
   bindEvents();
   persistAndSyncProfile();

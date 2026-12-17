@@ -59,8 +59,8 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
       const providerLabel =
         profile.authProvider === 'google'
           ? 'Google Linked'
-          : profile.authProvider === 'apple'
-            ? 'Apple Linked'
+          : profile.authProvider === 'facebook'
+            ? 'Facebook Linked'
             : 'Guest Account';
       const syncTime = profile.lastSyncedAt
         ? new Date(profile.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -74,7 +74,7 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
           ${
             profile.authProvider === 'guest'
               ? `<button id="btn-link-google" class="btn btn-primary btn-sm" type="button">Link Google</button>
-                 <button id="btn-link-apple" class="btn btn-secondary btn-sm" type="button">Link Apple</button>`
+                 <button id="btn-link-facebook" class="btn btn-secondary btn-sm" type="button">Link Facebook</button>`
               : `<span class="tier-chip is-reached">${profile.linkedEmail ?? providerLabel}</span>`
           }
           <button id="btn-cloud-sync-now" class="btn btn-success btn-sm" type="button">Sync Cloud</button>
@@ -88,9 +88,9 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
         syncFields();
         deps.showToast?.(res.message);
       });
-      cloudBar.querySelector('#btn-link-apple')?.addEventListener('click', async () => {
+      cloudBar.querySelector('#btn-link-facebook')?.addEventListener('click', async () => {
         deps.sfx.playUiClick();
-        const res = await linkAccountProvider(profile, 'apple');
+        const res = await linkAccountProvider(profile, 'facebook');
         deps.persistAndSyncProfile();
         syncFields();
         deps.showToast?.(res.message);

@@ -22,6 +22,8 @@ Object.defineProperty(globalThis, 'window', {
 
 import {
   ensureSupabaseSession,
+  fetchGlobalLeaderboard,
+  linkAccountProvider,
   resolveProfileConflict,
   syncProfileToCloud,
   verifyLevelWinWithServer,
@@ -107,5 +109,21 @@ describe('Backend Client & Monetization', () => {
     assert.equal(pass.ok, true);
     assert.equal(profile.tourPassOwned, true);
     assert.equal(profile.coins, 1600);
+  });
+
+  it('fetchGlobalLeaderboard returns real player entry without fake bots when offline', async () => {
+    const profile = makeProfile({ playerName: 'RealRider', score: 95 });
+    const res = await fetchGlobalLeaderboard(profile, 50);
+    assert.equal(res.isLive, false);
+    assert.equal(res.entries.length, 1);
+    assert.equal(res.entries[0]?.name, 'RealRider');
+    assert.equal(res.entries[0]?.isMe, true);
+  });
+
+  it('linkAccountProvider supports google and facebook linking', async () => {
+    const profile = makeProfile({ playerName: 'RiderVN' });
+    const fb = await linkAccountProvider(profile, 'facebook');
+    assert.equal(fb.ok, true);
+    assert.equal(profile.authProvider, 'facebook');
   });
 });

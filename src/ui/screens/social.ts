@@ -1,11 +1,13 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
 import {
   createCustomClan,
+  fetchGlobalLeaderboard,
   getAllClans,
   getClanHeartRequests,
   getClanQuickChats,
   postClanQuickChat,
   saveClanHeartRequests,
+  type LeaderboardEntry,
 } from '../../services/backend-client.ts';
 import {
   getStreakMultiplier,
@@ -23,6 +25,54 @@ export function isLevel6FeatureUnlocked(profile: PlayerProfile): boolean {
 
 export function isScooterUnlocked(profile: PlayerProfile, unlockLevelIndex: number): boolean {
   return isLevel6FeatureUnlocked(profile) && profile.clearedFiles.length >= unlockLevelIndex;
+}
+
+let cachedLiveLeaderboard: LeaderboardEntry[] | null = null;
+let cachedLiveStatus = false;
+
+function paintPlayerLeaderboard(
+  combined: LeaderboardEntry[],
+  isLive: boolean,
+  lbPodium: HTMLDivElement,
+  lbList: HTMLDivElement
+): void {
+  lbPodium.innerHTML = `
+    <div class="podium-pillar is-second" style="height:92px;">
+      <span class="podium-rank">#2</span>
+      <span class="podium-name">${combined[1]?.name ?? '—'}</span>
+      <span class="podium-pts">${combined[1] ? `${combined[1].score} pts` : '—'}</span>
+    </div>
+    <div class="podium-pillar is-first" style="height:118px;">
+      ${renderIcon('crown', 20)}
+      <span class="podium-rank">#1</span>
+      <span class="podium-name">${combined[0]?.name ?? '—'}</span>
+      <span class="podium-pts">${combined[0] ? `${combined[0].score} pts` : '—'}</span>
+    </div>
+    <div class="podium-pillar is-third" style="height:80px;">
+      <span class="podium-rank">#3</span>
+      <span class="podium-name">${combined[2]?.name ?? '—'}</span>
+      <span class="podium-pts">${combined[2] ? `${combined[2].score} pts` : '—'}</span>
+    </div>
+  `;
+
+  const statusBanner = `
+    <div class="rank-item" style="justify-content:space-between;opacity:0.88;font-size:12px;">
+      <span>${isLive ? '🟢 Live Supabase Players' : '⚪ Local Mode (Sync Cloud to join live ranks)'}</span>
+      <span>${combined.length} player${combined.length === 1 ? '' : 's'}</span>
+    </div>
+  `;
+
+  lbList.innerHTML =
+    statusBanner +
+    combined
+      .map(
+        (entry, idx) => `
+    <div class="rank-item${entry.isMe ? ' is-player' : ''}">
+      <span>#${idx + 1} · ${entry.name}${entry.isMe ? ' (You)' : ''}</span>
+      <span class="inline-icon-row">${idx < 2 ? `${renderIcon('coin', 14)}<span>${idx === 0 ? 500 : 250}</span> · ` : ''}<span>${entry.score} pts</span></span>
+    </div>`
+      )
+      .join('');
 }
 
 export function renderLeaderboardView(
@@ -75,56 +125,26 @@ export function renderLeaderboardView(
     return;
   }
 
-  const rivals =
-    activeLbTab === 'weekly'
-      ? [
-          { name: 'Minh Vespa', score: 18, isMe: false },
-          { name: 'Lan Scooter', score: 14, isMe: false },
-          { name: 'Nam Cargo', score: 9, isMe: false },
-          { name: 'An OldQuarter', score: 5, isMe: false },
-          { name: 'Huyen Rider', score: 2, isMe: false },
-        ]
-      : [
-          { name: 'Hai GrandMaster', score: 28, isMe: false },
-          { name: 'Minh Vespa', score: 18, isMe: false },
-          { name: 'Lan Scooter', score: 14, isMe: false },
-          { name: 'Nam Cargo', score: 9, isMe: false },
-          { name: 'An OldQuarter', score: 5, isMe: false },
-        ];
+  const initialEntries: LeaderboardEntry[] = cachedLiveLeaderboard ?? [
+    {
+      id: profile.userId,
+      name: profile.playerName,
+      score: playerScore,
+      firstTryWins: profile.firstTryWins ?? 0,
+      totalWins: profile.totalWins ?? 0,
+      clanId: profile.teamId,
+      isMe: true,
+    },
+  ];
+  paintPlayerLeaderboard(initialEntries, cachedLiveStatus, lbPodium, lbList);
 
-  const combined = [
-    ...rivals,
-    { name: profile.playerName, score: playerScore, isMe: true },
-  ].sort((a, b) => b.score - a.score);
-
-  lbPodium.innerHTML = `
-    <div class="podium-pillar is-second" style="height:92px;">
-      <span class="podium-rank">#2</span>
-      <span class="podium-name">${combined[1]?.name ?? ''}</span>
-      <span class="podium-pts">${combined[1]?.score ?? 0} pts</span>
-    </div>
-    <div class="podium-pillar is-first" style="height:118px;">
-      ${renderIcon('crown', 20)}
-      <span class="podium-rank">#1</span>
-      <span class="podium-name">${combined[0]?.name ?? ''}</span>
-      <span class="podium-pts">${combined[0]?.score ?? 0} pts</span>
-    </div>
-    <div class="podium-pillar is-third" style="height:80px;">
-      <span class="podium-rank">#3</span>
-      <span class="podium-name">${combined[2]?.name ?? ''}</span>
-      <span class="podium-pts">${combined[2]?.score ?? 0} pts</span>
-    </div>
-  `;
-
-  lbList.innerHTML = combined
-    .map(
-      (entry, idx) => `
-    <div class="rank-item${entry.isMe ? ' is-player' : ''}">
-      <span>#${idx + 1} · ${entry.name}</span>
-      <span class="inline-icon-row">${idx < 2 ? `${renderIcon('coin', 14)}<span>${idx === 0 ? 500 : 250}</span> · ` : ''}<span>${entry.score} pts</span></span>
-    </div>`
-    )
-    .join('');
+  void fetchGlobalLeaderboard(profile, 50).then(({ entries, isLive }) => {
+    cachedLiveLeaderboard = entries;
+    cachedLiveStatus = isLive;
+    if (activeLbTab === 'weekly' || activeLbTab === 'players') {
+      paintPlayerLeaderboard(entries, isLive, lbPodium, lbList);
+    }
+  });
 }
 
 export function renderTeamsView(
