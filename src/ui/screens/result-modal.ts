@@ -112,7 +112,7 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
     overlayReward.style.display = 'inline-block';
 
     btnOverlayPrimary.className = 'btn btn-success';
-    btnOverlayPrimary.textContent = hasNext ? 'Next Level →' : 'Back to Home';
+    btnOverlayPrimary.textContent = hasNext ? 'Next Level' : 'Back to Home';
     btnOverlaySecondary.textContent = 'Replay';
     btnOverlaySecondary.style.display = '';
   } else {
