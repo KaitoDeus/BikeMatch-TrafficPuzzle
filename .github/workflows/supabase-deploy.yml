@@ -61,6 +61,6 @@ jobs:
             exit 0
           fi
           supabase link --project-ref "$SUPABASE_PROJECT_REF"
-          supabase db push
+          supabase db push --remote --include-all
           supabase functions deploy verify-win --no-verify-jwt=false
           supabase functions deploy verify-receipt --no-verify-jwt=false
