@@ -5,7 +5,7 @@
 - **Bản chơi được (Vercel — Chính):** https://bikematch-trafficpuzzle.vercel.app/
 - **Bản chơi được (GitHub Pages — Dự phòng):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
 - **Mã nguồn (GitHub):** https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle
-- **Hồ sơ nộp bài (`Builder.pdf`):** [submission/](./submission/SUBMISSION_LINKS.md) · **Nhật ký dùng AI:** [AI_LOG.md](./AI_LOG.md) · **Lịch sử:** [HISTORY.md](./HISTORY.md) · **Lộ trình:** [ROADMAP.md](./ROADMAP.md) · **Đóng góp:** [CONTRIBUTING.md](./CONTRIBUTING.md) · **Giấy phép:** [LICENSE](./LICENSE)
+- **Nhật ký dùng AI:** [AI_LOG.md](./AI_LOG.md) · **Lịch sử:** [HISTORY.md](./HISTORY.md) · **Lộ trình:** [ROADMAP.md](./ROADMAP.md) · **Đóng góp:** [CONTRIBUTING.md](./CONTRIBUTING.md) · **Giấy phép:** [LICENSE](./LICENSE)
 
 ---
 
