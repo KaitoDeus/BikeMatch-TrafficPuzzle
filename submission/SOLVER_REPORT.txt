@@ -1,0 +1,12 @@
+﻿
+> bike-match-traffic-puzzle@0.1.0 solve
+> node --experimental-strip-types src/solver/solve.ts
+
+level-1.json: SOLVABLE (minMoves=9, peakDock=3/7, randomWinRate=100.0%) [states=67]
+level-2.json: SOLVABLE (minMoves=15, peakDock=5/7, randomWinRate=1.4%) [states=307]
+level-3.json: SOLVABLE (minMoves=18, peakDock=5/7, randomWinRate=0.4%) [states=235]
+level-4.json: SOLVABLE (minMoves=18, peakDock=5/7, randomWinRate=0.2%) [states=212]
+level-5.json: SOLVABLE (minMoves=24, peakDock=4/7, randomWinRate=4.0%) [states=221]
+level-6.json: SOLVABLE (minMoves=27, peakDock=4/7, randomWinRate=0.0%) [states=633]
+Undo immutability check (1,000 random moves): PASS
+Booster color-triplet invariant (300 states): PASS
