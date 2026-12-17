@@ -49,10 +49,13 @@
 
 ## Giai đoạn 6: Live-Service Backend, Clans Hub, Monetization & CI/CD (Đã hoàn thiện)
 - [x] **Supabase PostgreSQL & Edge Functions:** Schema `001_initial_schema.sql` + tối ưu chuẩn Postgres `002_postgres_best_practices.sql` (8 FK/leaderboard indexes, `(select auth.uid())` RLS, RPC `get_global_leaderboard`), Edge Functions `verify-win` & `verify-receipt` (kèm CORS).
-- [x] **Hybrid Auth & Cloud Sync:** Tự động cấp/refresh JWT phiên Guest (`ensureSupabaseSession`), upsert `player_profiles` → `player_saves`, liên kết Google/Apple trong Profile.
-- [x] **Clans Hub, Remote Levels & Monetization:** Tạo Clan, Xin/Tặng Tim, Weekend Clan Chest, Safe Quick-Chat; Remote CDN levels fallback; Rewarded Ads & IAP (`No Ads`, `Tour Pass`); `capacitor.config.json`.
-- [x] **Kiểm thử & CI/CD:** `npm run test:backend` (8/8 PASS), `.env.example`, tích hợp CI & `.github/workflows/supabase-deploy.yml`.
+- [x] **Hybrid Auth & Cloud Sync:** Tự động cấp/refresh JWT phiên Guest (`ensureSupabaseSession`), upsert `player_profiles` → `player_saves`, liên kết **Google OAuth** trong Profile.
+- [x] **Clans Hub, Remote Levels & Monetization:** Tạo Clan, Xin/Tặng Tim, Weekend Clan Chest, Safe Quick-Chat; Remote CDN levels fallback; Rewarded Ads & IAP (`No Ads`, `Tour Pass` adapter trên Web); `capacitor.config.json`.
+- [x] **Kiểm thử & CI/CD:** `npm run test:backend` (11/11 PASS), `.env.example`, tích hợp CI & `.github/workflows/supabase-deploy.yml`.
 - [x] **Hoàn thiện UX & Progression:** Màn hình chúc mừng `BIKE MATCH!` (2s) kèm pháo hoa 60fps + inline SVG xe, xóa Level Editor, khóa màn chưa vượt qua trong *Vietnam Journey*, giới hạn mũi tên xem skin đã mở ở Home, xóa toast dư thừa ở Dock.
-- [x] **Hoàn thiện cuối trước nộp bài:** Liên kết **Google OAuth** (tự đồng bộ username/avatar, tự xử lý `identity_already_exists`), hộp thoại `Customize Profile` (Change Avatar / Edit Name), Leaderboard Realtime player thật (bỏ nhãn `Live Supabase Players`), Rider Teams dữ liệu thật (`003_seed_clans_and_realtime.sql`), sửa lỗi `Magnet` mở khóa Key Garage ở Màn 6, nâng cấp `Sync Cloud Save` trong Settings, và bộ test `npm run test:backend` (**11/11 PASS**).
-- [x] **Đóng gói hồ sơ nộp bài & Sửa hiển thị Garage:** Xuất bộ hồ sơ chuẩn `Builder.pdf` vào `submission/` (`SUBMISSION_LINKS.md`, `README.md`, `AI_LOG.md`, `SOLVER_REPORT.txt`) và chuyển `renderScooterSkinIcon` sang inline SVG (`?raw`) có namespace gradient ID để 6 mẫu xe trong Bike Collection luôn hiển thị sắc nét.
+- [x] **Hoàn thiện cuối trước nộp bài:** Liên kết **Google OAuth** (tự đồng bộ username/avatar, tự xử lý `identity_already_exists`), hộp thoại `Customize Profile` (Change Avatar / Edit Name), Leaderboard Realtime player thật (bỏ nhãn `Live Supabase Players`), Rider Teams dữ liệu thật (`003_seed_clans_and_realtime.sql`), sửa lỗi `Magnet` mở khóa Key Garage ở Màn 6, nâng cấp `Sync Cloud Save` trong Settings, và chuyển `renderScooterSkinIcon` sang inline SVG (`?raw`) để 6 mẫu xe trong Bike Collection luôn hiển thị sắc nét.
 - [x] **Bộ kiểm thử tự động Vitest & Playwright E2E:** Thêm `vitest` cho `src/core/` (`tests/unit/engine.test.ts`, `tests/unit/solver.test.ts` — 8/8 PASS) và `@playwright/test` E2E cho luồng chơi chính (`tests/e2e/main-flow.spec.ts` — PASS), tích hợp đầy đủ vào `.github/workflows/ci.yml`.
+
+## Giai đoạn 7: Đóng gói Mobile & SDK Thương mại (Sau MVP)
+- [ ] Sinh thư mục native `android/` & `ios/` qua Capacitor, cấu hình build APK/IPA trên Android Studio / Xcode & GitHub Actions.
+- [ ] Gắn SDK **AdMob** (`@capacitor-community/admob`) và **Google Play Billing / Apple StoreKit** (`@revenuecat/purchases-capacitor`) thật thay cho adapter Web.
