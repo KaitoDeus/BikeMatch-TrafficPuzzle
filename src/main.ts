@@ -42,7 +42,7 @@ import {
 import { presentEndResultModal } from './ui/screens/result-modal.ts';
 import { captureOAuthSessionFromUrl, subscribeLeaderboardRealtime } from './services/backend-client.ts';
 import { cancelWinCelebration, showWinCelebration } from './ui/screens/win-celebration.ts';
-import { initProfileModal } from './ui/screens/profile-modal.ts';
+import { initProfileModal, renderAvatarMarkup } from './ui/screens/profile-modal.ts';
 import { initTutorialController, type TutorialController } from './ui/tutorial.ts';
 import { createSettingsController, type SettingsController } from './ui/screens/settings.ts';
 import { renderJourneyView } from './ui/screens/journey.ts';
@@ -345,6 +345,11 @@ function renderHomeScreen(): void {
   homeScooterName.textContent = card.name;
   homeScooterTitle.textContent = card.id === profile.equippedScooter ? 'Equipped' : '';
   homeScooterTitle.style.display = homeScooterTitle.textContent ? '' : 'none';
+
+  const homeAvatarBtn = document.getElementById('btn-open-profile');
+  if (homeAvatarBtn) {
+    homeAvatarBtn.innerHTML = renderAvatarMarkup(profile.avatarUrl, 42);
+  }
 
   homePlayLabel.textContent = `Level ${homeSelectedLevelIndex + 1}`;
 }

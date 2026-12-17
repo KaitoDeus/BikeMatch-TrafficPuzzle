@@ -192,6 +192,7 @@ export async function syncProfileToCloud(profile: PlayerProfile): Promise<SyncRe
           body: JSON.stringify({
             id: profile.userId,
             player_name: profile.playerName,
+            avatar_id: profile.avatarUrl ?? 'guest',
             auth_provider: profile.authProvider,
             coins: profile.coins,
             hearts: profile.hearts,
@@ -342,6 +343,13 @@ export async function captureOAuthSessionFromUrl(profile: PlayerProfile): Promis
       id: string;
       email?: string;
       app_metadata?: { provider?: string; providers?: string[] };
+      user_metadata?: {
+        full_name?: string;
+        name?: string;
+        preferred_username?: string;
+        avatar_url?: string;
+        picture?: string;
+      };
     };
     saveStoredSession({
       access_token: accessToken,
@@ -356,6 +364,20 @@ export async function captureOAuthSessionFromUrl(profile: PlayerProfile): Promis
     }
     if (user.email) {
       profile.linkedEmail = user.email;
+    }
+    const meta = user.user_metadata ?? {};
+    const oauthName = (
+      meta.full_name ||
+      meta.name ||
+      meta.preferred_username ||
+      (user.email ? user.email.split('@')[0] : '')
+    ).trim();
+    if (oauthName) {
+      profile.playerName = oauthName.slice(0, 18);
+    }
+    const oauthAvatar = (meta.avatar_url || meta.picture || '').trim();
+    if (oauthAvatar) {
+      profile.avatarUrl = oauthAvatar;
     }
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
     await syncProfileToCloud(profile);

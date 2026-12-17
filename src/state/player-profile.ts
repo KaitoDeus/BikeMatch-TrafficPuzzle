@@ -119,6 +119,7 @@ export interface PlayerProfile {
   updatedAt: number;
   lastSyncedAt: number | null;
   playerName: string;
+  avatarUrl: string | null;
   coins: number;
   hearts: number;
   maxHearts: number;
@@ -159,6 +160,7 @@ function createDefaultProfile(): PlayerProfile {
     updatedAt: Date.now(),
     lastSyncedAt: null,
     playerName: 'Player One',
+    avatarUrl: null,
     coins: 450,
     hearts: 5,
     maxHearts: 5,
@@ -202,6 +204,7 @@ export function loadProfile(): PlayerProfile {
       userId: typeof parsed.userId === 'string' && parsed.userId.length > 0 ? parsed.userId : def.userId,
       authProvider: parsed.authProvider === 'google' ? 'google' : 'guest',
       linkedEmail: typeof parsed.linkedEmail === 'string' ? parsed.linkedEmail : null,
+      avatarUrl: typeof parsed.avatarUrl === 'string' ? parsed.avatarUrl : null,
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : def.updatedAt,
       lastSyncedAt: typeof parsed.lastSyncedAt === 'number' ? parsed.lastSyncedAt : null,
       boosters: {

@@ -202,3 +202,8 @@
 
 ## 35. Gỡ bỏ Link Facebook, chỉ giữ lại Guest & Link Google
 - Cập nhật `AuthProvider` (`'guest' | 'google'`) trong [player-profile.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/state/player-profile.ts), [backend-client.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/services/backend-client.ts), [profile-modal.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/profile-modal.ts) và [backend-client.test.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/backend/backend-client.test.ts) để chỉ giữ lại Guest Account và Link Google.
+
+## 36. Đồng bộ Tên & Avatar từ Google OAuth + Hộp thoại Edit Name / Change Avatar
+- Thêm `avatarUrl` vào `PlayerProfile` ([player-profile.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/state/player-profile.ts)).
+- Cập nhật `captureOAuthSessionFromUrl` trong [backend-client.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/services/backend-client.ts) tự động lấy `full_name`/`name` và `avatar_url`/`picture` từ Google OAuth `user_metadata` gán vào `playerName` và `avatarUrl`, đồng thời gửi `avatar_id` lên Supabase `player_profiles`.
+- Hiển thị avatar thật ở cả nút Profile góc trên trái màn Home ([main.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/main.ts)) và trong Profile Modal ([profile-modal.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/profile-modal.ts)); khi bấm nút bút chì (`#btn-profile-edit-name`), mở hộp thoại lựa chọn **Change Avatar** (tải ảnh & crop 160×160) hoặc **Edit Name**.

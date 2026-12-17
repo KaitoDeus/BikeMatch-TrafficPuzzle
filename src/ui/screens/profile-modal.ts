@@ -16,6 +16,18 @@ export interface ProfileModalDeps {
   showToast?: (msg: string) => void;
 }
 
+export function renderAvatarMarkup(avatarUrl: string | null, svgSize = 42): string {
+  if (avatarUrl) {
+    return `<img src="${avatarUrl}" alt="Player avatar" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" />`;
+  }
+  return `
+    <svg viewBox="0 0 40 40" width="${svgSize}" height="${svgSize}" aria-hidden="true">
+      <circle cx="20" cy="14" r="6.8" fill="#ffffff" />
+      <path d="M8.5 34c0-6.4 5.2-10.6 11.5-10.6S31.5 27.6 31.5 34z" fill="#ffffff" />
+    </svg>
+  `;
+}
+
 export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
   const modal = document.getElementById('profile-modal') as HTMLDivElement | null;
   const closeBtn = document.getElementById('btn-close-profile-modal') as HTMLButtonElement | null;
@@ -42,6 +54,10 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
     ).length;
 
     if (nameEl) nameEl.textContent = profile.playerName || 'Player One';
+    const modalAvatarBox = modal?.querySelector('.profile-avatar-sq');
+    if (modalAvatarBox) {
+      modalAvatarBox.innerHTML = renderAvatarMarkup(profile.avatarUrl, 64);
+    }
     if (bikeEl) bikeEl.textContent = bike ? bike.name : 'Metro Cub 99';
     if (levelNumEl) levelNumEl.textContent = String(currentLv);
     if (teamEl) teamEl.textContent = team ? team.name.toUpperCase() : 'NO TEAM';
@@ -111,14 +127,94 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
     close();
   });
 
+  const openPencilChoiceDialog = (): void => {
+    document.getElementById('profile-pencil-dialog')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.id = 'profile-pencil-dialog';
+    backdrop.className = 'overlay';
+    backdrop.style.zIndex = '1100';
+    backdrop.innerHTML = `
+      <div class="overlay-card" style="max-width:340px;">
+        <h2 style="margin-bottom:6px;">Customize Profile</h2>
+        <p style="margin-bottom:14px;">Choose what you would like to update:</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="btn-choice-change-avatar" class="btn btn-primary" type="button">Change Avatar</button>
+          <button id="btn-choice-edit-name" class="btn btn-success" type="button">Edit Name</button>
+          <button id="btn-choice-cancel" class="btn btn-secondary" type="button">Cancel</button>
+        </div>
+        <input id="profile-avatar-file-input" type="file" accept="image/*" style="display:none;" />
+      </div>
+    `;
+
+    const closeDialog = (): void => {
+      backdrop.remove();
+    };
+
+    backdrop.addEventListener('click', (ev) => {
+      if (ev.target === backdrop) {
+        deps.sfx.playUiClick();
+        closeDialog();
+      }
+    });
+
+    backdrop.querySelector('#btn-choice-cancel')?.addEventListener('click', () => {
+      deps.sfx.playUiClick();
+      closeDialog();
+    });
+
+    backdrop.querySelector('#btn-choice-edit-name')?.addEventListener('click', () => {
+      deps.sfx.playUiClick();
+      closeDialog();
+      const next = window.prompt('Enter your rider name:', deps.profile.playerName || 'Player One');
+      if (next !== null && next.trim()) {
+        deps.profile.playerName = next.trim().slice(0, 18);
+        deps.persistAndSyncProfile();
+        syncFields();
+        deps.showToast?.('Player name updated!');
+      }
+    });
+
+    const fileInput = backdrop.querySelector('#profile-avatar-file-input') as HTMLInputElement | null;
+    backdrop.querySelector('#btn-choice-change-avatar')?.addEventListener('click', () => {
+      deps.sfx.playUiClick();
+      fileInput?.click();
+    });
+
+    fileInput?.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 160;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            deps.profile.avatarUrl = canvas.toDataURL('image/jpeg', 0.85);
+            deps.persistAndSyncProfile();
+            syncFields();
+            deps.showToast?.('Avatar updated!');
+          }
+          closeDialog();
+        };
+        img.src = String(reader.result ?? '');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.body.appendChild(backdrop);
+  };
+
   editNameBtn?.addEventListener('click', () => {
     deps.sfx.playUiClick();
-    const next = window.prompt('Enter your rider name:', deps.profile.playerName || 'Player One');
-    if (next !== null && next.trim()) {
-      deps.profile.playerName = next.trim().slice(0, 18);
-      deps.persistAndSyncProfile();
-      syncFields();
-    }
+    openPencilChoiceDialog();
   });
 
   modal?.addEventListener('click', (e) => {
