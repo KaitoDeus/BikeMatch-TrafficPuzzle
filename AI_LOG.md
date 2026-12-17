@@ -229,3 +229,6 @@
 - Cài đặt `vitest` & `@playwright/test`, tạo [vitest.config.ts](file:///d:/.BikeMatch-TrafficPuzzle/vitest.config.ts) và [playwright.config.ts](file:///d:/.BikeMatch-TrafficPuzzle/playwright.config.ts).
 - Viết [engine.test.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/unit/engine.test.ts) & [solver.test.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/unit/solver.test.ts) (8/8 PASS), và [main-flow.spec.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/e2e/main-flow.spec.ts) (E2E Chromium PASS).
 - Tích hợp `npm run test:unit` và `npm run test:e2e` vào [.github/workflows/ci.yml](file:///d:/.BikeMatch-TrafficPuzzle/.github/workflows/ci.yml).
+
+## 42. Sửa lỗi TypeScript `ts(2591)` cho `process` trong `playwright.config.ts`
+- Thêm `import process from 'node:process';` vào [playwright.config.ts](file:///d:/.BikeMatch-TrafficPuzzle/playwright.config.ts) để tương thích cấu hình TypeScript của dự án mà không phải bật `types: ["node"]` cho bundle trình duyệt; xác minh lại `npm run build` (**PASS**) và `npm run test:e2e` (**1/1 PASS**).
