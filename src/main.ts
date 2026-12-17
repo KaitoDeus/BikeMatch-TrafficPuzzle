@@ -373,20 +373,26 @@ function renderJourneyScreen(): void {
 
 let unsubscribeLeaderboardRt: (() => void) | null = null;
 
+function ensureSocialRealtime(): void {
+  if (unsubscribeLeaderboardRt) return;
+  unsubscribeLeaderboardRt = subscribeLeaderboardRealtime(() => {
+    if (activeScreen === 'leaderboard') {
+      renderLeaderboardView(profile, activeLbTab, lbPodium, lbList);
+    } else if (activeScreen === 'teams') {
+      renderTeams();
+    }
+  });
+}
+
 function renderLeaderboard(): void {
   renderLeaderboardView(profile, activeLbTab, lbPodium, lbList);
-  if (!unsubscribeLeaderboardRt) {
-    unsubscribeLeaderboardRt = subscribeLeaderboardRealtime(() => {
-      if (activeScreen === 'leaderboard') {
-        renderLeaderboardView(profile, activeLbTab, lbPodium, lbList);
-      }
-    });
-  }
+  ensureSocialRealtime();
 }
 
 let teamsSearchQuery = '';
 
 function renderTeams(): void {
+  ensureSocialRealtime();
   renderTeamsView(
     profile,
     sfx,

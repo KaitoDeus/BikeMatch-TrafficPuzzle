@@ -22,6 +22,7 @@ Object.defineProperty(globalThis, 'window', {
 
 import {
   ensureSupabaseSession,
+  fetchClansFromDatabase,
   fetchGlobalLeaderboard,
   linkAccountProvider,
   resolveProfileConflict,
@@ -125,5 +126,15 @@ describe('Backend Client & Monetization', () => {
     const g = await linkAccountProvider(profile, 'google');
     assert.equal(g.ok, true);
     assert.equal(profile.authProvider, 'google');
+  });
+
+  it('fetchClansFromDatabase returns real member counts without inflated fake numbers', async () => {
+    const profile = makeProfile({ teamId: 'saigon-scooters', score: 12 });
+    const clans = await fetchClansFromDatabase(profile);
+    assert.ok(clans.length >= 6);
+    const joined = clans.find((c) => c.id === 'saigon-scooters');
+    const other = clans.find((c) => c.id === 'hanoi-riders');
+    assert.equal(joined?.memberCount, 1);
+    assert.equal(other?.memberCount, 0);
   });
 });

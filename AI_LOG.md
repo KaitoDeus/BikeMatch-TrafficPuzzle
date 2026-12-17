@@ -215,3 +215,8 @@
 ## 38. Sửa lỗi Màn 6 (`No Valid Exits!` khi dùng Magnet hút xe giữ Chìa Khóa)
 - **Nguyên nhân:** Trong [engine.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/core/engine.ts) (`useMagnet`), khi người chơi dùng booster **Magnet** hút bộ 3 màu cam (bao gồm xe `b5` mang `hasKey: true` ở Màn 6), hàm chỉ xóa xe khỏi bàn mà chưa mở khóa `g.lockedByKey = false` cho hầm xe `g2`, khiến hầm bị khóa vĩnh viễn dù bàn đã trống (`No Valid Exits!`). Đồng thời vòng lặp spawn trong `useMagnet` cũng thiếu kiểm tra `g.lockedByKey`.
 - **Giải pháp:** Mở khóa `g.lockedByKey = false` khi `removedBoardBikes.some((b) => b.hasKey)` và kiểm tra `if (g.lockedByKey || g.queue.length === 0) continue;` trong `useMagnet`.
+
+## 39. Xóa nhãn Live Supabase & Đồng bộ Leaderboard / Rider Teams theo dữ liệu thật Realtime
+- Tạo migration [003_seed_clans_and_realtime.sql](file:///d:/.BikeMatch-TrafficPuzzle/supabase/migrations/003_seed_clans_and_realtime.sql): seed 6 Clan Việt Nam vào `public.clans`, thêm RPC `public.get_clans_leaderboard()` đếm số thành viên thật (`clan_members`) & tổng điểm thật (`player_profiles`), và bật `supabase_realtime` cho `player_profiles`, `clans`, `clan_members`, `clan_heart_requests`.
+- Bổ sung `fetchClansFromDatabase`, `joinClanInDatabase`, `createClanInDatabase` và mở rộng `subscribeLeaderboardRealtime` theo dõi cả 4 bảng trong [backend-client.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/services/backend-client.ts).
+- Xóa dòng trạng thái `Live Supabase Players` khỏi [social.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/social.ts) và nối cả **Leaderboard (Teams)** lẫn **Rider Teams** với dữ liệu thật & cập nhật Realtime ([main.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/main.ts)).
