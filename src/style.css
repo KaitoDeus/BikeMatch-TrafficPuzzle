@@ -2,6 +2,7 @@
 @import "./ui/tokens.css";
 @import "./styles/level-editor.css";
 @import "./styles/tutorial.css";
+@import "./styles/win-celebration.css";
 
 @theme {
   --font-sans: 'Fredoka', system-ui, -apple-system, sans-serif;

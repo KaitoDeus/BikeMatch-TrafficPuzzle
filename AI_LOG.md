@@ -181,3 +181,9 @@
   - Thêm script `"test:backend": "node --test --experimental-strip-types tests/backend/*.test.ts"` vào `package.json`.
   - Tạo [backend-client.test.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/backend/backend-client.test.ts) (kiểm tra `resolveProfileConflict`, `syncProfileToCloud`, `verifyLevelWinWithServer`, `ensureSupabaseSession`, `purchaseIapProduct`) và [supabase-schema.test.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/backend/supabase-schema.test.ts) (kiểm tra 10 bảng/view, 8 index FK, `(select auth.uid())` RLS, RPC `get_global_leaderboard`, và kiểm tra `auth.getUser()` + `401` trong Edge Functions).
   - Tích hợp `npm run test:backend` vào [.github/workflows/ci.yml](file:///d:/.BikeMatch-TrafficPuzzle/.github/workflows/ci.yml) và tạo [.github/workflows/supabase-deploy.yml](file:///d:/.BikeMatch-TrafficPuzzle/.github/workflows/supabase-deploy.yml) để tự động chạy test + `supabase db push` + deploy Edge Functions khi push lên `main` (nếu đã cấu hình Secrets).
+
+## 32. Màn hình chúc mừng `BIKE MATCH!` (5 giây) & Pháo hoa hoàn thành màn
+- **Vấn đề:** Khi hoàn thành màn chơi, popup nhận Coin hiện lên ngay sau `460ms` khiến người chơi chưa kịp cảm nhận khoảnh khắc tất cả các xe đã hợp nhau và pháo hoa chỉ lướt qua phía sau.
+- **Giải pháp:**
+  - Tạo [win-celebration.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/win-celebration.ts) và [win-celebration.css](file:///d:/.BikeMatch-TrafficPuzzle/src/styles/win-celebration.css) hiển thị overlay **`BIKE MATCH!`** (`ALL BIKES MATCHED!`), dải 6 mẫu xe màu sắc đồng bộ, tia sáng sunburst xoay, thanh tiến trình 5 giây và canvas pháo hoa nhiều đợt (`rockets` + `particles` 60fps).
+  - Tích hợp vào `scheduleEndModal` & `clearPendingModal` trong [main.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/main.ts) và thêm `skipWinSound` vào [result-modal.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/result-modal.ts) để sau đúng 5 giây mới mở popup nhận Coin và nút Next Level.

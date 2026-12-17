@@ -18,6 +18,7 @@ export interface EndModalRenderDeps {
   extraSlotCoinCost: number;
   sfx: SoundEffects;
   isScooterUnlocked: (unlockLevelIndex: number) => boolean;
+  skipWinSound?: boolean;
   onNextLevelSelected: (nextIndex: number) => void;
   onWinFireworks?: () => void;
   persistAndSyncProfile: () => void;
@@ -91,7 +92,9 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
       );
     }
     void syncProfileToCloud(profile);
-    sfx.playWin();
+    if (!deps.skipWinSound) {
+      sfx.playWin();
+    }
     onWinFireworks?.();
 
     const hasNext = currentLevelIndex + 1 < levelFiles.length;

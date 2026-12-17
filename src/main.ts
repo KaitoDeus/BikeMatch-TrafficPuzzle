@@ -40,6 +40,7 @@ import {
   type ScreenId,
 } from './ui/navigation.ts';
 import { presentEndResultModal } from './ui/screens/result-modal.ts';
+import { cancelWinCelebration, showWinCelebration } from './ui/screens/win-celebration.ts';
 import { initProfileModal } from './ui/screens/profile-modal.ts';
 import { initLevelEditor } from './ui/screens/level-editor.ts';
 import { initTutorialController, type TutorialController } from './ui/tutorial.ts';
@@ -413,6 +414,7 @@ function clearPendingModal(): void {
     window.clearTimeout(modalTimeoutId);
     modalTimeoutId = null;
   }
+  cancelWinCelebration();
   overlay.classList.add('hidden');
   if (!settingsCtrl?.isOpen()) {
     setScreensInert(false);
@@ -491,30 +493,48 @@ function consumeBoosterOrCoins(kind: BoosterKind, fallbackCoinCost: number): boo
 
 function scheduleEndModal(finalState: GameState): void {
   clearPendingModal();
-  const delayMs = finalState.status === 'won' ? 460 : 340;
+  const delayMs = finalState.status === 'won' ? 350 : 340;
 
   modalTimeoutId = window.setTimeout(() => {
     modalTimeoutId = null;
     if (!state || state.status === 'playing') return;
 
-    presentEndResultModal({
-      finalState: state,
-      profile,
-      levelFiles,
-      currentLevelIndex,
-      undoStackLength: undoStack.length,
-      extraSlotCoinCost: EXTRA_SLOT_COIN_COST,
-      sfx,
-      isScooterUnlocked,
-      onNextLevelSelected: (nextIndex) => {
-        homeSelectedLevelIndex = nextIndex;
-      },
-      onWinFireworks: () => {
-        view.spawnWinFireworks();
-      },
-      persistAndSyncProfile,
-      setScreensInert,
-    });
+    const openResult = (skipWinSound = false): void => {
+      if (!state || state.status === 'playing') return;
+      presentEndResultModal({
+        finalState: state,
+        profile,
+        levelFiles,
+        currentLevelIndex,
+        undoStackLength: undoStack.length,
+        extraSlotCoinCost: EXTRA_SLOT_COIN_COST,
+        sfx,
+        isScooterUnlocked,
+        skipWinSound,
+        onNextLevelSelected: (nextIndex) => {
+          homeSelectedLevelIndex = nextIndex;
+        },
+        onWinFireworks: () => {
+          view.spawnWinFireworks();
+        },
+        persistAndSyncProfile,
+        setScreensInert,
+      });
+    };
+
+    if (state.status === 'won') {
+      view.spawnWinFireworks();
+      sfx.playWin();
+      showWinCelebration({
+        levelNumber: currentLevelIndex + 1,
+        moves: state.moves,
+        durationMs: 2000,
+        onComplete: () => openResult(true),
+      });
+      return;
+    }
+
+    openResult(false);
   }, delayMs);
 }
 
