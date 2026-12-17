@@ -42,7 +42,6 @@ import {
 import { presentEndResultModal } from './ui/screens/result-modal.ts';
 import { cancelWinCelebration, showWinCelebration } from './ui/screens/win-celebration.ts';
 import { initProfileModal } from './ui/screens/profile-modal.ts';
-import { initLevelEditor } from './ui/screens/level-editor.ts';
 import { initTutorialController, type TutorialController } from './ui/tutorial.ts';
 import { createSettingsController, type SettingsController } from './ui/screens/settings.ts';
 import { renderJourneyView } from './ui/screens/journey.ts';
@@ -321,19 +320,29 @@ function isScooterUnlocked(unlockLevelIndex: number): boolean {
   return checkScooterUnlocked(profile, unlockLevelIndex);
 }
 
+function getUnlockedHomeBikeIndices(): number[] {
+  const indices = SCOOTER_COLLECTION.map((c, idx) =>
+    c.unlockLevelIndex === 0 || isScooterUnlocked(c.unlockLevelIndex) ? idx : -1
+  ).filter((idx) => idx >= 0);
+  return indices.length > 0 ? indices : [0];
+}
+
 function renderHomeScreen(): void {
+  const unlockedIndices = getUnlockedHomeBikeIndices();
+  if (!unlockedIndices.includes(homeCarouselIndex)) {
+    homeCarouselIndex = unlockedIndices[0];
+  }
+
   const card = SCOOTER_COLLECTION[homeCarouselIndex] ?? SCOOTER_COLLECTION[0];
-  const unlocked = isScooterUnlocked(card.unlockLevelIndex);
+  const canCycle = unlockedIndices.length > 1;
+  btnPrevScooter.disabled = !canCycle;
+  btnNextScooter.disabled = !canCycle;
+  btnPrevScooter.style.visibility = canCycle ? 'visible' : 'hidden';
+  btnNextScooter.style.visibility = canCycle ? 'visible' : 'hidden';
 
   homeBike3D.setBikeSpec(card.id, card.id === 'purple');
-  homeScooterName.innerHTML = unlocked
-    ? card.name
-    : `<span class="inline-icon-row">${renderIcon('lock', 14)}<span>${card.name}</span></span>`;
-  homeScooterTitle.textContent = unlocked
-    ? card.id === profile.equippedScooter
-      ? 'Equipped'
-      : ''
-    : `Unlock at Level ${card.unlockLevelIndex + 1}`;
+  homeScooterName.textContent = card.name;
+  homeScooterTitle.textContent = card.id === profile.equippedScooter ? 'Equipped' : '';
   homeScooterTitle.style.display = homeScooterTitle.textContent ? '' : 'none';
 
   homePlayLabel.textContent = `Level ${homeSelectedLevelIndex + 1}`;
@@ -574,24 +583,6 @@ async function startLevelByIndex(index: number, openGameplay = true): Promise<vo
   syncGameplayHud();
 }
 
-function startCustomLevel(levelData: LevelData): void {
-  clearPendingModal();
-  btnUndo.classList.remove('pulse-attention');
-
-  currentLevelData = levelData;
-  state = createInitialState(levelData);
-  undoStack = [];
-  levelHearts = MAX_LEVEL_HEARTS;
-  levelRemainingSec = LEVEL_TIME_LIMIT_SEC;
-  startLevelTimer();
-
-  switchScreen('gameplay');
-  view.setState(state, true);
-  requestAnimationFrame(() => view.refreshSize());
-  setStatusLine(levelData.description ?? 'Custom level loaded!');
-  syncGameplayHud();
-}
-
 function restartCurrentLevel(): void {
   if (!currentLevelData) return;
   sfx.playUiClick();
@@ -795,27 +786,28 @@ function bindEvents(): void {
   });
 
   btnPrevScooter.addEventListener('click', () => {
+    const unlockedIndices = getUnlockedHomeBikeIndices();
+    if (unlockedIndices.length <= 1) return;
     sfx.unlockFromGesture();
     sfx.playUiClick();
-    homeCarouselIndex =
-      (homeCarouselIndex - 1 + SCOOTER_COLLECTION.length) % SCOOTER_COLLECTION.length;
+    const pos = Math.max(0, unlockedIndices.indexOf(homeCarouselIndex));
+    homeCarouselIndex = unlockedIndices[(pos - 1 + unlockedIndices.length) % unlockedIndices.length];
     const card = SCOOTER_COLLECTION[homeCarouselIndex];
-    if (isScooterUnlocked(card.unlockLevelIndex)) {
-      profile.equippedScooter = card.id;
-      saveProfile(profile);
-    }
+    profile.equippedScooter = card.id;
+    saveProfile(profile);
     renderHomeScreen();
   });
 
   btnNextScooter.addEventListener('click', () => {
+    const unlockedIndices = getUnlockedHomeBikeIndices();
+    if (unlockedIndices.length <= 1) return;
     sfx.unlockFromGesture();
     sfx.playUiClick();
-    homeCarouselIndex = (homeCarouselIndex + 1) % SCOOTER_COLLECTION.length;
+    const pos = Math.max(0, unlockedIndices.indexOf(homeCarouselIndex));
+    homeCarouselIndex = unlockedIndices[(pos + 1) % unlockedIndices.length];
     const card = SCOOTER_COLLECTION[homeCarouselIndex];
-    if (isScooterUnlocked(card.unlockLevelIndex)) {
-      profile.equippedScooter = card.id;
-      saveProfile(profile);
-    }
+    profile.equippedScooter = card.id;
+    saveProfile(profile);
     renderHomeScreen();
   });
 
@@ -1086,21 +1078,11 @@ async function init(): Promise<void> {
     profileModal.open();
   });
 
-  const levelEditor = initLevelEditor({
-    sfx,
-    showToast,
-    setScreensInert,
-    onPlaytestLevel: (customLevel) => startCustomLevel(customLevel),
-  });
   tutorialCtrl = initTutorialController({
     profile,
     sfx,
     sprites,
     persistProfile: () => saveProfile(profile),
-  });
-  document.getElementById('btn-open-editor')?.addEventListener('click', () => {
-    sfx.playUiClick();
-    levelEditor.open();
   });
 
   bindEvents();

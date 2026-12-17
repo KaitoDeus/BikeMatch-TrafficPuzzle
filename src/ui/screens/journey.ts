@@ -52,17 +52,18 @@ export function renderJourneyView(deps: JourneyRenderDeps): void {
       bgLabel: meta?.bgLabel ?? fallbackStop.bgLabel,
     };
     const cleared = profile.clearedFiles.includes(file);
+    const unlocked = idx === 0 || cleared || profile.clearedFiles.includes(levelFiles[idx - 1]);
     const isCurrent = idx === homeSelectedLevelIndex;
     const isUsingBg = (profile.homeBackdrop || 'hanoi') === stop.bgTheme;
 
     const card = document.createElement('div');
-    card.className = `journey-stop-card${cleared ? ' is-cleared' : isCurrent ? ' is-current' : ''}`;
+    card.className = `journey-stop-card${cleared ? ' is-cleared' : !unlocked ? ' is-locked' : isCurrent ? ' is-current' : ''}`;
     card.innerHTML = `
       <div class="journey-stop-left">
-        <span class="journey-num-badge">${cleared ? renderIcon('check', 16) : idx + 1}</span>
+        <span class="journey-num-badge">${cleared ? renderIcon('check', 16) : unlocked ? idx + 1 : renderIcon('lock', 15)}</span>
         <div>
           <div class="journey-city-name">Level ${idx + 1} · ${stop.city}</div>
-          <div class="journey-city-sub">${stop.subtitle}</div>
+          <div class="journey-city-sub">${unlocked ? stop.subtitle : `Clear Level ${idx} to unlock`}</div>
         </div>
       </div>
       <div class="journey-stop-actions">
@@ -73,10 +74,17 @@ export function renderJourneyView(deps: JourneyRenderDeps): void {
               </button>`
             : ''
         }
-        <button class="btn btn-sm ${cleared ? 'btn-success' : 'btn-primary'}" data-play-stop type="button">
-          ${renderIcon('play', 14)}
-          <span>${cleared ? 'Replay' : 'Play'}</span>
-        </button>
+        ${
+          unlocked
+            ? `<button class="btn btn-sm ${cleared ? 'btn-success' : 'btn-primary'}" data-play-stop type="button">
+                ${renderIcon('play', 14)}
+                <span>${cleared ? 'Replay' : 'Play'}</span>
+              </button>`
+            : `<button class="btn btn-sm btn-secondary" type="button" disabled>
+                ${renderIcon('lock', 14)}
+                <span>Locked</span>
+              </button>`
+        }
       </div>
     `;
 
@@ -95,6 +103,11 @@ export function renderJourneyView(deps: JourneyRenderDeps): void {
 
     card.addEventListener('click', () => {
       sfx.unlockFromGesture();
+      if (!unlocked) {
+        sfx.playBlocked();
+        showToast(`Clear Level ${idx} first to unlock Level ${idx + 1}!`);
+        return;
+      }
       sfx.playUiClick();
       onSelectLevel(idx);
     });

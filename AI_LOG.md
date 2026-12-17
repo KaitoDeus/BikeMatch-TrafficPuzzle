@@ -187,3 +187,9 @@
 - **Giải pháp:**
   - Tạo [win-celebration.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/win-celebration.ts) và [win-celebration.css](file:///d:/.BikeMatch-TrafficPuzzle/src/styles/win-celebration.css) hiển thị overlay **`BIKE MATCH!`** (`ALL BIKES MATCHED!`), dải 6 mẫu xe màu sắc đồng bộ, tia sáng sunburst xoay, thanh tiến trình 5 giây và canvas pháo hoa nhiều đợt (`rockets` + `particles` 60fps).
   - Tích hợp vào `scheduleEndModal` & `clearPendingModal` trong [main.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/main.ts) và thêm `skipWinSound` vào [result-modal.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/result-modal.ts) để sau đúng 5 giây mới mở popup nhận Coin và nút Next Level.
+
+## 33. Xóa Level Editor, Khóa màn chưa vượt qua & Giới hạn mũi tên xem Skin
+- **Thay đổi:**
+  - Xóa hoàn toàn nút mở Level Editor (`#btn-open-editor`), `#level-editor-modal` trong `index.html`, module `src/ui/screens/level-editor.ts` và `src/styles/level-editor.css`.
+  - Cập nhật [journey.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/journey.ts): chỉ mở khóa Màn 1 (`idx === 0`) và các màn có màn liền trước nằm trong `profile.clearedFiles`; các màn chưa mở hiển thị biểu tượng khóa (`Locked`) và chặn bấm chơi.
+  - Cập nhật [main.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/main.ts): mũi tên chuyển xe ở màn Home (`#btn-prev-scooter`, `#btn-next-scooter`) chỉ duyệt qua các skin đã mở khóa và ẩn khi chỉ có 1 skin khả dụng.
