@@ -1,18 +1,18 @@
 import type { BikeColor } from '../core/types.ts';
-import showcaseBlueUrl from '../assets/bikes/showcase-blue.svg';
-import showcaseRedUrl from '../assets/bikes/showcase-red.svg';
-import showcaseGreenUrl from '../assets/bikes/showcase-green.svg';
-import showcaseYellowUrl from '../assets/bikes/showcase-yellow.svg';
-import showcasePurpleUrl from '../assets/bikes/showcase-purple.svg';
-import showcaseOrangeUrl from '../assets/bikes/showcase-orange.svg';
+import showcaseBlueRaw from '../assets/bikes/showcase-blue.svg?raw';
+import showcaseRedRaw from '../assets/bikes/showcase-red.svg?raw';
+import showcaseGreenRaw from '../assets/bikes/showcase-green.svg?raw';
+import showcaseYellowRaw from '../assets/bikes/showcase-yellow.svg?raw';
+import showcasePurpleRaw from '../assets/bikes/showcase-purple.svg?raw';
+import showcaseOrangeRaw from '../assets/bikes/showcase-orange.svg?raw';
 
-const GARAGE_BIKE_URLS: Record<BikeColor, string> = {
-  blue: showcaseBlueUrl,
-  red: showcaseRedUrl,
-  green: showcaseGreenUrl,
-  yellow: showcaseYellowUrl,
-  purple: showcasePurpleUrl,
-  orange: showcaseOrangeUrl,
+const GARAGE_BIKE_RAW: Record<BikeColor, string> = {
+  blue: showcaseBlueRaw,
+  red: showcaseRedRaw,
+  green: showcaseGreenRaw,
+  yellow: showcaseYellowRaw,
+  purple: showcasePurpleRaw,
+  orange: showcaseOrangeRaw,
 };
 
 export type UiIconName =
@@ -194,6 +194,16 @@ export function hydrateStaticIcons(root: ParentNode = document): void {
 }
 
 export function renderScooterSkinIcon(color: BikeColor, size = 64): string {
-  const src = GARAGE_BIKE_URLS[color] ?? GARAGE_BIKE_URLS.blue;
-  return `<img src="${src}" alt="${color} bike" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;display:block;" draggable="false" />`;
+  const raw = GARAGE_BIKE_RAW[color] ?? GARAGE_BIKE_RAW.blue;
+  // Namespace gradient/filter IDs per color so multiple inline SVGs never collide,
+  // and render inline directly so the preview never depends on external image loads.
+  const namespaced = raw
+    .replace(/\bid="([^"]+)"/g, `id="${color}_$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#${color}_$1)`)
+    .replace(
+      /<svg\b([^>]*)>/,
+      `<svg$1 width="${size}" height="${size}" style="width:${size}px;height:${size}px;display:block;object-fit:contain;" aria-hidden="true">`
+    )
+    .replace(/width="512"\s+height="440"\s+(width=")/, '$1');
+  return namespaced;
 }
