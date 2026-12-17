@@ -20,9 +20,9 @@ Chọn **Car Match – Traffic Puzzle** (biến thể **Bike Match**). Cơ chế
   - **Dữ liệu màn tách 100% khỏi code & In-browser Level Editor:** 6 màn (`level-1.json` .. `level-6.json`) khai báo trong `public/levels/manifest.json`; tích hợp sẵn trình tạo màn trên trình duyệt kiểm chứng trực tiếp bằng Solver và xuất JSON.
   - **Công cụ kiểm màn (`npm run solve`):** Tự động kiểm tra toàn bộ màn có giải được (`SOLVABLE`), đo số bước tối thiểu (`minMoves`), đỉnh khay (`peakDock`), tỷ lệ thắng ngẫu nhiên (`randomWinRate`), cùng 1.000 bước kiểm tra bất biến Undo và 300 trạng thái Booster.
   - **Giao diện, Isometric & 3D Garage:** Bộ xe Isometric đồng bộ hướng + vệt khói ống xả, nền nhựa đường procedural + ô trống đa dạng, 6 nền địa danh Việt Nam riêng biệt (Hà Nội, Đà Nẵng, Huế, Nha Trang – Tháp Trầm Hương, TP.HCM, Phú Quốc), Garage 3D Three.js gồm 6 mẫu xe sơn bóng PBR, Popup Tutorial dạng video loop (`Basics` / `Rules` / `Boosters` / `Obstacles`), hệ thống Profile, Shop, Bảng xếp hạng, Đội nhóm (tìm kiếm + khóa Level 6), Streak Race, Cài đặt âm lượng & thông báo đồng bộ trình duyệt, cùng CI/CD + Auto-PR Bot trên GitHub Actions.
+  - **Backend Supabase, Cloud Save, Clans Hub & Kiểm thử Backend:** Kiến trúc Hybrid Local-First + Supabase PostgreSQL (`001_initial_schema.sql`, `002_postgres_best_practices.sql` tối ưu FK indexes & `(select auth.uid())` RLS), tự động cấp JWT Anonymous Guest + liên kết Google/Apple trong Profile, Edge Functions (`verify-win`, `verify-receipt` kèm CORS), Clans Hub (Tạo Clan, Xin/Tặng Tim, Weekend Clan Chest, Safe Quick-Chat), tải màn từ Remote CDN (`VITE_REMOTE_LEVELS_URL`), Rewarded Ads / IAP, cấu hình `capacitor.config.json`, cùng bộ test tự động `npm run test:backend` (8/8 PASS) và workflow tự động deploy Supabase (`.github/workflows/supabase-deploy.yml`).
 - **Chưa làm được:**
-  - Bảng xếp hạng và Đội nhóm hiện lưu cục bộ (`localStorage`) kết hợp đối thủ mô phỏng, chưa nối backend thời gian thực.
-  - Chưa đóng gói APK/IPA qua Capacitor và chưa có bộ test E2E Playwright.
+  - Chưa build file APK/IPA nhị phân trên Android Studio/Xcode và chưa cấu hình khóa OAuth Google/Apple production trên Store.
 
 ### 3. Màn 5 khó hơn màn 1 ở chỗ nào? Bạn tăng độ khó bằng cách nào?
 Mỗi màn tập trung dạy đúng một yếu tố mới và được kiểm chứng trực tiếp qua `npm run solve`:
@@ -53,6 +53,7 @@ npm install        # Cài đặt thư viện
 npm run dev        # Chạy bản dev tại http://localhost:5173
 npm run build      # Kiểm tra TypeScript (tsc) & đóng gói production vào dist/
 npm run solve      # Chạy Solver kiểm tra toàn bộ màn + bất biến Undo & Booster
+npm run test:backend # Chạy bộ kiểm thử tự động Backend, IAP & Supabase Schema/RLS
 ```
 
 ---

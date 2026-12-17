@@ -64,3 +64,8 @@
   - `level-6.json`: `SOLVABLE` (`minMoves=27, peakDock=3/7, randomWinRate=2.6%, states=837`)
   - Kiểm thử bất biến Undo (1.000 bước ngẫu nhiên): **PASS**
   - Kiểm thử bất biến Booster màu bộ 3 (300 trạng thái): **PASS**
+
+## Giai đoạn 6: Nâng cấp Backend Supabase, Kiểm thử Tự động & Playtest
+- Hoàn thiện kiến trúc Hybrid Local-First + Supabase Cloud (`src/services/backend-client.ts`, `src/services/monetization.ts`, `supabase/migrations/001..002`, `supabase/functions/verify-win` & `verify-receipt`).
+- Bổ sung bộ kiểm thử tự động `npm run test:backend` (`8/8` tests PASS) và workflow CI/CD `.github/workflows/supabase-deploy.yml` + `.env.example`.
+- Thực hiện Playtest trình duyệt thực tế tại `http://127.0.0.1:4173/`: xác nhận Anonymous JWT Auth & upsert `player_profiles`/`player_saves` hoạt động thật, phát hiện và sửa lỗi CORS header trên Edge Functions + thêm trạng thái `Syncing…` ở Profile.

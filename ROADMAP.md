@@ -46,3 +46,9 @@
   - **Rewarded Video Ads** (AdMob / H5 Games Ads): xem để nhận +1 Tim, mở ô Dock thứ 8, hoặc x2 Coin thắng màn.
   - **IAP** (Google Play / App Store / Stripe + server receipt verification): *Starter City Bundle*, *Coin Packs*, *No Ads*, *Vietnam Tour Pass*.
 - **Đóng gói Mobile App (Capacitor):** Build APK/AAB & iOS kèm Push Notifications gốc.
+
+## Giai đoạn 6: Live-Service Backend, Clans Hub, Monetization & CI/CD (Đã hoàn thiện)
+- [x] **Supabase PostgreSQL & Edge Functions:** Schema `001_initial_schema.sql` + tối ưu chuẩn Postgres `002_postgres_best_practices.sql` (8 FK/leaderboard indexes, `(select auth.uid())` RLS, RPC `get_global_leaderboard`), Edge Functions `verify-win` & `verify-receipt` (kèm CORS).
+- [x] **Hybrid Auth & Cloud Sync:** Tự động cấp/refresh JWT phiên Guest (`ensureSupabaseSession`), upsert `player_profiles` → `player_saves`, liên kết Google/Apple trong Profile.
+- [x] **Clans Hub, Remote Levels & Monetization:** Tạo Clan, Xin/Tặng Tim, Weekend Clan Chest, Safe Quick-Chat; Remote CDN levels fallback; Rewarded Ads & IAP (`No Ads`, `Tour Pass`); `capacitor.config.json`.
+- [x] **Kiểm thử & CI/CD:** `npm run test:backend` (8/8 PASS), `.env.example`, tích hợp CI & `.github/workflows/supabase-deploy.yml`.
