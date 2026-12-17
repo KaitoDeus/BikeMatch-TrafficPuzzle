@@ -4,6 +4,7 @@ import {
   requestNotificationPermission,
   scheduleHeartFullNotification,
 } from '../../io/notifications.ts';
+import { syncProfileToCloud } from '../../services/backend-client.ts';
 import type { PlayerProfile } from '../../state/player-profile.ts';
 import { renderIcon } from '../icons.ts';
 
@@ -18,7 +19,7 @@ export interface SettingsControllerDeps {
   showToast: (msg: string) => void;
   onRestart: () => void;
   onQuitToHome: () => void;
-  onEditName: () => void;
+  onSaveProgress?: () => void;
   onReplayTutorial?: () => void;
 }
 
@@ -41,7 +42,6 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
   const btnSettingsTerms = document.getElementById('btn-settings-terms') as HTMLButtonElement;
   const btnSettingsPrivacy = document.getElementById('btn-settings-privacy') as HTMLButtonElement;
   const btnSettingsProgress = document.getElementById('btn-settings-progress') as HTMLButtonElement;
-  const btnEditName = document.getElementById('btn-edit-name') as HTMLButtonElement;
   const btnReplayTutorial = document.getElementById('btn-replay-tutorial') as HTMLButtonElement | null;
   const sliderSfxVolume = document.getElementById('slider-sfx-volume') as HTMLInputElement;
   const labelSfxVolume = document.getElementById('label-sfx-volume') as HTMLSpanElement;
@@ -100,6 +100,10 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
     labelMusicVolume.textContent = `${musPct}%`;
     sliderGpMusicVolume.value = String(musPct);
     labelGpMusicVolume.textContent = `${musPct}%`;
+
+    const isGoogle = deps.profile.authProvider === 'google';
+    const progressText = isGoogle ? 'Google Cloud · Sync Now' : 'Sync Cloud Save';
+    btnSettingsProgress.innerHTML = `${renderIcon('check', 18)}<span>${progressText}</span>`;
   };
 
   const open = (): void => {
@@ -205,11 +209,17 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
   });
   btnSettingsProgress.addEventListener('click', () => {
     deps.sfx.playUiClick();
-    deps.showToast('Progress is auto-saved locally on this device!');
-  });
-  btnEditName.addEventListener('click', () => {
-    deps.sfx.playUiClick();
-    deps.onEditName();
+    btnSettingsProgress.disabled = true;
+    btnSettingsProgress.innerHTML = `${renderIcon('check', 18)}<span>Syncing…</span>`;
+    void syncProfileToCloud(deps.profile)
+      .then((res) => {
+        deps.onSaveProgress?.();
+        deps.showToast(res.message);
+      })
+      .finally(() => {
+        btnSettingsProgress.disabled = false;
+        updateButtons();
+      });
   });
   btnReplayTutorial?.addEventListener('click', () => {
     deps.sfx.playUiClick();

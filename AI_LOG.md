@@ -207,3 +207,7 @@
 - Thêm `avatarUrl` vào `PlayerProfile` ([player-profile.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/state/player-profile.ts)).
 - Cập nhật `captureOAuthSessionFromUrl` trong [backend-client.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/services/backend-client.ts) tự động lấy `full_name`/`name` và `avatar_url`/`picture` từ Google OAuth `user_metadata` gán vào `playerName` và `avatarUrl`, đồng thời gửi `avatar_id` lên Supabase `player_profiles`.
 - Hiển thị avatar thật ở cả nút Profile góc trên trái màn Home ([main.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/main.ts)) và trong Profile Modal ([profile-modal.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/profile-modal.ts)); khi bấm nút bút chì (`#btn-profile-edit-name`), mở hộp thoại lựa chọn **Change Avatar** (tải ảnh & crop 160×160) hoặc **Edit Name**.
+
+## 37. Xóa Edit Name trong Settings & Nâng cấp nút Save Your Progress
+- Xóa nút `#btn-edit-name` khỏi bảng Settings trong [index.html](file:///d:/.BikeMatch-TrafficPuzzle/index.html) và [settings.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/settings.ts) (việc đổi tên/avatar được tập trung ở Profile Modal).
+- Nâng cấp nút `#btn-settings-progress` trong [settings.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/settings.ts) thành **`Sync Cloud Save`** / **`Google Cloud · Sync Now`** gọi thẳng `syncProfileToCloud(deps.profile)` kèm trạng thái `Syncing…`.

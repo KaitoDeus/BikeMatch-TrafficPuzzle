@@ -946,13 +946,8 @@ function bindEvents(): void {
       tutorialCtrl?.resetForReplay();
       void startLevelByIndex(0, true);
     },
-    onEditName: () => {
-      const next = window.prompt('Enter your Leaderboard display name:', profile.playerName);
-      if (next && next.trim().length > 0) {
-        profile.playerName = next.trim().slice(0, 22);
-        persistAndSyncProfile();
-        showToast(`Updated name: ${profile.playerName}`);
-      }
+    onSaveProgress: () => {
+      persistAndSyncProfile();
     },
   });
 
