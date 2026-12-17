@@ -50,11 +50,13 @@ Mỗi màn tập trung dạy đúng một yếu tố mới và được kiểm c
 ## Cách chạy & Kiểm tra dự án
 
 ```bash
-npm install        # Cài đặt thư viện
-npm run dev        # Chạy bản dev tại http://localhost:5173
-npm run build      # Kiểm tra TypeScript (tsc) & đóng gói production vào dist/
-npm run solve      # Chạy Solver kiểm tra toàn bộ màn + bất biến Undo & Booster
-npm run test:backend # Chạy bộ kiểm thử tự động Backend, IAP & Supabase Schema/RLS
+npm install          # Cài đặt thư viện
+npm run dev          # Chạy bản dev tại http://localhost:5173
+npm run build        # Kiểm tra TypeScript (tsc) & đóng gói production vào dist/
+npm run solve        # Chạy Solver kiểm tra toàn bộ màn + bất biến Undo & Booster
+npm run test:unit    # Chạy bộ kiểm thử đơn vị Vitest cho core logic (8/8 PASS)
+npm run test:backend # Chạy bộ kiểm thử tự động Backend, IAP & Supabase Schema (11/11 PASS)
+npm run test:e2e     # Chạy Playwright E2E trên Chromium cho luồng chơi chính
 ```
 
 ---

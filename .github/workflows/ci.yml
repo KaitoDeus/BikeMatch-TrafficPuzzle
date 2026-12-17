@@ -28,14 +28,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build TypeScript & Vite bundle
-        run: npm run build
+      - name: Run Vitest core unit tests
+        run: npm run test:unit
+
+      - name: Run automated backend & schema tests
+        run: npm run test:backend
 
       - name: Verify all levels & invariants with Solver
         run: npm run solve
 
-      - name: Run automated backend & schema tests
-        run: npm run test:backend
+      - name: Build TypeScript & Vite bundle
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E main flow tests
+        run: npm run test:e2e
 
       - name: Upload production dist artifact
         uses: actions/upload-artifact@v4

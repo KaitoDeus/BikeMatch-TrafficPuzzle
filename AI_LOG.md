@@ -224,3 +224,8 @@
 ## 40. Xuất bộ hồ sơ nộp bài `submission/` & Sửa lỗi hình xe Bike Collection
 - Tạo thư mục `submission/` gồm `SUBMISSION_LINKS.md`, `README.md`, `AI_LOG.md` (12 dòng theo mẫu `Builder.pdf`) và `SOLVER_REPORT.txt` (xuất từ `npm run solve`).
 - Sửa `renderScooterSkinIcon` trong [icons.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/icons.ts): chuyển từ `<img src="...svg">` sang inline SVG (`?raw`) và gắn tiền tố màu cho toàn bộ `id`/`url(#...)` để tránh trùng gradient ID khi render cả 6 xe trong Bike Collection.
+
+## 41. Bổ sung bộ kiểm thử tự động Vitest & Playwright E2E
+- Cài đặt `vitest` & `@playwright/test`, tạo [vitest.config.ts](file:///d:/.BikeMatch-TrafficPuzzle/vitest.config.ts) và [playwright.config.ts](file:///d:/.BikeMatch-TrafficPuzzle/playwright.config.ts).
+- Viết [engine.test.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/unit/engine.test.ts) & [solver.test.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/unit/solver.test.ts) (8/8 PASS), và [main-flow.spec.ts](file:///d:/.BikeMatch-TrafficPuzzle/tests/e2e/main-flow.spec.ts) (E2E Chromium PASS).
+- Tích hợp `npm run test:unit` và `npm run test:e2e` vào [.github/workflows/ci.yml](file:///d:/.BikeMatch-TrafficPuzzle/.github/workflows/ci.yml).
