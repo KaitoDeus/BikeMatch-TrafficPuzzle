@@ -17,14 +17,19 @@ const PRODUCT_GRANTS: Record<string, { coins?: number; noAds?: boolean; tourPass
   'com.bikematch.tour_pass': { tourPass: true, coins: 1200 },
 };
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return Response.json(body, { status, headers: CORS_HEADERS });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-      },
-    });
+    return new Response('ok', { headers: CORS_HEADERS });
   }
 
   try {
@@ -37,13 +42,13 @@ Deno.serve(async (req: Request) => {
 
     const { data: userData, error: authErr } = await supabase.auth.getUser();
     if (authErr || !userData?.user) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      return jsonResponse({ error: 'Unauthorized' }, 401);
     }
 
     const body = (await req.json()) as VerifyReceiptPayload;
     const grant = PRODUCT_GRANTS[body.productId];
     if (!grant || !body.transactionToken) {
-      return Response.json({ error: 'Unknown product or missing token' }, { status: 400 });
+      return jsonResponse({ error: 'Unknown product or missing token' }, 400);
     }
 
     const { error: insertErr } = await supabase.from('iap_receipts').insert({
@@ -55,7 +60,7 @@ Deno.serve(async (req: Request) => {
     });
 
     if (insertErr) {
-      return Response.json({ error: 'Duplicate or invalid receipt' }, { status: 409 });
+      return jsonResponse({ error: 'Duplicate or invalid receipt' }, 409);
     }
 
     if (grant.coins) {
@@ -67,8 +72,8 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    return Response.json({ verified: true, grant });
+    return jsonResponse({ verified: true, grant });
   } catch (err) {
-    return Response.json({ error: String(err) }, { status: 500 });
+    return jsonResponse({ error: String(err) }, 500);
   }
 });

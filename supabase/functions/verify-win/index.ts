@@ -13,14 +13,19 @@ interface VerifyWinPayload {
   firstTry?: boolean;
 }
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return Response.json(body, { status, headers: CORS_HEADERS });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', {
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-      },
-    });
+    return new Response('ok', { headers: CORS_HEADERS });
   }
 
   try {
@@ -33,15 +38,14 @@ Deno.serve(async (req: Request) => {
 
     const { data: userData, error: authErr } = await supabase.auth.getUser();
     if (authErr || !userData?.user) {
-      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      return jsonResponse({ error: 'Unauthorized' }, 401);
     }
 
     const body = (await req.json()) as VerifyWinPayload;
     if (!body.levelFile || typeof body.moves !== 'number' || body.moves <= 0) {
-      return Response.json({ error: 'Invalid win payload' }, { status: 400 });
+      return jsonResponse({ error: 'Invalid win payload' }, 400);
     }
 
-    // Check against remote_levels min_moves if registered
     const { data: levelMeta } = await supabase
       .from('remote_levels')
       .select('min_moves')
@@ -50,9 +54,9 @@ Deno.serve(async (req: Request) => {
 
     const minMoves = levelMeta?.min_moves ?? 3;
     if (body.moves < minMoves) {
-      return Response.json(
+      return jsonResponse(
         { error: `Invalid move count (${body.moves} < minMoves ${minMoves})` },
-        { status: 422 }
+        422
       );
     }
 
@@ -76,12 +80,12 @@ Deno.serve(async (req: Request) => {
       metadata: { levelFile: body.levelFile, moves: body.moves },
     });
 
-    return Response.json({
+    return jsonResponse({
       verified: true,
       coinsAwarded: baseCoins,
       scoreGain,
     });
   } catch (err) {
-    return Response.json({ error: String(err) }, { status: 500 });
+    return jsonResponse({ error: String(err) }, 500);
   }
 });

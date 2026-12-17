@@ -55,10 +55,11 @@ describe('Supabase Schema, RLS & Edge Functions', () => {
     assert.match(sql002, /set search_path = ''/);
   });
 
-  it('Edge functions enforce auth.getUser() and return 401 when unauthorized', () => {
+  it('Edge functions enforce auth.getUser(), CORS headers, and 401 when unauthorized', () => {
     for (const fnSource of [verifyWinFn, verifyReceiptFn]) {
       assert.match(fnSource, /supabase\.auth\.getUser\(\)/);
-      assert.match(fnSource, /status:\s*401/);
+      assert.match(fnSource, /401/);
+      assert.match(fnSource, /Access-Control-Allow-Origin/);
       assert.match(fnSource, /Deno\.serve/);
     }
   });

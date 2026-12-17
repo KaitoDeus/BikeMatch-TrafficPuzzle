@@ -95,12 +95,19 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
         syncFields();
         deps.showToast?.(res.message);
       });
-      cloudBar.querySelector('#btn-cloud-sync-now')?.addEventListener('click', async () => {
+      const syncBtn = cloudBar.querySelector('#btn-cloud-sync-now') as HTMLButtonElement | null;
+      syncBtn?.addEventListener('click', async () => {
         deps.sfx.playUiClick();
-        const res = await syncProfileToCloud(profile);
-        deps.persistAndSyncProfile();
-        syncFields();
-        deps.showToast?.(res.message);
+        syncBtn.disabled = true;
+        syncBtn.textContent = 'Syncing…';
+        try {
+          const res = await syncProfileToCloud(profile);
+          deps.persistAndSyncProfile();
+          syncFields();
+          deps.showToast?.(res.message);
+        } finally {
+          syncBtn.disabled = false;
+        }
       });
     }
   };
