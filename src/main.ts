@@ -767,11 +767,6 @@ function handleBoardTap(clientX: number, clientY: number): void {
     setStatusLine('Matched 3 identical bikes (+15 Coins)!', 'hint');
   } else if (outcome.spawnedBikes.length > 0) {
     setStatusLine('A new bike rolled out from the tunnel!', 'normal');
-  } else if (state.dock.length >= state.level.dockCapacity - 2 && state.status === 'playing') {
-    setStatusLine(
-      `Dock at ${state.dock.length}/${state.level.dockCapacity} — prioritize matching colors already in your dock!`,
-      'warn'
-    );
   } else if (currentLevelData?.description) {
     setStatusLine(currentLevelData.description, 'normal');
   }
