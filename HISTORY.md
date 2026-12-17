@@ -69,3 +69,4 @@
 - Hoàn thiện kiến trúc Hybrid Local-First + Supabase Cloud (`src/services/backend-client.ts`, `src/services/monetization.ts`, `supabase/migrations/001..002`, `supabase/functions/verify-win` & `verify-receipt`).
 - Bổ sung bộ kiểm thử tự động `npm run test:backend` (`8/8` tests PASS) và workflow CI/CD `.github/workflows/supabase-deploy.yml` + `.env.example`.
 - Thực hiện Playtest trình duyệt thực tế tại `http://127.0.0.1:4173/`: xác nhận Anonymous JWT Auth & upsert `player_profiles`/`player_saves` hoạt động thật, phát hiện và sửa lỗi CORS header trên Edge Functions + thêm trạng thái `Syncing…` ở Profile.
+- Bổ sung màn hình chúc mừng `BIKE MATCH!` (2 giây) kèm pháo hoa (`src/ui/screens/win-celebration.ts`, `src/styles/win-celebration.css`), xóa hoàn toàn Level Editor, khóa màn chưa mở trong *Vietnam Journey*, ẩn/khóa mũi tên duyệt skin chưa mở ở màn Home và xóa toast cảnh báo Dock dư thừa.

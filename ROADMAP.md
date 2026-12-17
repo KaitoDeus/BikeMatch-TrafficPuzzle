@@ -52,3 +52,4 @@
 - [x] **Hybrid Auth & Cloud Sync:** Tự động cấp/refresh JWT phiên Guest (`ensureSupabaseSession`), upsert `player_profiles` → `player_saves`, liên kết Google/Apple trong Profile.
 - [x] **Clans Hub, Remote Levels & Monetization:** Tạo Clan, Xin/Tặng Tim, Weekend Clan Chest, Safe Quick-Chat; Remote CDN levels fallback; Rewarded Ads & IAP (`No Ads`, `Tour Pass`); `capacitor.config.json`.
 - [x] **Kiểm thử & CI/CD:** `npm run test:backend` (8/8 PASS), `.env.example`, tích hợp CI & `.github/workflows/supabase-deploy.yml`.
+- [x] **Hoàn thiện UX & Progression:** Màn hình chúc mừng `BIKE MATCH!` (2s) kèm pháo hoa 60fps + inline SVG xe, xóa Level Editor, khóa màn chưa vượt qua trong *Vietnam Journey*, giới hạn mũi tên xem skin đã mở ở Home, xóa toast dư thừa ở Dock.
