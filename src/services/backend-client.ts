@@ -321,8 +321,25 @@ export async function linkAccountProvider(
 
 export async function captureOAuthSessionFromUrl(profile: PlayerProfile): Promise<boolean> {
   const cfg = getCloudConfig();
-  if (!cfg.enabled || typeof window === 'undefined' || !window.location?.hash) return false;
-  const hash = window.location.hash.replace(/^#/, '');
+  if (!cfg.enabled || typeof window === 'undefined') return false;
+
+  const search = window.location?.search ?? '';
+  const hash = (window.location?.hash ?? '').replace(/^#/, '');
+
+  // If this Google account is already linked to an existing Supabase user,
+  // automatically sign in with that Google account instead of failing with identity_already_exists.
+  if (
+    search.includes('identity_already_exists') ||
+    hash.includes('identity_already_exists')
+  ) {
+    const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+    window.history.replaceState(null, '', window.location.pathname);
+    window.location.assign(
+      `${cfg.supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(cleanUrl)}`
+    );
+    return false;
+  }
+
   if (!hash.includes('access_token=')) return false;
 
   const params = new URLSearchParams(hash);
@@ -357,6 +374,30 @@ export async function captureOAuthSessionFromUrl(profile: PlayerProfile): Promis
       expires_at: Date.now() + expiresIn * 1000,
       user_id: user.id,
     });
+
+    // Pull existing cloud save for this Google user if one exists
+    try {
+      const saveRes = await fetch(
+        `${cfg.supabaseUrl}/rest/v1/player_saves?user_id=eq.${user.id}&select=snapshot`,
+        {
+          headers: {
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      if (saveRes.ok) {
+        const rows = (await saveRes.json()) as Array<{ snapshot?: PlayerProfile }>;
+        const remote = rows[0]?.snapshot;
+        if (remote && typeof remote === 'object') {
+          const { winner } = resolveProfileConflict(profile, remote);
+          Object.assign(profile, winner);
+        }
+      }
+    } catch {
+      // Keep local progress if cloud fetch fails
+    }
+
     profile.userId = user.id;
     const providers = user.app_metadata?.providers ?? [];
     if (providers.includes('google') || user.app_metadata?.provider === 'google') {
