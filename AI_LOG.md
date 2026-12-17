@@ -220,3 +220,7 @@
 - Tạo migration [003_seed_clans_and_realtime.sql](file:///d:/.BikeMatch-TrafficPuzzle/supabase/migrations/003_seed_clans_and_realtime.sql): seed 6 Clan Việt Nam vào `public.clans`, thêm RPC `public.get_clans_leaderboard()` đếm số thành viên thật (`clan_members`) & tổng điểm thật (`player_profiles`), và bật `supabase_realtime` cho `player_profiles`, `clans`, `clan_members`, `clan_heart_requests`.
 - Bổ sung `fetchClansFromDatabase`, `joinClanInDatabase`, `createClanInDatabase` và mở rộng `subscribeLeaderboardRealtime` theo dõi cả 4 bảng trong [backend-client.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/services/backend-client.ts).
 - Xóa dòng trạng thái `Live Supabase Players` khỏi [social.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/social.ts) và nối cả **Leaderboard (Teams)** lẫn **Rider Teams** với dữ liệu thật & cập nhật Realtime ([main.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/main.ts)).
+
+## 40. Xuất bộ hồ sơ nộp bài `submission/` & Sửa lỗi hình xe Bike Collection
+- Tạo thư mục `submission/` gồm `SUBMISSION_LINKS.md`, `README.md`, `AI_LOG.md` (12 dòng theo mẫu `Builder.pdf`) và `SOLVER_REPORT.txt` (xuất từ `npm run solve`).
+- Sửa `renderScooterSkinIcon` trong [icons.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/icons.ts): chuyển từ `<img src="...svg">` sang inline SVG (`?raw`) và gắn tiền tố màu cho toàn bộ `id`/`url(#...)` để tránh trùng gradient ID khi render cả 6 xe trong Bike Collection.

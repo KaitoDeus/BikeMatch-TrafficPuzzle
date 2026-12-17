@@ -2,9 +2,10 @@
 
 > Bài tập **Builder (72h)** – Dựng lại cơ chế chính của **Car Match – Traffic Puzzle** (biến thể **Bike Match**), với 5+ màn chơi độ khó tăng dần theo các địa danh Việt Nam, dữ liệu màn JSON tách rời khỏi code, garage xe 3D Three.js và công cụ kiểm chứng màn tự động (`npm run solve`).
 
-- **Bản chơi được (GitHub Pages):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
+- **Bản chơi được (Vercel — Chính):** https://bikematch-trafficpuzzle.vercel.app/
+- **Bản chơi được (GitHub Pages — Dự phòng):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
 - **Mã nguồn (GitHub):** https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle
-- **Nhật ký dùng AI:** [AI_LOG.md](./AI_LOG.md) · **Lịch sử:** [HISTORY.md](./HISTORY.md) · **Lộ trình:** [ROADMAP.md](./ROADMAP.md) · **Đóng góp:** [CONTRIBUTING.md](./CONTRIBUTING.md) · **Giấy phép:** [LICENSE](./LICENSE)
+- **Hồ sơ nộp bài (`Builder.pdf`):** [submission/](./submission/SUBMISSION_LINKS.md) · **Nhật ký dùng AI:** [AI_LOG.md](./AI_LOG.md) · **Lịch sử:** [HISTORY.md](./HISTORY.md) · **Lộ trình:** [ROADMAP.md](./ROADMAP.md) · **Đóng góp:** [CONTRIBUTING.md](./CONTRIBUTING.md) · **Giấy phép:** [LICENSE](./LICENSE)
 
 ---
 
