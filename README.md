@@ -1,95 +1,95 @@
 # Bike Match – Traffic Puzzle
 
-> Dự án phát triển cá nhân độc lập (**Personal Project**) — Game puzzle giải tỏa kẹt xe kết hợp ghép 3 (Traffic Unblock + 7-slot Match-3 Dock) lấy bối cảnh các địa danh Việt Nam, dữ liệu màn JSON tách rời khỏi code, sân khấu trưng bày xe 3D **Three.js** tương tác 360°, backend **Supabase** hybrid và công cụ kiểm chứng màn tự động (`npm run solve`).
+> An independent personal project (**Personal Project**) — a traffic-unblock and 7-slot match-3 dock puzzle game set across iconic Vietnamese landmarks, featuring JSON-driven levels decoupled from game code, an interactive 360° **Three.js** 3D motorbike showroom, a hybrid **Supabase** backend, and an automated CLI solvability checker (`npm run solve`).
 
-- **Bản chơi được (Vercel — Chính):** https://bikematch-trafficpuzzle.vercel.app/
-- **Bản chơi được (GitHub Pages — Dự phòng):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
-- **Mã nguồn (GitHub):** https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle
-- **Tài liệu:** [ROADMAP.md](./ROADMAP.md) · [HISTORY.md](./HISTORY.md) · [AI_LOG.md](./AI_LOG.md) · [AI_SKILLS.md](./AI_SKILLS.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [Giấy phép (MIT)](./LICENSE)
-
----
-
-## Tổng quan sản phẩm
-
-**Bike Match – Traffic Puzzle** kết hợp hai cơ chế kinh điển: **thoát xe tìm đường 4 hướng (Traffic Unblock)** và **khay ghép 3 giới hạn 7 ô (Tile Match Dock)**. Toàn bộ luật chơi được viết bằng TypeScript thuần trong `src/core/` (không phụ thuộc DOM, Canvas hay Three.js) để dùng chung cho trình duyệt, bộ kiểm thử đơn vị và công cụ Solver CLI.
+- **Live Demo (Vercel — Primary):** https://bikematch-trafficpuzzle.vercel.app/
+- **Live Demo (GitHub Pages — Mirror):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
+- **Source Code (GitHub):** https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle
+- **Docs:** [ROADMAP.md](./ROADMAP.md) · [HISTORY.md](./HISTORY.md) · [AI_LOG.md](./AI_LOG.md) · [AI_SKILLS.md](./AI_SKILLS.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [License (MIT)](./LICENSE)
 
 ---
 
-## Tính năng chính
+## Product Overview
+
+**Bike Match – Traffic Puzzle** blends two crisp puzzle mechanics: **4-way BFS pathfinding unblock (Traffic Unblock)** and a **7-slot Match-3 collection dock**. All core rules live in pure TypeScript under `src/core/` (zero DOM, Canvas, or Three.js dependencies), shared identically by the browser app, unit tests, and the Node.js CLI solver.
+
+---
+
+## Key Features
 
 ### Gameplay & Progression
-- **Core gameplay đúng luật & bất biến toán học (`% 3 === 0`):** Thắng/thua đầy đủ (`dock_full`, `timeout` 3 phút, `out_of_hearts` 3 tim phạm lỗi), tìm đường thoát 4 hướng (BFS) vòng qua chướng ngại vật, rào chắn cố định (`obstacles`), hầm xe xuất tuần tự (`garages`) và cơ chế **Chìa khóa mở khóa hầm (`hasKey` / `lockedByKey`)**.
-- **Mở rộng ô Dock thứ 8:** Mua lại nhiều lần bằng Coin khi đầy khay 7 ô (tự thu gọn về 7 ô sau 1 lượt chọn xe).
-- **4 Booster hoạt động thật:** *Hoàn tác (`Undo`)*, *Đảo màu (`Shuffle`)*, *Gửi tạm 3 xe (`Park 3`)*, *Hút bộ 3 (`Magnet` — tự mở khóa hầm nếu hút xe mang chìa khóa, khóa Undo để bảo toàn tính công bằng)*.
-- **Dữ liệu màn tách rời 100% khỏi code:** 6 màn (`level-1.json` .. `level-6.json`) khai báo trong `public/levels/manifest.json`; thêm màn mới chỉ cần thêm JSON và đăng ký trong `manifest.json`. *Vietnam Journey* tự khóa và mở màn tuần tự theo tiến độ.
+- **Rule-accurate core loop & `% 3 === 0` color invariant:** Full win/loss states (`dock_full`, 3-minute `timeout`, 3-heart `out_of_hearts`), 4-way BFS exit routing around obstacles, fixed barriers (`obstacles`), sequential garage spawners (`garages`), and **Key-Locked Garages (`hasKey` / `lockedByKey`)**.
+- **Repeatable 8th Dock Slot:** Unlock an extra temporary slot using Coins when the 7-slot dock fills up (auto-collapses back to 7 after one bike selection).
+- **4 Working Boosters:** *Undo*, *Shuffle*, *Park 3* (3-slot reserve row), and *Magnet* (collects a color triplet, unlocks locked garages if a key-bearing bike is pulled, and locks Undo for fairness).
+- **100% Data-Driven Levels:** 6 levels (`level-1.json` .. `level-6.json`) indexed by `public/levels/manifest.json`. Adding a new level requires only a new JSON file and a manifest entry. *Vietnam Journey* locks and unlocks levels sequentially with player progression.
 
-### Đồ họa, 3D Showroom & Âm thanh
-- **Sân khấu xe 3D Three.js r187 tương tác 360° (`#home-3d-canvas`):** 6 mẫu xe hư cấu (*Metro Cub 99, Aero Glide 160, Veloce 155, Apex ZX-10, Torino Cafe, Bella Cargo*) dựng bằng mặt cắt bo cong 3D (`makeLoftedShell`), lốp `LatheGeometry`, vành nan hoa / Y-spoke, đĩa phanh đục lỗ, ống xả `TubeGeometry`, phuộc lò xo xoắn, map PBR sinh bằng canvas (`bike-textures-3d.ts`), `RoomEnvironment`, `PCFShadowMap` `2048×2048`, bóng tiếp xúc trong suốt (không bệ đĩa che cảnh) và thao tác kéo xoay 360° có quán tính.
-- **6 nền địa danh Việt Nam chuẩn dọc portrait `9:16` (`720×1280`):** Hà Nội (Hồ Gươm), Đà Nẵng (Cầu Rồng), Huế (Ngọ Môn), Nha Trang (Hòn Nội), TP.HCM (Landmark 81 & Cầu Ba Son), Phú Quốc (bãi biển & cầu gỗ) nối liền mặt sân đá granite / sàn gỗ teakwood theo phối cảnh.
-- **Board Canvas 2D HiDPI 60fps & Asset PBR:** Spritesheet RGBA `1024×512` (`vehicles.png`), bóng tiếp xúc AO, khay Dock/Reserve kim loại, hiệu ứng pháo hoa **`BIKE MATCH!` (2s)**, Tutorial dạng video loop (`Basics` / `Rules` / `Boosters` / `Obstacles`), nhạc nền & SFX Web Audio API.
+### Visuals, 3D Showroom & Audio
+- **Interactive 360° Three.js r187 Showcase (`#home-3d-canvas`):** 6 fictional motorbike models (*Metro Cub 99, Aero Glide 160, Veloce 155, Apex ZX-10, Torino Cafe, Bella Cargo*) sculpted with interpolated 3D lofted shells (`makeLoftedShell`), `LatheGeometry` tires, wire and Y-spoke rims, cross-drilled rotors with calipers, `TubeGeometry` swept exhausts, helical coil-over shocks, procedural canvas PBR maps (`bike-textures-3d.ts`), `RoomEnvironment` IBL, `PCFShadowMap` `2048×2048`, grounded transparent `ShadowMaterial` (no opaque turntable disc), and inertia-damped 360° drag rotation.
+- **6 Portrait `9:16` Landmark Backdrops (`720×1280`):** Hanoi (Hoan Kiem Lake), Da Nang (Dragon Bridge), Hue (Meridian Gate), Nha Trang (Hon Noi Bay), Ho Chi Minh City (Landmark 81 & Ba Son Bridge), and Phu Quoc (beach & wooden pier) blended into perspective stone promenade / teakwood boardwalk foregrounds.
+- **HiDPI 60fps Canvas 2D Board & PBR Assets:** `1024×512` RGBA spritesheet (`vehicles.png`), contact AO shadows, metallic Dock/Reserve trays, 2-second **`BIKE MATCH!`** fireworks celebration, looping video Tutorial (`Basics` / `Rules` / `Boosters` / `Obstacles`), and Web Audio API SFX + BGM tracks.
 
 ### Backend, Social & CI/CD
-- **Kiến trúc Hybrid Local-First + Supabase PostgreSQL:** Migrations `001..003` (FK indexes, `(select auth.uid())` RLS, Realtime & RPC bảng xếp hạng), tự động cấp JWT Anonymous Guest + liên kết **Google OAuth** (đồng bộ tên, avatar & khôi phục save khi `identity_already_exists`), hộp thoại `Customize Profile`, Edge Functions (`verify-win`, `verify-receipt` kèm CORS).
-- **Social & Economy:** Shop, Bảng xếp hạng Realtime, Rider Teams dữ liệu thật (Tạo Clan, Xin/Tặng Tim, Weekend Clan Chest, Safe Quick-Chat), Streak Race, Cài đặt âm lượng & thông báo đồng bộ trình duyệt, hỗ trợ Remote CDN levels (`VITE_REMOTE_LEVELS_URL`), adapter Rewarded Ads / IAP và cấu hình `capacitor.config.json`.
-- **Tự động hóa:** Bộ test Vitest (`src/core/`), Node Test (`tests/backend/`), Playwright E2E (`tests/e2e/`) và GitHub Actions CI/CD (`.github/workflows/ci.yml`, `deploy.yml`, `supabase-deploy.yml`).
+- **Hybrid Local-First + Supabase PostgreSQL:** Migrations `001..003` (FK indexes, cached `(select auth.uid())` RLS, Realtime & leaderboard RPCs), automatic Anonymous Guest JWT auth + **Google OAuth** linking (name/avatar sync and save recovery on `identity_already_exists`), `Customize Profile` dialog, and CORS-enabled Edge Functions (`verify-win`, `verify-receipt`).
+- **Social & Economy:** Shop, Realtime Leaderboard, live Rider Teams (Create Clan, Heart Request/Donate, Weekend Clan Chest, Safe Quick-Chat), Streak Race, Settings with synced Browser Notifications, Remote CDN levels (`VITE_REMOTE_LEVELS_URL`), Rewarded Ads / IAP web adapters, and `capacitor.config.json`.
+- **Automation:** Vitest unit suite (`src/core/`), Node test suite (`tests/backend/`), Playwright E2E (`tests/e2e/`), and GitHub Actions workflows (`.github/workflows/ci.yml`, `deploy.yml`, `supabase-deploy.yml`).
 
 ---
 
-## Hệ thống 6 màn chơi (`npm run solve`)
+## 6-Level Progression (`npm run solve`)
 
-| Màn | Địa danh & Yếu tố chính | Lưới | `minMoves` | Đỉnh khay | Tỷ lệ thắng ngẫu nhiên | Số trạng thái Solver |
+| Level | Landmark & Introduced Mechanic | Grid | `minMoves` | Peak Dock | Random Win Rate | Solver States |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Màn 1** | Hà Nội (Hồ Gươm) — Thoát xe & Ghép 3 (3 màu an toàn) | `4×4` | 9 | `3/7` | **100.0%** | 67 |
-| **Màn 2** | Đà Nẵng (Cầu Rồng) — Quản lý khay 7 ô & kẹt tâm | `5×5` | 15 | `5/7` | **1.4%** | 307 |
-| **Màn 3** | Huế (Ngọ Môn) — Rào chắn cố định | `5×5` | 18 | `5/7` | **0.4%** | 235 |
-| **Màn 4** | Nha Trang — Mở rộng làn & rẽ hướng | `5×5` | 18 | `5/7` | **0.2%** | 212 |
-| **Màn 5** | TP.HCM — Hầm xe tuần tự + Chìa khóa | `5×6` | 24 | `4/7` | **4.0%** | 221 |
-| **Màn 6** | Phú Quốc (JSON-only) — Phối hợp đa hầm | `6×5` | 27 | `4/7` | **0.0%** | 633 |
+| **Level 1** | Hanoi (Hoan Kiem Lake) — Exit & Match-3 (safe 3-color intro) | `4×4` | 9 | `3/7` | **100.0%** | 67 |
+| **Level 2** | Da Nang (Dragon Bridge) — 7-slot dock management & center jam | `5×5` | 15 | `5/7` | **1.4%** | 307 |
+| **Level 3** | Hue (Meridian Gate) — Fixed barrier obstacles | `5×5` | 18 | `5/7` | **0.4%** | 235 |
+| **Level 4** | Nha Trang — Expanded routing & turns | `5×5` | 18 | `5/7` | **0.2%** | 212 |
+| **Level 5** | Ho Chi Minh City — Sequential garages + Key lock | `5×6` | 24 | `4/7` | **4.0%** | 221 |
+| **Level 6** | Phu Quoc (JSON-only) — Multi-garage coordination | `6×5` | 27 | `4/7` | **0.0%** | 633 |
 
-> Màn 1 dùng 3 màu nên theo nguyên lý Dirichlet khay tối đa chứa `3 × 2 = 6 < 7` xe — giúp người mới nắm luật tự nhiên. Tất cả 6 màn đều vượt qua kiểm tra `SOLVABLE`, bất biến Undo (1.000 bước ngẫu nhiên) và bất biến Booster màu bộ 3 (300 trạng thái).
-
----
-
-## Kiến trúc thư mục
-
-- `src/core/` — Logic game thuần TypeScript (`types.ts`, `engine.ts`, `solver.ts`), 0 phụ thuộc DOM/Canvas.
-- `src/state/` — Hồ sơ người chơi (`PlayerProfile`), kinh tế booster, tim hồi 30 phút, bộ sưu tập xe.
-- `src/io/` — Tải dữ liệu màn JSON (`levels.ts` + remote CDN fallback) và thông báo (`notifications.ts`).
-- `src/audio/` — Web Audio SFX & nhạc nền theo màn (`sfx.ts`).
-- `src/render/` — Canvas 2D (`game-view.ts`, `theme-backdrop.ts`, `spritesheet.ts`) và Three.js 3D (`bike-textures-3d.ts`, `bike-geometry-3d.ts`, `bike-models-3d.ts`, `home-bike-3d.ts`).
-- `src/services/` — Hybrid Supabase client (`backend-client.ts`) và monetization adapter (`monetization.ts`).
-- `src/ui/` — Icons, design tokens, điều hướng vuốt tab và controller từng màn (`ui/screens/*.ts`).
-- `src/solver/` — CLI Solver (`solve.ts`).
-- `public/levels/` — Nguồn dữ liệu màn JSON duy nhất (`manifest.json`, `level-*.json`).
+> Level 1 uses only 3 colors, so by the pigeonhole principle at most `3 × 2 = 6 < 7` bikes can occupy the dock simultaneously—letting new players learn the rules naturally. All 6 levels pass `SOLVABLE`, Undo immutability (1,000 random moves), and Booster color-triplet invariants (300 states).
 
 ---
 
-## Cách chạy & Kiểm tra dự án
+## Directory Structure
+
+- `src/core/` — Pure TypeScript game logic (`types.ts`, `engine.ts`, `solver.ts`), zero DOM/Canvas imports.
+- `src/state/` — Persistent `PlayerProfile`, booster pricing, 30-minute heart regen, scooter collection.
+- `src/io/` — JSON level loader (`levels.ts` with optional remote CDN fallback) and notifications (`notifications.ts`).
+- `src/audio/` — Web Audio API SFX & per-screen BGM router (`sfx.ts`).
+- `src/render/` — Canvas 2D (`game-view.ts`, `theme-backdrop.ts`, `spritesheet.ts`) and Three.js 3D (`bike-textures-3d.ts`, `bike-geometry-3d.ts`, `bike-models-3d.ts`, `home-bike-3d.ts`).
+- `src/services/` — Hybrid Supabase client (`backend-client.ts`) and monetization adapters (`monetization.ts`).
+- `src/ui/` — Icons, design tokens, tab-swipe navigation, and per-screen controllers (`ui/screens/*.ts`).
+- `src/solver/` — Headless CLI solver (`solve.ts`).
+- `public/levels/` — Single source of truth for level JSON files (`manifest.json`, `level-*.json`).
+
+---
+
+## Local Development & Verification
 
 ```bash
-npm install          # Cài đặt thư viện
-npm run dev          # Chạy bản dev tại http://localhost:5173
-npm run build        # Kiểm tra TypeScript (tsc) & đóng gói production vào dist/
-npm run solve        # Chạy Solver kiểm tra toàn bộ màn + bất biến Undo & Booster
-npm run test:unit    # Chạy bộ kiểm thử đơn vị Vitest cho core logic (8/8 PASS)
-npm run test:backend # Chạy bộ kiểm thử tự động Backend, IAP & Supabase Schema (11/11 PASS)
-npm run test:e2e     # Chạy Playwright E2E trên Chromium cho luồng chơi chính
+npm install          # Install dependencies
+npm run dev          # Start Vite dev server at http://localhost:5173
+npm run build        # Type-check (tsc) and build production bundle to dist/
+npm run solve        # Verify all levels + Undo & Booster invariants
+npm run test:unit    # Run Vitest core unit tests (8/8 PASS)
+npm run test:backend # Run backend, IAP & Supabase schema tests (11/11 PASS)
+npm run test:e2e     # Run Playwright E2E smoke test on Chromium
 ```
 
 ---
 
-## Hướng phát triển tiếp theo
+## Future Roadmap
 
-Xem chi tiết lộ trình dài hạn (màn chơi 7–25+, đóng gói Android/iOS qua Capacitor, SDK AdMob & Google Play / App Store Billing thật) tại [ROADMAP.md](./ROADMAP.md).
+See [ROADMAP.md](./ROADMAP.md) for upcoming plans (levels 7–25+, native Android/iOS builds via Capacitor, production AdMob & Google Play / App Store Billing SDK integration).
 
 ---
 
-## Nguồn Asset
-- **Mô hình 3D & Đồ họa Canvas 2D:** Tự dựng bằng Three.js (`src/render/bike-geometry-3d.ts`, `bike-models-3d.ts`, `bike-textures-3d.ts`), Canvas 2D (`src/render/game-view.ts`, `src/render/theme-backdrop.ts`), spritesheet PBR (`public/assets/spritesheet/vehicles.png` + `asset-manifest.json`), và SVG nội bộ (`public/assets/`).
-- **Nền địa danh Việt Nam (`src/assets/bg-*.webp` và bản dọc `bg-*-portrait.webp` `720×1280`):**
-  - *Hà Nội, Đà Nẵng, Phú Quốc:* Minh họa hội họa ánh sáng sớm (`image-generator`), mở rộng khung dọc 9:16 + mặt sân phối cảnh.
-  - *Huế (Ngọ Môn):* Esmée Winnubst (`CC BY 2.0`, Wikimedia Commons `File:4.4 Hue-4 (35792380034).jpg`), xử lý màu hội họa buổi sáng & mở rộng khung dọc 9:16.
-  - *Nha Trang (Hòn Nội):* Minh Duc Ly (`Public domain`, Wikimedia Commons `File:Hòn Nội, Nha Trang Bay, Vietnam.jpg`), xử lý màu ánh sáng sớm & mở rộng khung dọc 9:16.
-  - *TP.HCM (Sông Sài Gòn & Cầu Ba Son):* Alexkom000 (`CC BY 4.0`, Wikimedia Commons `File:2024-11-16 Ho Chi Minh City 4.jpg`), cắt viền, xử lý bầu trời nắng sớm & mở rộng khung dọc 9:16.
-- **Ảnh nền Loading (`src/assets/splash-bg.jpg`):** Ảnh minh họa riêng cho dự án (đã xóa toàn bộ chữ/logo trên thân xe).
-- **Âm thanh:** SFX tổng hợp qua Web Audio API (`src/audio/sfx.ts`) và nhạc nền lưu trong `src/assets/audio/` (`home.mp3`, `gameplay.mp3`).
+## Asset Provenance
+- **3D Models & Canvas 2D Graphics:** Authored in-house with Three.js (`src/render/bike-geometry-3d.ts`, `bike-models-3d.ts`, `bike-textures-3d.ts`), Canvas 2D (`src/render/game-view.ts`, `src/render/theme-backdrop.ts`), PBR spritesheet (`public/assets/spritesheet/vehicles.png` + `asset-manifest.json`), and internal SVGs (`public/assets/`).
+- **Vietnamese Landmark Backdrops (`src/assets/bg-*.webp` & portrait `bg-*-portrait.webp` `720×1280`):**
+  - *Hanoi, Da Nang, Phu Quoc:* Painterly morning illustrations (`image-generator`), vertically extended to `9:16` with perspective ground terraces.
+  - *Hue (Meridian Gate):* Esmée Winnubst (`CC BY 2.0`, Wikimedia Commons `File:4.4 Hue-4 (35792380034).jpg`), stylized morning grade and `9:16` portrait extension.
+  - *Nha Trang (Hon Noi):* Minh Duc Ly (`Public domain`, Wikimedia Commons `File:Hòn Nội, Nha Trang Bay, Vietnam.jpg`), stylized morning grade and `9:16` portrait extension.
+  - *Ho Chi Minh City (Saigon River & Ba Son Bridge):* Alexkom000 (`CC BY 4.0`, Wikimedia Commons `File:2024-11-16 Ho Chi Minh City 4.jpg`), cropped, sky-graded, and extended to `9:16` portrait.
+- **Loading Screen Artwork (`src/assets/splash-bg.jpg`):** Original project artwork (third-party decals/logos removed).
+- **Audio:** Procedural SFX via Web Audio API (`src/audio/sfx.ts`) and background tracks in `src/assets/audio/` (`home.mp3`, `gameplay.mp3`).

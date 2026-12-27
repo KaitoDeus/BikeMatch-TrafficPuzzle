@@ -23,7 +23,7 @@ Whenever a task is finished, complete all steps below in order:
    - **Never** force-push (`--force`) or skip hooks (`--no-verify`) without explicit user approval.
 
 ## 2. Project Identity & Documentation Standards
-- **Bike Match – Traffic Puzzle** is an independent personal project (**Personal Project**); keep all docs (`README.md`, `ROADMAP.md`, `HISTORY.md`, `AGENTS.md`, `CLAUDE.md`, `MEMORY.md`) free of legacy assignment references and synced with actual `npm run solve` numbers.
+- **Bike Match – Traffic Puzzle** is an independent personal project (**Personal Project**); keep all docs (`README.md`, `ROADMAP.md`, `HISTORY.md`, `AGENTS.md`, `CLAUDE.md`, `AI_LOG.md`, `AI_SKILLS.md`, `MEMORY.md`, `docs/*.md`) in **English**, free of legacy assignment references, and synced with actual `npm run solve` numbers.
 
 ## 3. Skills, Visuals & Asset Hygiene
 - `.agents/skills/` stays gitignored and untracked; restore the curated 25-skill set on another machine via `AI_SKILLS.md`. Keep `.agents/rules/` and `.agents/memory/` tracked in Git.

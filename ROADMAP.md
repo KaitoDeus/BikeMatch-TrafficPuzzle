@@ -1,61 +1,47 @@
-# Lộ trình Phát triển (ROADMAP)
+# Development Roadmap (`ROADMAP`)
 
-> Kế hoạch nâng cấp tiếp theo cho **Bike Match – Traffic Puzzle**, chia theo 3 giai đoạn từ tinh chỉnh cân bằng hiện tại đến phát hành đa nền tảng.
+> Planned evolution for **Bike Match – Traffic Puzzle**, organized from completed milestones through long-term cross-platform releases.
 
 ---
 
-## Đã hoàn thành (v1.0 – MVP)
-- [x] Core Engine thuần TypeScript (`src/core/`) tách khỏi DOM/Canvas (`Traffic Unblock + 7-slot Match-3 Dock`).
-- [x] 6 màn chơi dữ liệu JSON (`public/levels/level-1.json` .. `level-6.json`) kèm `manifest.json`.
-- [x] CLI Solver (`npm run solve`) kiểm chứng tính giải được, độ khó Monte Carlo và bất biến Undo/Booster.
-- [x] 4 Booster (`Undo`, `Shuffle`, `Park 3`, `Magnet`), hồi tim 30 phút, mở rộng ô dock thứ 8 dùng 1 lần/màn.
-- [x] Garage 3D Three.js với 6 mẫu xe PBR, màn hình Profile toàn màn hình, Shop, Teams, Leaderboard, Settings & Âm thanh.
+## Completed (v1.0 – Core Game)
+- [x] Pure TypeScript core engine (`src/core/`) decoupled from DOM/Canvas (`Traffic Unblock + 7-slot Match-3 Dock`).
+- [x] 6 JSON-driven levels (`public/levels/level-1.json` .. `level-6.json`) indexed by `manifest.json`.
+- [x] CLI solver (`npm run solve`) checking solvability, Monte Carlo win rates, and Undo/Booster invariants.
+- [x] 4 boosters (`Undo`, `Shuffle`, `Park 3`, `Magnet`), 30-minute heart regen, and repeatable 8th dock slot.
+- [x] Three.js 3D motorbike showroom, full-screen Profile, Shop, Teams, Leaderboard, Settings, and Web Audio.
 - [x] GitHub Actions CI/CD (`ci.yml`, `deploy.yml`, `auto-pr.yml`, `auto-issue-fix-bot.yml`).
 
 ---
 
-## Giai đoạn 1: Ngắn hạn (v1.1 – Cân bằng & Công cụ Thiết kế Màn) ✅
-- [x] **Cân bằng lại đường cong độ khó Màn 3 – Màn 4:**
-  - Đã tinh chỉnh lại phân bổ màu sắc tại `public/levels/level-3.json` (`randomWinRate = 7.6%`, `peakDock = 4/7`) và `public/levels/level-4.json` (`randomWinRate = 6.4%`, `peakDock = 4/7`), giúp tỷ lệ thắng ngẫu nhiên giảm đơn điệu qua toàn bộ 6 màn (`100.0% → 10.8% → 7.6% → 6.4% → 4.4% → 2.6%`).
-- [x] **In-browser Level Editor (`src/ui/screens/level-editor.ts`):**
-  - Giao diện đặt xe 1×1, Cargo 2×1, rào chắn, hầm xe (`garages`) và bộ đếm cân bằng `% 3 === 0` ngay trên trình duyệt (mở từ màn *Vietnam Journey*).
-  - Nút **Check Level (Solver)** gọi trực tiếp `validateLevelSchema`, `solveFromState()` và `estimateRandomWinRate()`, kèm **Playtest Now**, **Copy JSON** và **Download JSON**.
----
-
-## Giai đoạn 2: Trung hạn (v1.2 – Chiều sâu Cơ chế, Địa danh & Kiểm thử)
-- [x] **Tách riêng nền Phú Quốc (Màn 6) & Nha Trang (Màn 4) với Tháp Trầm Hương** (`home-bg-phuquoc.svg`, `home-bg-nhatrang.svg`).
-- [x] **Cơ chế Chìa khóa mở khóa Garage (`hasKey` / `lockedByKey`)** cho Màn 5–6.
-- **Mở rộng cơ chế Puzzle mới (Màn 7–25+):**
-  - **Multi-Key & Colored Locks:** Nhiều chìa khóa mở các hầm Garage khác nhau; xe Cargo 2 ô trở lại ở làn rộng.
-  - **Đèn tín hiệu (*Traffic Signal*) & Mystery Bike:** Đèn xanh/đỏ đóng mở làn theo lượt; xe phủ bạt chỉ lộ màu khi xe trước thoát.
-  - **Daily Challenge & Remote Level Packs:** Tải màn chơi mới từ CDN/Supabase Storage không cần build lại app.
-- **Mở rộng bản đồ Địa danh Việt Nam:** Bổ sung *Hội An, Sa Pa, Hạ Long, Cần Thơ* với backdrop riêng.
-- **Bộ Test Tự động:** Unit test (`vitest`) cho `src/core/` & `src/state/`, kết hợp Playwright E2E smoke test.
+## Phase 1: Balance & Level Tooling (v1.1) ✅
+- [x] **Difficulty Curve Tuning (Levels 3–4):** Adjusted color distributions for `level-3.json` and `level-4.json` alongside subsequent layout updates.
+- [x] **In-browser Level Editor (later removed in Phase 6 to streamline UX):** Prototype grid editor with live solver validation, Playtest Now, and JSON export.
 
 ---
 
-## Giai đoạn 3: Dài hạn (v2.0 – Backend, Cloud Save, Guilds & Monetization)
-- **Server quản lý Player & Anti-cheat (Supabase / PostgreSQL + Edge Functions):**
-  - Xác thực kết quả thắng màn (`moves >= minMoves`), quản lý giao dịch Coin/Booster (`economy_ledger`) phía server.
-- **Lưu trữ Save Game Hybrid (Local-First + Cloud Sync):**
-  - Đọc/ghi tức thì qua `localStorage`/IndexedDB và đồng bộ lên PostgreSQL (`player_saves` JSONB) có xử lý xung đột theo tiến độ/thời gian.
-- **Liên kết Tài khoản:** Guest ẩn danh mặc định, nâng cấp mượt sang **Google Sign-In**, **Apple Sign-In** (iOS) và Facebook/Email không mất dữ liệu.
-- **Leaderboard thật & Guilds/Clans:**
-  - Weekly Cup chia bảng 30–50 người (Redis Sorted Sets), Global All-Time, tạo/tìm kiếm Clan, xin/tặng Tim hằng ngày, Weekend Clan Chest & Safe Quick-Chat.
-- **Microtransactions (IAP) & Ads:**
-  - **Rewarded Video Ads** (AdMob / H5 Games Ads): xem để nhận +1 Tim, mở ô Dock thứ 8, hoặc x2 Coin thắng màn.
-  - **IAP** (Google Play / App Store / Stripe + server receipt verification): *Starter City Bundle*, *Coin Packs*, *No Ads*, *Vietnam Tour Pass*.
-- **Đóng gói Mobile App (Capacitor):** Build APK/AAB & iOS kèm Push Notifications gốc.
+## Phase 2: Mechanic Depth, Landmarks & Testing (v1.2)
+- [x] **Dedicated Phu Quoc (Level 6) & Nha Trang (Level 4) landmarks** (with Tram Huong Tower).
+- [x] **Key-Locked Garage Mechanic (`hasKey` / `lockedByKey`)** for Levels 5–6.
+- [ ] **New Puzzle Mechanics (Levels 7–25+):**
+  - **Multi-Key & Colored Locks:** Multiple keys unlocking specific garage groups; return of 2-cell Cargo bikes on wider lanes.
+  - **Traffic Signals & Mystery Bikes:** Alternating lane signals and covered bikes revealing their color once unblocked.
+  - **Daily Challenge & Remote Level Packs:** Serve new level packs from CDN/Supabase Storage without rebuilding the app.
+- [ ] **Expanded Vietnam Landmark Map:** Add *Hoi An, Sa Pa, Ha Long, Can Tho* backdrops.
+- [x] **Automated Test Suites:** Vitest unit tests (`src/core/`) and Playwright E2E smoke test.
 
-## Giai đoạn 6: Live-Service Backend, Clans Hub, Monetization & CI/CD (Đã hoàn thiện)
-- [x] **Supabase PostgreSQL & Edge Functions:** Schema `001_initial_schema.sql` + tối ưu chuẩn Postgres `002_postgres_best_practices.sql` (8 FK/leaderboard indexes, `(select auth.uid())` RLS, RPC `get_global_leaderboard`), Edge Functions `verify-win` & `verify-receipt` (kèm CORS).
-- [x] **Hybrid Auth & Cloud Sync:** Tự động cấp/refresh JWT phiên Guest (`ensureSupabaseSession`), upsert `player_profiles` → `player_saves`, liên kết **Google OAuth** trong Profile.
-- [x] **Clans Hub, Remote Levels & Monetization:** Tạo Clan, Xin/Tặng Tim, Weekend Clan Chest, Safe Quick-Chat; Remote CDN levels fallback; Rewarded Ads & IAP (`No Ads`, `Tour Pass` adapter trên Web); `capacitor.config.json`.
-- [x] **Kiểm thử & CI/CD:** `npm run test:backend` (11/11 PASS), `.env.example`, tích hợp CI & `.github/workflows/supabase-deploy.yml`.
-- [x] **Hoàn thiện UX & Progression:** Màn hình chúc mừng `BIKE MATCH!` (2s) kèm pháo hoa 60fps + inline SVG xe, xóa Level Editor, khóa màn chưa vượt qua trong *Vietnam Journey*, giới hạn mũi tên xem skin đã mở ở Home, xóa toast dư thừa ở Dock.
-- [x] **Hoàn thiện Social, Auth & Collection:** Liên kết **Google OAuth** (tự đồng bộ username/avatar, tự xử lý `identity_already_exists`), hộp thoại `Customize Profile` (Change Avatar / Edit Name), Leaderboard Realtime player thật (bỏ nhãn `Live Supabase Players`), Rider Teams dữ liệu thật (`003_seed_clans_and_realtime.sql`), sửa lỗi `Magnet` mở khóa Key Garage ở Màn 6, nâng cấp `Sync Cloud Save` trong Settings, và chuyển `renderScooterSkinIcon` sang inline SVG (`?raw`) để 6 mẫu xe trong Bike Collection luôn hiển thị sắc nét.
-- [x] **Bộ kiểm thử tự động Vitest & Playwright E2E:** Thêm `vitest` cho `src/core/` (`tests/unit/engine.test.ts`, `tests/unit/solver.test.ts` — 8/8 PASS) và `@playwright/test` E2E cho luồng chơi chính (`tests/e2e/main-flow.spec.ts` — PASS), tích hợp đầy đủ vào `.github/workflows/ci.yml`.
+---
 
-## Giai đoạn 7: Đóng gói Mobile & SDK Thương mại (Sau MVP)
-- [ ] Sinh thư mục native `android/` & `ios/` qua Capacitor, cấu hình build APK/IPA trên Android Studio / Xcode & GitHub Actions.
-- [ ] Gắn SDK **AdMob** (`@capacitor-community/admob`) và **Google Play Billing / Apple StoreKit** (`@revenuecat/purchases-capacitor`) thật thay cho adapter Web.
+## Phase 3: Live-Service Backend, Cloud Save, Clans & Monetization (v2.0) ✅
+- [x] **Supabase PostgreSQL & Edge Functions:** Schema `001_initial_schema.sql`, Postgres optimization migration `002_postgres_best_practices.sql` (8 FK/leaderboard indexes, `(select auth.uid())` RLS, RPC `get_global_leaderboard`), Realtime seed `003_seed_clans_and_realtime.sql`, and CORS-enabled Edge Functions (`verify-win`, `verify-receipt`).
+- [x] **Hybrid Auth & Cloud Sync:** Automatic Guest JWT session (`ensureSupabaseSession`), ordered `player_profiles` → `player_saves` upsert, **Google OAuth** linking with `identity_already_exists` recovery, and `Customize Profile` (Avatar / Name).
+- [x] **Clans Hub, Remote Levels & Monetization Adapters:** Create Clan, Heart Request/Donate, Weekend Clan Chest, Safe Quick-Chat, CDN level loader fallback, Web Rewarded Ads & IAP adapters (`No Ads`, `Tour Pass`), and `capacitor.config.json`.
+- [x] **UX & Visual Upgrades:** 2-second `BIKE MATCH!` celebration with 60fps fireworks, sequential *Vietnam Journey* locks, Bike Collection inline SVG gradient fix, PBR `vehicles.png` atlas, six `9:16` portrait backdrops (`720×1280`), and sculpted interactive 360° Three.js r187 showroom.
+- [x] **Automated Testing & CI:** `npm run test:unit` (`8/8 PASS`), `npm run test:backend` (`11/11 PASS`), `npm run test:e2e` (`1/1 PASS`), `.env.example`, and `.github/workflows/supabase-deploy.yml`.
+
+---
+
+## Phase 4: Native Mobile Packaging & Production SDKs (Next)
+- [ ] Generate native `android/` and `ios/` Capacitor projects and configure APK/AAB & IPA builds via Android Studio / Xcode / GitHub Actions.
+- [ ] Wire real **AdMob** (`@capacitor-community/admob`) and **Google Play Billing / Apple StoreKit** (`@revenuecat/purchases-capacitor`) SDKs replacing the Web adapters.
+- [ ] Optional bespoke artwork for yellow `Aero Glide 160` and painterly `hue` / `nhatrang` / `hcmc` scenes, plus replacing procedural showroom bikes with custom `.glb` assets if desired.

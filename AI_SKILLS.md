@@ -1,12 +1,12 @@
-# AI Skills — Hướng dẫn Cài đặt & Import Nhanh (`Bike Match – Traffic Puzzle`)
+# AI Skills — Setup & Quick Import Guide (`Bike Match – Traffic Puzzle`)
 
-> Thư mục `.agents/skills/` đã được ẩn khỏi Git (`.gitignore`) để giữ repository gọn nhẹ. Khi chuyển sang máy mới, chỉ cần mở file này và chạy các lệnh bên dưới để import lại đúng **25 skills cần thiết** cho dự án.
+> `.agents/skills/` is gitignored (`.gitignore`) to keep the repository lean. On a new machine, run the commands below to re-import the exact **25 curated skills** used by this project.
 
 ---
 
-## 1. Danh sách 3 nguồn Repository chính
+## 1. Upstream Repositories
 
-| Nguồn | Repository GitHub | Số lượng |
+| Source | GitHub Repository | Count |
 | :--- | :--- | :---: |
 | **GameDev Agent Skills** | https://github.com/gamedev-skills/awesome-gamedev-agent-skills | 21 skills |
 | **PixiJS Official Skills** | https://github.com/pixijs/pixijs-skills | 2 skills |
@@ -14,22 +14,22 @@
 
 ---
 
-## 2. Cài đặt nhanh trên máy mới
+## 2. Quick Setup on a New Machine
 
-### Cách A: Dùng `npx skills` (khuyên dùng nếu máy có Node.js)
+### Option A: `npx skills` CLI (recommended if Node.js is installed)
 
 ```bash
-# 1. Cài 21 skills cốt lõi từ awesome-gamedev-agent-skills
+# 1. Install 21 core skills from awesome-gamedev-agent-skills
 npx skills add gamedev-skills/awesome-gamedev-agent-skills --skill router game-loop web-game-playtest game-docs puzzle level-design input-systems game-feel game-visuals create-game-assets game-ui-ux audio-design shader-programming camera-systems threejs-scene-setup threejs-materials-lighting threejs-gltf-loading pixijs-rendering save-systems performance-optimization itch-publish
 
-# 2. Cài 2 skills chính thức từ PixiJS
+# 2. Install 2 official PixiJS skills
 npx skills add pixijs/pixijs-skills --skill pixijs pixijs-sound
 
-# 3. Cài 2 skills chính thức từ Supabase
+# 3. Install 2 official Supabase skills
 npx skills add supabase/agent-skills --skill supabase supabase-postgres-best-practices
 ```
 
-### Cách B: Clone bằng Git & copy vào `.agents/skills/` (PowerShell — Windows)
+### Option B: Git Clone & Copy (PowerShell — Windows)
 
 ```powershell
 $tmp = Join-Path $env:TEMP "bikematch-skills"
@@ -62,9 +62,9 @@ foreach ($s in @("supabase","supabase-postgres-best-practices")) {
 Remove-Item -Recurse -Force $tmp
 ```
 
-> Lưu ý: Nếu cấu trúc thư mục con trong repo nguồn thay đổi về sau, kiểm tra trực tiếp tên thư mục bên trong `$tmp/<repo>/` (hoặc cài qua link `SKILL.md` ở bảng dưới).
+> Note: If upstream directory layouts change later, inspect the subdirectories under `$tmp/<repo>/` before copying.
 
-### Cách C: Clone bằng Git & copy vào `.agents/skills/` (Bash — macOS / Linux)
+### Option C: Git Clone & Copy (Bash — macOS / Linux)
 
 ```bash
 TMP_DIR=$(mktemp -d)
@@ -94,66 +94,66 @@ rm -rf "$TMP_DIR"
 
 ---
 
-## 3. Chi tiết 25 Skills được giữ lại cho dự án
+## 3. Curated 25 Skills Breakdown
 
-### Điều phối & Kiểm thử (4)
-| Skill | Nguồn | Vai trò trong Bike Match |
+### Routing & Testing (4)
+| Skill | Source | Purpose in Bike Match |
 | :--- | :--- | :--- |
-| `router` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Nhận diện stack Web TS + Canvas 2D + Three.js, điều phối đúng skill |
-| `game-loop` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Quy trình phát triển, playtest và hoàn thiện lặp lại |
-| `web-game-playtest` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Kiểm thử trình duyệt bằng Playwright, ảnh chụp và console error |
-| `game-docs` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Đồng bộ tài liệu thiết kế với codebase |
+| `router` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Detects the Web TS + Canvas 2D + Three.js stack and routes tasks cleanly |
+| `game-loop` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Iterative build, playtest, and polish workflow |
+| `web-game-playtest` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Playwright browser verification, screenshots, and console error checks |
+| `game-docs` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Keeping design docs synchronized with source code |
 
-### Cơ chế Puzzle, Màn chơi & Điều khiển (3)
-| Skill | Nguồn | Vai trò trong Bike Match |
+### Puzzle Mechanics, Level Design & Controls (3)
+| Skill | Source | Purpose in Bike Match |
 | :--- | :--- | :--- |
-| `puzzle` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Luật thoát xe, match-3 dock, bất biến Undo & Solver |
-| `level-design` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Thiết kế progression, khóa/mở hầm xe, độ khó JSON |
-| `input-systems` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Pointer/touch, drag xoay 3D, chống xung đột vuốt tab |
+| `puzzle` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Exit rules, match-3 dock, Undo immutability, and solver checks |
+| `level-design` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Progression pacing, key-locked garages, and JSON difficulty tuning |
+| `input-systems` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Pointer/touch handling, 3D drag orbit, and tab-swipe conflict avoidance |
 
-### Đồ họa, Asset, Juice, UI & Âm thanh (7)
-| Skill | Nguồn | Vai trò trong Bike Match |
+### Visuals, Assets, Juice, UI & Audio (7)
+| Skill | Source | Purpose in Bike Match |
 | :--- | :--- | :--- |
-| `game-feel` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Easing, tween, squash-and-stretch, pháo hoa, phản hồi chạm |
-| `game-visuals` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Ánh sáng, bóng đổ, vật liệu và kiểm chứng before/after |
-| `create-game-assets` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Định hướng mỹ thuật, cutout alpha, QA spritesheet, provenance |
-| `game-ui-ux` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | HUD, menu 9 màn, responsive portrait/desktop, safe area |
-| `audio-design` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Cân bằng SFX Web Audio API & nhạc nền |
-| `shader-programming` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Kỹ thuật shader khi nâng cấp hiệu ứng |
-| `camera-systems` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Căn góc camera 3/4, tỉ lệ portrait/desktop cho showroom 3D |
+| `game-feel` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Easing, tweens, squash-and-stretch, fireworks, and tap feedback |
+| `game-visuals` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Lighting, shadows, materials, and before/after visual review |
+| `create-game-assets` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Art direction, alpha cutouts, atlas QA, and license/provenance manifests |
+| `game-ui-ux` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | HUD layout, 9-screen flow, portrait/desktop responsiveness, and safe areas |
+| `audio-design` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Web Audio API SFX mixing and background music balance |
+| `shader-programming` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Shader math for future custom visual effects |
+| `camera-systems` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | 3/4 camera framing across desktop and portrait viewports |
 
-### Web Rendering 3D & 2D (6)
-| Skill | Nguồn | Vai trò trong Bike Match |
+### Web 3D & 2D Rendering (6)
+| Skill | Source | Purpose in Bike Match |
 | :--- | :--- | :--- |
 | `threejs-scene-setup` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Three.js r187 (`THREE.Timer`, resize, `WebGLRenderer`, context loss) |
-| `threejs-materials-lighting` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | PBR clearcoat, `RoomEnvironment`, `PCFShadowMap`, tone mapping |
-| `threejs-gltf-loading` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Sẵn sàng khi thay mô hình `.glb` thật vào showroom 3D |
-| `pixijs-rendering` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Tích hợp/mở rộng WebGL PixiJS v8 (`pixi.js` đã cài sẵn) |
-| `pixijs` | [pixijs-skills](https://github.com/pixijs/pixijs-skills) | Tài liệu tham chiếu chính thức PixiJS v8 |
-| `pixijs-sound` | [pixijs-skills](https://github.com/pixijs/pixijs-skills) | Tham chiếu `@pixi/sound` nếu chuyển đổi hệ thống âm thanh |
+| `threejs-materials-lighting` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | PBR clearcoat, `RoomEnvironment`, `PCFShadowMap`, and tone mapping |
+| `threejs-gltf-loading` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Ready for importing real `.glb` motorbike assets into the 3D showroom |
+| `pixijs-rendering` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Optional WebGL PixiJS v8 integration (`pixi.js` installed) |
+| `pixijs` | [pixijs-skills](https://github.com/pixijs/pixijs-skills) | Official PixiJS v8 API reference |
+| `pixijs-sound` | [pixijs-skills](https://github.com/pixijs/pixijs-skills) | `@pixi/sound` reference if migrating audio later |
 
-### Lưu trữ, Hiệu năng & Phát hành (3)
-| Skill | Nguồn | Vai trò trong Bike Match |
+### Saves, Performance & Publishing (3)
+| Skill | Source | Purpose in Bike Match |
 | :--- | :--- | :--- |
-| `save-systems` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Tuần tự hóa `localStorage`, migration & đồng bộ hybrid save |
-| `performance-optimization` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Tối ưu HiDPI, draw calls, pause loop `visibilitychange` |
-| `itch-publish` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Đóng gói & phát hành bản Web static (`dist/`) |
+| `save-systems` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | `localStorage` serialization, migration, and hybrid save sync |
+| `performance-optimization` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | HiDPI scaling, draw calls, and `visibilitychange` loop pausing |
+| `itch-publish` | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | Packaging and publishing the static Web build (`dist/`) |
 
-### Backend & Cơ sở dữ liệu (2)
-| Skill | Nguồn | Vai trò trong Bike Match |
+### Backend & Database (2)
+| Skill | Source | Purpose in Bike Match |
 | :--- | :--- | :--- |
-| `supabase` | [supabase/agent-skills](https://github.com/supabase/agent-skills) | Auth Anonymous/Google OAuth, Edge Functions, RLS, Realtime |
-| `supabase-postgres-best-practices` | [supabase/agent-skills](https://github.com/supabase/agent-skills) | Tối ưu schema PostgreSQL, FK indexes, `(select auth.uid())` RLS, RPC |
+| `supabase` | [supabase/agent-skills](https://github.com/supabase/agent-skills) | Anonymous/Google OAuth, Edge Functions, RLS, and Realtime |
+| `supabase-postgres-best-practices` | [supabase/agent-skills](https://github.com/supabase/agent-skills) | Postgres schema design, FK indexes, `(select auth.uid())` RLS, and RPCs |
 
 ---
 
-## 4. Các skills đã gỡ khỏi máy (không dùng cho stack này)
+## 4. Pruned Skills
 
-Đã lược bỏ **62 skills** không liên quan (Unity, Godot, Unreal, Roblox, Bevy, Defold, Ebitengine, LÖVE, pygame, Phaser, FPS, RPG, card-game, tower-defense, visual-novel, dialogue-systems, platformer, roguelike, survival-crafting, physics-tuning, AI behavior trees, game-jam, Steam publish) để giảm nhiễu context cho agent. Nếu sau này cần dùng lại, chỉ cần tải từ https://github.com/gamedev-skills/awesome-gamedev-agent-skills.
+**62 unrelated skills** (Unity, Godot, Unreal, Roblox, Bevy, Defold, Ebitengine, LÖVE, pygame, Phaser, FPS, RPG, card-game, tower-defense, visual-novel, dialogue-systems, platformer, roguelike, survival-crafting, physics-tuning, AI behavior trees, game-jam, and Steam publishing) were removed to reduce agent context noise. Re-install any of them from https://github.com/gamedev-skills/awesome-gamedev-agent-skills if needed later.
 
 ---
 
-## 5. Lưu ý Git
+## 5. Git Notes
 
-- `.agents/skills/` **đã được thêm vào `.gitignore`** và gỡ khỏi Git index (`git rm -r --cached .agents/skills`), nên các commit sau này sẽ **không** đẩy thư mục skills lên GitHub.
-- Hai thư mục `.agents/memory/` và `.agents/rules/` vẫn được giữ trong Git vì chứa bộ nhớ kiến trúc và quy chuẩn code riêng của dự án.
+- `.agents/skills/` is **gitignored** and untracked (`git rm -r --cached .agents/skills`), so future commits will not push skill files to GitHub.
+- `.agents/memory/` and `.agents/rules/` remain tracked in Git because they contain project-specific architecture memory and rules.
