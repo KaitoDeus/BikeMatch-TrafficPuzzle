@@ -2,7 +2,7 @@
 
 > Ghi nhận đầy đủ các công việc có sử dụng AI, những điểm AI làm sai/chưa đủ và cách kiểm tra, sửa lại trong suốt quá trình phát triển **Bike Match – Traffic Puzzle**.
 
-## Bảng tóm tắt (theo mẫu yêu cầu, 5–15 dòng)
+## Bảng tóm tắt quá trình dùng AI
 
 | Việc | Công cụ | AI làm gì | Bạn phải sửa gì |
 | :--- | :--- | :--- | :--- |
@@ -221,8 +221,8 @@
 - Bổ sung `fetchClansFromDatabase`, `joinClanInDatabase`, `createClanInDatabase` và mở rộng `subscribeLeaderboardRealtime` theo dõi cả 4 bảng trong [backend-client.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/services/backend-client.ts).
 - Xóa dòng trạng thái `Live Supabase Players` khỏi [social.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/screens/social.ts) và nối cả **Leaderboard (Teams)** lẫn **Rider Teams** với dữ liệu thật & cập nhật Realtime ([main.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/main.ts)).
 
-## 40. Xuất bộ hồ sơ nộp bài `submission/` & Sửa lỗi hình xe Bike Collection
-- Tạo thư mục `submission/` gồm `SUBMISSION_LINKS.md`, `README.md`, `AI_LOG.md` (12 dòng theo mẫu `Builder.pdf`) và `SOLVER_REPORT.txt` (xuất từ `npm run solve`).
+## 40. Sửa lỗi hình xe Bike Collection & Định vị sản phẩm cá nhân
+- Chuyển dự án sang tài liệu sản phẩm phát triển cá nhân độc lập (gỡ bỏ toàn bộ tham chiếu tài liệu cũ không còn sử dụng).
 - Sửa `renderScooterSkinIcon` trong [icons.ts](file:///d:/.BikeMatch-TrafficPuzzle/src/ui/icons.ts): chuyển từ `<img src="...svg">` sang inline SVG (`?raw`) và gắn tiền tố màu cho toàn bộ `id`/`url(#...)` để tránh trùng gradient ID khi render cả 6 xe trong Bike Collection.
 
 ## 41. Bổ sung bộ kiểm thử tự động Vitest & Playwright E2E
@@ -232,3 +232,36 @@
 
 ## 42. Sửa lỗi TypeScript `ts(2591)` cho `process` trong `playwright.config.ts`
 - Thêm `import process from 'node:process';` vào [playwright.config.ts](file:///d:/.BikeMatch-TrafficPuzzle/playwright.config.ts) để tương thích cấu hình TypeScript của dự án mà không phải bật `types: ["node"]` cho bundle trình duyệt; xác minh lại `npm run build` (**PASS**) và `npm run test:e2e` (**1/1 PASS**).
+
+## 43. Nâng cấp Visuals & Asset Pack PBR (`vehicles.png` atlas, 6 Showcase WebP, 3 City WebP & Lighting)
+- **Mục tiêu:** Thay thế bộ SVG phẳng/đơn giản trên bàn chơi, vật cản, Bike Collection và nền địa danh bằng asset studio PBR bán thực tế sắc nét và đồng bộ ánh sáng.
+- **Đã thực hiện:**
+  - Dùng `image-generator` (Nano Banana) tạo **10 ảnh gốc**: 5 mẫu xe 3/4 isometric (`red`, `blue`, `green`, `purple`, `orange`), `barrier` bê tông phản quang vàng-đen, `garage` hầm xe thép/bê tông, và 3 nền hội họa ánh sáng sớm **Hà Nội / Đà Nẵng / Phú Quốc** (`1248×832`).
+  - *Vấn đề phát sinh — Quota `RESOURCE_EXHAUSTED` (HTTP 429):* Công cụ tạo ảnh chạm giới hạn (~5h reset) trước khi tạo `bike_yellow`, 3 nền `hue`/`nhatrang`/`hcmc` và bản chỉnh sửa `splash-bg.jpg`.
+  - *Cách giải quyết:*
+    - Viết script Python/NumPy tách nền trắng chuẩn xác (border flood-fill + xóa lỗ hở giữa nan hoa bánh xe + khử viền halo trắng) và tạo bản **`bike-1-yellow`** bằng chuyển sắc sơn kim loại HSV từ mẫu xe `red` (giữ nguyên highlight, lốp đen, yên, chrome).
+    - Đóng gói spritesheet **`public/assets/spritesheet/vehicles.png` (`1024×512` RGBA, gutter 4px)** + `atlas.json` + `asset-manifest.json` (kiểm chứng `asset_report.py --require-alpha`: **PASS**), xuất `src/assets/bikes/showcase-*.webp` (`512×512`) và `public/assets/bikes/bike-1cell-*.png` / `public/assets/obstacles/*.png`, đồng thời tối ưu `src/assets/bg-{hanoi,danang,phuquoc}.webp` (`1200×800`).
+    - Xóa chữ thương hiệu thật/lỗi AI trên `splash-bg.jpg` (`Vespa`, `AIPELLAGE`, `Ninja`, `Kawasaki`) bằng nội suy hòa màu cục bộ (cập nhật cả `src/assets/splash-bg.jpg` và `public/assets/bg/splash-bg.jpg`).
+    - Nâng cấp SVG atmospheric cho `home-bg-{hue,nhatrang,hcmc}.svg` (bầu trời chuyển sắc, sương mù, phản chiếu mặt nước) để tạm hài hòa cùng 3 nền WebP trong lúc chờ reset quota ảnh.
+    - Nâng cấp `src/render/theme-backdrop.ts` (cover-fit full-bleed, viền sân đá vát cạnh, bỏ mảng vẽ phẳng), `src/render/game-view.ts` (bóng đổ tiếp đất AO dưới xe/vật cản, khay Dock/Reserve kim loại tối sang trọng & rõ độ tương phản), `src/render/home-bike-3d.ts` (chuyển `PCFSoftShadowMap` → `PCFShadowMap` chuẩn Three.js r187, cân chỉnh `environmentIntensity`, warm key + cool rim), `src/ui/icons.ts` (chuyển Collection sang WebP studio), `src/ui/tutorial.ts`, `src/ui/tutorial-demos.ts`, `src/state/player-profile.ts`, `src/style.css` và `index.html` (sửa luôn text tĩnh `24h cooldown` → `30m/heart`).
+
+## 44. Hoàn thiện toàn bộ 6 Background Map Design, Sân đá lát gạch, Đường nhựa & Full-Bleed Stage
+- **Mục tiêu:** Xóa khoảng cách chất lượng giữa 3 nền WebP hội họa (*Hà Nội, Đà Nẵng, Phú Quốc*) với 3 nền SVG còn lại (*Huế, Nha Trang, TP.HCM*), đồng thời nâng cấp thiết kế mặt đường, vỉa hè/sân đá, khung màn chơi full-bleed, subpages và nền desktop.
+- **Đã thực hiện:**
+  - *Thử nghiệm & tự loại bỏ bản procedural:* Bản nền procedural NumPy cho 3 thành phố còn lại dù mượt hơn SVG nhưng vẫn kém chân thật so với 3 ảnh hội họa đầu tiên.
+  - *Nguồn ảnh mở hợp pháp từ Wikimedia Commons:* Chọn lọc 3 ảnh ban ngày sạch không đám đông — **Huế** (`CC BY 2.0`, Esmée Winnubst), **Nha Trang / Hòn Nội** (`Public domain`, Minh Duc Ly), **TP.HCM / Sông Sài Gòn & Cầu Ba Son** (`CC BY 4.0`, Alexkom000) — ghi rõ bản quyền/tác giả trong `asset-manifest.json` và `README.md`.
+  - Xử lý lọc mịn giữ biên (edge-preserving painterly smoothing), cắt phao đỏ dưới đáy ảnh TP.HCM, nhuộm nhẹ bầu trời xám sang sắc xanh-vàng nắng sớm và xuất `src/assets/bg-{hue,nhatrang,hcmc}.webp` (`1200×800`, **89–105 KB/ảnh**).
+  - Nâng cấp **`src/render/theme-backdrop.ts`** (sân đá granite/travertine lát ô vát cạnh có bóng đổ lớn), **`src/render/game-view.ts`** (vạch kẻ làn nét đứt, vạch dừng stop-bar trắng, mũi tên dẫn hướng xuống vạch qua đường, bó vỉa vàng-xám hai bên vai đường, cống rãnh thanh kim loại, lớp nắng xiên ấm), và **`src/style.css`** (gỡ viền trắng `.stage` để cảnh nền full-bleed sát HUD & thanh booster; thay nền chấm trơn các trang phụ bằng ảnh nền thành phố mờ chiều sâu; thêm nền toàn cảnh cho desktop `body` và căn chỉnh `background-position` theo địa danh ở Home).
+
+## 45. Khôi phục nền ngoài Desktop & Thay xe 3D thô trên Home bằng Hero PBR `640×640`
+- **Vấn đề người dùng phản hồi:** Nền ngoài desktop nên giữ nguyên gradient tối `#090e1a → #131d36`, còn trong màn Home mô hình xe Three.js đùn khối (`Aero Glide 160`) trông còn thô như nhựa và đĩa tròn xám xanh (`setupStagePad`) che mất phong cảnh phía sau.
+- **Cách sửa:**
+  - Khôi phục `body` trong `src/style.css` về gradient tối sạch ban đầu và căn chỉnh `background-position` của 6 bản đồ `bg-*.webp` trên `.screen-home` để lộ rõ địa danh phía sau.
+  - Xuất lại 6 file `src/assets/bikes/showcase-*.webp` ở độ phân giải **640×640** (**62–74 KB/ảnh**).
+  - Chuyển `HomeBike3DStage` (`src/render/home-bike-3d.ts`) sang renderer HiDPI 2D vẽ trực tiếp mẫu xe PBR sắc nét + bóng tiếp đất kép bám đúng 2 bánh + crossfade khi đổi xe + bụi sáng nhẹ (bỏ hoàn toàn đĩa tròn xanh xám và khối extrusion thô), giữ nguyên `#home-3d-canvas` clickable mở *Vietnam Journey* và API cũ.
+46. **Khôi phục sân khấu 3D Three.js tương tác (nâng cấp mô hình lofted PBR) + 6 nền dọc 9:16 chuẩn tỉ lệ portrait:**
+  - Người dùng phản hồi bản cutout 2D giống ảnh dán nổi trên mặt biển, cần xe trông giống mô hình 3D thật ở giữa màn hình và background chỉnh đúng tỉ lệ portrait.
+  - Tạo 6 nền dọc `720×1280` (9:16) `src/assets/bg-*-portrait.webp` (`50–74 KB`/ảnh) mở rộng bầu trời mượt phía trên + giữ trọn danh thắng Việt Nam không bị cắt ngang + mặt sân đá granite / sàn gỗ teakwood (Phú Quốc) theo phối cảnh ở nửa dưới (`src/style.css` dùng `50% 72%` trên desktop và `50% 58%` ở tỉ lệ dọc hẹp `@media (max-aspect-ratio: 3 / 5)` để cả hai lốp xe luôn đứng gọn trên mặt sân).
+  - Tách module 3D đúng chuẩn kiến trúc: `src/render/bike-textures-3d.ts` (353 dòng — PBR canvas maps: gai lốp chữ V, da yên xếp ly, kim loại flake sơn clearcoat, carbon weave, đĩa phanh đục lỗ, mặt đồng hồ TFT, biển số `59-BM 088.68`, AO bóng lốp/gầm), `src/render/bike-geometry-3d.ts` (651 dòng — `makeLoftedShell` uốn mặt cắt 3D thay khối đùn phẳng, lốp `LatheGeometry`, vành Y-spoke/nan hoa, đĩa phanh & heo dầu, pô `TubeGeometry` gắn gọn trong 1 group xoay, phuộc lò xo xoắn, khối động cơ tròn có cánh tản nhiệt, đèn pha bi cầu trong suốt + LED DRL), `src/render/bike-models-3d.ts` (696 dòng — dựng lại cả 6 mẫu xe), và `src/render/home-bike-3d.ts` (527 dòng — Three.js r187 `THREE.Timer`, `PCFShadowMap` `2048×2048`, `RoomEnvironment`, `ShadowMaterial` trong suốt bám đúng cao độ `baseY` của xe, kéo xoay 360° có quán tính).
+  - Lỗi phát hiện khi kiểm chứng Playwright & cách sửa: (1) `attachTabSwipeGesture` (`src/ui/navigation.ts`) cướp thao tác kéo xoay 3D trên `#home-3d-canvas` nhảy sang tab `Ranks` → loại trừ `#home-3d-canvas` trong selector; (2) yếm trắng Cub 99 xoay quanh gốc tọa độ bị bung như cánh, đèn pha bị vỏ đầu xe che mất và pô có nắp chụp lệch → gộp yếm thành shell ôm cổ xe, đẩy đèn pha ra trước và gom ống xả trong 1 `Group`; (3) `shadowCatcher` nằm ở `y=0` trong khi `rootGroup.position.y > 0` làm bóng cách lốp → đồng bộ `shadowCatcher.position.y = baseY`; (4) `gunmetalMat` gắn nhầm `engineFinBump` tạo vân kẻ trên vành xe → gỡ bump map khỏi hợp kim trơn.
+  - Kiểm chứng: `npm run build` PASS (`2.13s`, 0 lỗi, chunk `three` `550.96 kB` sạch warning empty chunk), `npm run solve` PASS (`6/6` màn + bất biến Undo/Booster), `npm run test:unit` `8/8` PASS, `npm run test:backend` `11/11` PASS, `npm run test:e2e` `1/1` PASS (`28.3s`), `STILL_HOME_AFTER_DRAG: 1`, `ERRORS: []`; đã kiểm duyệt ảnh live `v3_all_6_sheet.jpg`, `v2_desktop_blue_rotated.png`, `v2_mobile_blue_phuquoc.png`.

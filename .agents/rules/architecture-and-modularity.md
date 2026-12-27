@@ -12,7 +12,7 @@ trigger: always_on
 
 ## 2. Directory Responsibilities
 - `src/core/` — **Pure TypeScript game logic & types** (`types.ts`, `engine.ts`, `solver.ts`). Zero DOM, Canvas, `window`, or `localStorage` dependencies so `npm run solve` runs identically in Node.js.
-- `src/state/` — Persistent `PlayerProfile`, booster pricing, streak multipliers, and 24h heart cooldown logic (`player-profile.ts`).
+- `src/state/` — Persistent `PlayerProfile`, booster pricing, streak multipliers, and 30-minute heart regen logic (`player-profile.ts`).
 - `src/io/` — Data & platform I/O: level JSON loader (`levels.ts`), Browser/Capacitor notifications (`notifications.ts`).
 - `src/audio/` — Web Audio SFX & multi-track BGM router (`sfx.ts`).
 - `src/render/` — Canvas 2D / Three.js / PixiJS rendering (`game-view.ts`, `theme-backdrop.ts`, `home-bike-3d.ts`, `spritesheet.ts`).

@@ -57,19 +57,25 @@
 - `npm run build` (`tsc && vite build`): **PASS** (0 lỗi TypeScript).
 - `npm run solve`:
   - `level-1.json`: `SOLVABLE` (`minMoves=9, peakDock=3/7, randomWinRate=100.0%, states=67`)
-  - `level-2.json`: `SOLVABLE` (`minMoves=15, peakDock=3/7, randomWinRate=9.0%, states=258`)
-  - `level-3.json`: `SOLVABLE` (`minMoves=18, peakDock=3/7, randomWinRate=14.4%, states=254`)
-  - `level-4.json`: `SOLVABLE` (`minMoves=21, peakDock=2/7, randomWinRate=9.0%, states=760`)
-  - `level-5.json`: `SOLVABLE` (`minMoves=24, peakDock=3/7, randomWinRate=4.6%, states=458`)
-  - `level-6.json`: `SOLVABLE` (`minMoves=27, peakDock=3/7, randomWinRate=2.6%, states=837`)
+  - `level-2.json`: `SOLVABLE` (`minMoves=15, peakDock=5/7, randomWinRate=1.4%, states=307`)
+  - `level-3.json`: `SOLVABLE` (`minMoves=18, peakDock=5/7, randomWinRate=0.4%, states=235`)
+  - `level-4.json`: `SOLVABLE` (`minMoves=18, peakDock=5/7, randomWinRate=0.2%, states=212`)
+  - `level-5.json`: `SOLVABLE` (`minMoves=24, peakDock=4/7, randomWinRate=4.0%, states=221`)
+  - `level-6.json`: `SOLVABLE` (`minMoves=27, peakDock=4/7, randomWinRate=0.0%, states=633`)
   - Kiểm thử bất biến Undo (1.000 bước ngẫu nhiên): **PASS**
   - Kiểm thử bất biến Booster màu bộ 3 (300 trạng thái): **PASS**
+- `npm run test:unit`: **8/8 PASS** · `npm run test:backend`: **11/11 PASS** · `npm run test:e2e`: **1/1 PASS**.
 
 ## Giai đoạn 6: Nâng cấp Backend Supabase, Kiểm thử Tự động & Playtest
 - Hoàn thiện kiến trúc Hybrid Local-First + Supabase Cloud (`src/services/backend-client.ts`, `src/services/monetization.ts`, `supabase/migrations/001..002`, `supabase/functions/verify-win` & `verify-receipt`).
 - Bổ sung bộ kiểm thử tự động `npm run test:backend` (`8/8` tests PASS) và workflow CI/CD `.github/workflows/supabase-deploy.yml` + `.env.example`.
 - Thực hiện Playtest trình duyệt thực tế tại `http://127.0.0.1:4173/`: xác nhận Anonymous JWT Auth & upsert `player_profiles`/`player_saves` hoạt động thật, phát hiện và sửa lỗi CORS header trên Edge Functions + thêm trạng thái `Syncing…` ở Profile.
 - Bổ sung màn hình chúc mừng `BIKE MATCH!` (2 giây) kèm pháo hoa (`src/ui/screens/win-celebration.ts`, `src/styles/win-celebration.css`), xóa hoàn toàn Level Editor, khóa màn chưa mở trong *Vietnam Journey*, ẩn/khóa mũi tên duyệt skin chưa mở ở màn Home và xóa toast cảnh báo Dock dư thừa.
-- Hoàn thiện cuối trước nộp bài: tích hợp Google OAuth (đồng bộ tên, avatar, tự khôi phục save khi `identity_already_exists`), hộp thoại `Customize Profile` (Change Avatar / Edit Name), đồng bộ Leaderboard & Rider Teams Realtime với database Supabase (`003_seed_clans_and_realtime.sql`), sửa lỗi `Magnet` mở khóa Key Garage ở Màn 6, xóa mũi tên nút `Next Level`, và kiểm chứng toàn diện (`build`, `solve`, `11/11 test:backend`, playtest trình duyệt).
-- Xuất bộ hồ sơ nộp bài chuẩn `Builder.pdf` trong `submission/` và sửa lỗi hiển thị trống 6 thẻ xe trong Bike Collection bằng cách inline SVG (`?raw`) kèm namespace gradient ID theo từng màu (`src/ui/icons.ts`).
+- Hoàn thiện Auth, Profile & Realtime Social: tích hợp Google OAuth (đồng bộ tên, avatar, tự khôi phục save khi `identity_already_exists`), hộp thoại `Customize Profile` (Change Avatar / Edit Name), đồng bộ Leaderboard & Rider Teams Realtime với database Supabase (`003_seed_clans_and_realtime.sql`), sửa lỗi `Magnet` mở khóa Key Garage ở Màn 6, xóa mũi tên nút `Next Level`, và kiểm chứng toàn diện (`build`, `solve`, `11/11 test:backend`, playtest trình duyệt).
+- Sửa lỗi hiển thị trống 6 thẻ xe trong Bike Collection bằng cách inline SVG (`?raw`) kèm namespace gradient ID theo từng màu (`src/ui/icons.ts`), và chuyển toàn bộ tài liệu sang định vị sản phẩm cá nhân độc lập.
 - Bổ sung bộ kiểm thử tự động Vitest (`npm run test:unit` — 8/8 PASS cho `engine.ts` & `solver.ts`) và Playwright E2E (`npm run test:e2e` — PASS toàn bộ luồng Splash → Home → Journey → Profile → Garage → Thắng Level 1 → `BIKE MATCH!` 2s → Coin Modal), tích hợp vào `.github/workflows/ci.yml`.
+
+## Giai đoạn 7: Asset Pack PBR, Nền dọc 9:16 & Sân khấu 3D Three.js r187 tương tác 360°
+- Đóng gói spritesheet PBR `public/assets/spritesheet/vehicles.png` (`1024×512` RGBA), 6 showcase WebP `640×640`, ảnh vật cản PNG, làm sạch chữ/logo trên `splash-bg.jpg` và hoàn thiện bộ 6 nền địa danh `bg-*.webp`.
+- Sinh 6 nền dọc `720×1280` (`src/assets/bg-*-portrait.webp`) giữ trọn danh thắng Việt Nam kèm mặt sân đá granite / sàn gỗ teakwood theo phối cảnh, giữ nền ngoài desktop tối giản (`#090e1a → #131d36 → #070b14`).
+- Dựng lại toàn bộ 6 mô hình xe 3D bằng mặt cắt bo cong (`bike-geometry-3d.ts`, `bike-models-3d.ts`), map PBR sinh bằng canvas (`bike-textures-3d.ts`), `HomeBike3DStage` Three.js r187 (`THREE.Timer`, `PCFShadowMap` `2048×2048`, `RoomEnvironment`, `ShadowMaterial` trong suốt bám lốp, kéo xoay 360° có quán tính) và loại trừ `#home-3d-canvas` khỏi `attachTabSwipeGesture`.
