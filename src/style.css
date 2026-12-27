@@ -21,7 +21,7 @@
     overflow: hidden;
   }
 
-  /* Outer Full-Screen Midnight Slate Studio Background (no image distraction) */
+  /* Outer Full-Screen Midnight Slate Studio Background (kept clean as requested) */
   body {
     font-family: var(--font-sans);
     background-color: #090e1a;
@@ -566,33 +566,64 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('./assets/home-city-skyline.svg');
-  background-size: 100% auto;
-  background-position: center 28%;
+  background-image: url('./assets/bg-hanoi-portrait.webp');
+  background-size: cover;
+  background-position: 50% 72%;
   background-repeat: no-repeat;
   opacity: 1;
   pointer-events: none;
   z-index: 0;
 }
 
+.screen-home::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.20) 0%,
+    rgba(15, 23, 42, 0) 20%,
+    rgba(15, 23, 42, 0) 72%,
+    rgba(15, 23, 42, 0.36) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
 .screen-home[data-home-bg='danang']::before {
-  background-image: url('./assets/home-bg-danang.svg');
+  background-image: url('./assets/bg-danang-portrait.webp');
+  background-position: 50% 72%;
 }
 
 .screen-home[data-home-bg='hue']::before {
-  background-image: url('./assets/home-bg-hue.svg');
+  background-image: url('./assets/bg-hue-portrait.webp');
+  background-position: 50% 72%;
 }
 
 .screen-home[data-home-bg='nhatrang']::before {
-  background-image: url('./assets/home-bg-nhatrang.svg');
+  background-image: url('./assets/bg-nhatrang-portrait.webp');
+  background-position: 50% 72%;
 }
 
 .screen-home[data-home-bg='hcmc']::before {
-  background-image: url('./assets/home-bg-hcmc.svg');
+  background-image: url('./assets/bg-hcmc-portrait.webp');
+  background-position: 50% 72%;
 }
 
 .screen-home[data-home-bg='phuquoc']::before {
-  background-image: url('./assets/home-bg-phuquoc.svg');
+  background-image: url('./assets/bg-phuquoc-portrait.webp');
+  background-position: 50% 72%;
+}
+
+@media (max-aspect-ratio: 3 / 5) {
+  .screen-home::before,
+  .screen-home[data-home-bg='danang']::before,
+  .screen-home[data-home-bg='hue']::before,
+  .screen-home[data-home-bg='nhatrang']::before,
+  .screen-home[data-home-bg='hcmc']::before,
+  .screen-home[data-home-bg='phuquoc']::before {
+    background-position: 50% 58%;
+  }
 }
 
 .screen-home > *:not(.home-3d-stage) {
@@ -1013,11 +1044,11 @@
   display: block;
 }
 
-/* 3. Stretched Gameplay Screen */
+/* 3. Stretched Seamless Gameplay Screen */
 .screen-gameplay {
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   gap: 8px;
-  background: linear-gradient(180deg, #1e3a8a 0%, #172554 55%, #0f172a 100%);
+  background: linear-gradient(180deg, #0f172a 0%, #172554 50%, #0b1220 100%);
 }
 
 .level-banner {
@@ -1095,15 +1126,13 @@
 .stage {
   flex: 1;
   min-height: 0;
-  margin: 0 12px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 20px;
-  padding: 6px;
+  margin: 0 6px;
+  background: transparent;
+  border: none;
+  border-radius: 16px;
+  padding: 0;
   display: flex;
-  box-shadow:
-    inset 0 2px 0 #ffffff,
-    0 12px 28px rgba(15, 23, 42, 0.38);
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.45);
   overflow: hidden;
 }
 
@@ -1202,36 +1231,57 @@
   font-size: 14.5px;
 }
 
-/* Subpages (Shop, Leaderboard, Teams, Collection, Streak Race) */
+/* Subpages (Shop, Leaderboard, Teams, Collection, Streak Race, Journey) */
 .screen-subpage {
   position: relative;
   background:
-    radial-gradient(circle at 50% 14%, #2563eb 0%, #1e3a8a 48%, #0f172a 100%);
+    linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(23, 37, 84, 0.82) 55%, rgba(9, 14, 26, 0.92) 100%),
+    url('./assets/bg-danang.webp');
+  background-size: cover;
+  background-position: center;
 }
 
 .screen-subpage::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px);
   background-size: 24px 24px;
+  backdrop-filter: blur(4px);
   pointer-events: none;
   z-index: 0;
 }
 
 .screen-subpage[data-screen='shop'] {
   background:
-    radial-gradient(circle at 50% 14%, #4f46e5 0%, #312e81 48%, #0f172a 100%);
+    linear-gradient(180deg, rgba(49, 46, 129, 0.78) 0%, rgba(30, 27, 75, 0.88) 55%, rgba(9, 14, 26, 0.94) 100%),
+    url('./assets/bg-hcmc.webp');
+  background-size: cover;
+  background-position: center;
 }
 
 .screen-subpage[data-screen='collection'] {
   background:
-    radial-gradient(circle at 50% 14%, #0284c7 0%, #1e3a8a 52%, #0f172a 100%);
+    linear-gradient(180deg, rgba(3, 105, 161, 0.76) 0%, rgba(15, 23, 42, 0.86) 58%, rgba(9, 14, 26, 0.94) 100%),
+    url('./assets/bg-nhatrang.webp');
+  background-size: cover;
+  background-position: center;
 }
 
 .screen-subpage[data-screen='streak'] {
   background:
-    radial-gradient(circle at 50% 14%, #b45309 0%, #451a03 45%, #1e1b4b 100%);
+    linear-gradient(180deg, rgba(146, 64, 14, 0.74) 0%, rgba(69, 26, 3, 0.84) 52%, rgba(15, 23, 42, 0.94) 100%),
+    url('./assets/bg-phuquoc.webp');
+  background-size: cover;
+  background-position: center;
+}
+
+.screen-subpage[data-screen='journey'] {
+  background:
+    linear-gradient(180deg, rgba(6, 78, 59, 0.72) 0%, rgba(15, 23, 42, 0.82) 55%, rgba(9, 14, 26, 0.92) 100%),
+    url('./assets/bg-hanoi.webp');
+  background-size: cover;
+  background-position: center;
 }
 
 .screen-subpage > * {
@@ -1415,20 +1465,24 @@
 }
 
 .scooter-preview-box {
-  width: 82px;
-  height: 82px;
-  border-radius: 18px;
-  background: #0f172a;
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 42%, #334155 0%, #0f172a 78%);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  box-shadow: inset 0 2px 8px rgba(2, 6, 23, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
-.scooter-preview-box img {
-  width: 60px;
-  height: 60px;
+.scooter-preview-box img,
+.scooter-showcase-img {
+  width: 82px;
+  height: 82px;
   object-fit: contain;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
 }
 
 /* Leaderboard & Teams */
@@ -1536,14 +1590,16 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 18px;
-  background: #0f172a;
-  border-radius: 14px;
-  padding: 14px;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 40%, #1e293b 0%, #0f172a 82%);
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  border-radius: 16px;
+  padding: 14px 12px;
 }
 
 .team-bikes-preview img {
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
 }
 
 .team-hero-card,

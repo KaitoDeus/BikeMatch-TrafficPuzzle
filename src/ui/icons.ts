@@ -1,18 +1,18 @@
 import type { BikeColor } from '../core/types.ts';
-import showcaseBlueRaw from '../assets/bikes/showcase-blue.svg?raw';
-import showcaseRedRaw from '../assets/bikes/showcase-red.svg?raw';
-import showcaseGreenRaw from '../assets/bikes/showcase-green.svg?raw';
-import showcaseYellowRaw from '../assets/bikes/showcase-yellow.svg?raw';
-import showcasePurpleRaw from '../assets/bikes/showcase-purple.svg?raw';
-import showcaseOrangeRaw from '../assets/bikes/showcase-orange.svg?raw';
+import showcaseBlueUrl from '../assets/bikes/showcase-blue.webp';
+import showcaseRedUrl from '../assets/bikes/showcase-red.webp';
+import showcaseGreenUrl from '../assets/bikes/showcase-green.webp';
+import showcaseYellowUrl from '../assets/bikes/showcase-yellow.webp';
+import showcasePurpleUrl from '../assets/bikes/showcase-purple.webp';
+import showcaseOrangeUrl from '../assets/bikes/showcase-orange.webp';
 
-const GARAGE_BIKE_RAW: Record<BikeColor, string> = {
-  blue: showcaseBlueRaw,
-  red: showcaseRedRaw,
-  green: showcaseGreenRaw,
-  yellow: showcaseYellowRaw,
-  purple: showcasePurpleRaw,
-  orange: showcaseOrangeRaw,
+const GARAGE_BIKE_URLS: Record<BikeColor, string> = {
+  blue: showcaseBlueUrl,
+  red: showcaseRedUrl,
+  green: showcaseGreenUrl,
+  yellow: showcaseYellowUrl,
+  purple: showcasePurpleUrl,
+  orange: showcaseOrangeUrl,
 };
 
 export type UiIconName =
@@ -193,17 +193,7 @@ export function hydrateStaticIcons(root: ParentNode = document): void {
   });
 }
 
-export function renderScooterSkinIcon(color: BikeColor, size = 64): string {
-  const raw = GARAGE_BIKE_RAW[color] ?? GARAGE_BIKE_RAW.blue;
-  // Namespace gradient/filter IDs per color so multiple inline SVGs never collide,
-  // and render inline directly so the preview never depends on external image loads.
-  const namespaced = raw
-    .replace(/\bid="([^"]+)"/g, `id="${color}_$1"`)
-    .replace(/url\(#([^)]+)\)/g, `url(#${color}_$1)`)
-    .replace(
-      /<svg\b([^>]*)>/,
-      `<svg$1 width="${size}" height="${size}" style="width:${size}px;height:${size}px;display:block;object-fit:contain;" aria-hidden="true">`
-    )
-    .replace(/width="512"\s+height="440"\s+(width=")/, '$1');
-  return namespaced;
+export function renderScooterSkinIcon(color: BikeColor, size = 76): string {
+  const url = GARAGE_BIKE_URLS[color] ?? GARAGE_BIKE_URLS.blue;
+  return `<img class="scooter-showcase-img" src="${url}" width="${size}" height="${size}" alt="${color} bike" loading="lazy" draggable="false" />`;
 }

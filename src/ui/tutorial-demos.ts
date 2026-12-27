@@ -127,30 +127,36 @@ function drawPointerHand(
 
 function drawBoardFrame(ctx: CanvasRenderingContext2D): void {
   ctx.clearRect(0, 0, DEMO_W, DEMO_H);
-  ctx.fillStyle = '#0F172A';
+  const bg = ctx.createLinearGradient(0, 0, 0, DEMO_H);
+  bg.addColorStop(0, '#0F172A');
+  bg.addColorStop(1, '#1E293B');
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, DEMO_W, DEMO_H);
 
   drawRounded(ctx, 24, 12, 332, 166, 14);
-  ctx.fillStyle = '#2D333B';
+  ctx.fillStyle = '#2C323B';
   ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#F8FAFC';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
   ctx.stroke();
 
   drawRounded(ctx, 20, 192, 340, 56, 12);
-  ctx.fillStyle = '#FFE066';
+  const trayGrad = ctx.createLinearGradient(0, 192, 0, 248);
+  trayGrad.addColorStop(0, '#334155');
+  trayGrad.addColorStop(1, '#0F172A');
+  ctx.fillStyle = trayGrad;
   ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#1E293B';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#FACC15';
   ctx.stroke();
 
   for (let i = 0; i < 5; i++) {
     const sx = 40 + i * 62;
     drawRounded(ctx, sx, 200, 48, 40, 8);
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#0F172A';
     ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
     ctx.stroke();
   }
 }

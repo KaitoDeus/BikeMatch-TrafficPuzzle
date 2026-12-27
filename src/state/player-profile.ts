@@ -16,37 +16,37 @@ export const SCOOTER_COLLECTION: ScooterCardSpec[] = [
     id: 'blue',
     name: 'Metro Cub 99',
     unlockLevelIndex: 0,
-    sprite: './assets/bg/bike-rider-hero.svg',
+    sprite: './assets/bikes/bike-1cell-blue.png',
   },
   {
     id: 'red',
     name: 'Veloce 155',
     unlockLevelIndex: 1,
-    sprite: './assets/bikes/bike-1cell-red.svg',
+    sprite: './assets/bikes/bike-1cell-red.png',
   },
   {
     id: 'green',
     name: 'Apex ZX-10',
     unlockLevelIndex: 2,
-    sprite: './assets/bikes/bike-1cell-green.svg',
+    sprite: './assets/bikes/bike-1cell-green.png',
   },
   {
     id: 'yellow',
     name: 'Aero Glide 160',
     unlockLevelIndex: 3,
-    sprite: './assets/bikes/bike-1cell-yellow.svg',
+    sprite: './assets/bikes/bike-1cell-yellow.png',
   },
   {
     id: 'purple',
     name: 'Bella Cargo',
     unlockLevelIndex: 4,
-    sprite: './assets/bikes/bike-2cell-purple.svg',
+    sprite: './assets/bikes/bike-1cell-purple.png',
   },
   {
     id: 'orange',
     name: 'Torino Cafe',
     unlockLevelIndex: 5,
-    sprite: './assets/bikes/bike-1cell-orange.svg',
+    sprite: './assets/bikes/bike-1cell-orange.png',
   },
 ];
 

@@ -1,0 +1,26 @@
+{
+  "pack": "Bike Match Studio PBR Visual Pack",
+  "version": "2.0.0",
+  "updated": "2026-12-28",
+  "art_direction": {
+    "style": "Stylized-realistic PBR miniature studio photography + painterly daylight Vietnam vistas",
+    "camera": "Elevated ~42deg three-quarter downward-left for vehicles; top-down beveled for obstacles",
+    "lighting": "Warm sunlit top-left key, cool sky fill, dynamic Canvas AO contact shadows"
+  },
+  "assets": [
+    { "id": "bike-1-red", "file": "public/assets/spritesheet/vehicles.png#bike-1-red", "showcase": "src/assets/bikes/showcase-red.webp", "size": "248x248 (atlas 1024x512 RGBA)", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "bike-1-blue", "file": "public/assets/spritesheet/vehicles.png#bike-1-blue", "showcase": "src/assets/bikes/showcase-blue.webp", "size": "248x248 (atlas 1024x512 RGBA)", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "bike-1-green", "file": "public/assets/spritesheet/vehicles.png#bike-1-green", "showcase": "src/assets/bikes/showcase-green.webp", "size": "248x248 (atlas 1024x512 RGBA)", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "bike-1-yellow", "file": "public/assets/spritesheet/vehicles.png#bike-1-yellow", "showcase": "src/assets/bikes/showcase-yellow.webp", "size": "248x248 (atlas 1024x512 RGBA)", "source": { "kind": "ai_derived", "tool": "Python/NumPy metallic HSV lacquer shift from bike-1-red" }, "technical_checks_passed": true, "note": "Quota HTTP 429 prevented bespoke maxi-scooter generation" },
+    { "id": "bike-1-purple", "file": "public/assets/spritesheet/vehicles.png#bike-1-purple", "showcase": "src/assets/bikes/showcase-purple.webp", "size": "248x248 (atlas 1024x512 RGBA)", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "bike-1-orange", "file": "public/assets/spritesheet/vehicles.png#bike-1-orange", "showcase": "src/assets/bikes/showcase-orange.webp", "size": "248x248 (atlas 1024x512 RGBA)", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "barrier", "file": "public/assets/spritesheet/vehicles.png#barrier", "size": "248x248 (atlas 1024x512 RGBA)", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "garage", "file": "public/assets/spritesheet/vehicles.png#garage", "size": "248x248 (atlas 1024x512 RGBA)", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "bg-hanoi", "file": "src/assets/bg-hanoi.webp", "size": "1200x800 WebP", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "bg-danang", "file": "src/assets/bg-danang.webp", "size": "1200x800 WebP", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "bg-phuquoc", "file": "src/assets/bg-phuquoc.webp", "size": "1200x800 WebP", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)" }, "technical_checks_passed": true },
+    { "id": "bg-hue", "file": "src/assets/bg-hue.webp", "size": "1200x800 WebP", "source": { "kind": "licensed_photo_stylized", "author": "Esmée Winnubst", "license": "CC BY 2.0", "origin": "Wikimedia Commons: File:4.4 Hue-4 (35792380034).jpg", "edit": "Edge-preserving painterly smoothing + golden morning sky/haze grade" }, "technical_checks_passed": true },
+    { "id": "bg-nhatrang", "file": "src/assets/bg-nhatrang.webp", "size": "1200x800 WebP", "source": { "kind": "licensed_photo_stylized", "author": "Minh Duc Ly", "license": "Public domain", "origin": "Wikimedia Commons: File:Hòn Nội, Nha Trang Bay, Vietnam.jpg", "edit": "Edge-preserving painterly smoothing + morning glow grade" }, "technical_checks_passed": true },
+    { "id": "bg-hcmc", "file": "src/assets/bg-hcmc.webp", "size": "1200x800 WebP", "source": { "kind": "licensed_photo_stylized", "author": "Alexkom000", "license": "CC BY 4.0", "origin": "Wikimedia Commons: File:2024-11-16 Ho Chi Minh City 4.jpg", "edit": "Cropped lower buoy edge + sunlit morning sky tint + painterly grade" }, "technical_checks_passed": true }
+  ]
+}

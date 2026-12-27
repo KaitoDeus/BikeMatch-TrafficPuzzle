@@ -117,11 +117,11 @@ export function initTutorialController(deps: TutorialDeps): TutorialController {
           ? `
             <div class="tutorial-info-grid">
               <div class="tutorial-info-card">
-                <div class="tutorial-info-icon"><img src="./assets/obstacles/barrier.svg" width="22" height="22" alt="" /></div>
+                <div class="tutorial-info-icon"><img src="./assets/obstacles/barrier.png" width="24" height="24" alt="" style="object-fit:contain;" /></div>
                 <div class="tutorial-info-copy"><strong>Barrier</strong><span>Route Around</span></div>
               </div>
               <div class="tutorial-info-card">
-                <div class="tutorial-info-icon"><img src="./assets/obstacles/garage.svg" width="22" height="22" alt="" style="transform: rotate(180deg);" /></div>
+                <div class="tutorial-info-icon"><img src="./assets/obstacles/garage.png" width="24" height="24" alt="" style="object-fit:contain;transform: rotate(180deg);" /></div>
                 <div class="tutorial-info-copy"><strong>Garage</strong><span>Spawns Bikes</span></div>
               </div>
             </div>

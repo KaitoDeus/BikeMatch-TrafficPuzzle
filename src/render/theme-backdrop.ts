@@ -1,10 +1,10 @@
 import type { GameState } from '../core/types.ts';
-import hanoiBgUrl from '../assets/home-city-skyline.svg';
-import danangBgUrl from '../assets/home-bg-danang.svg';
-import hueBgUrl from '../assets/home-bg-hue.svg';
-import nhatrangBgUrl from '../assets/home-bg-nhatrang.svg';
-import hcmcBgUrl from '../assets/home-bg-hcmc.svg';
-import phuquocBgUrl from '../assets/home-bg-phuquoc.svg';
+import hanoiBgUrl from '../assets/bg-hanoi.webp';
+import danangBgUrl from '../assets/bg-danang.webp';
+import hueBgUrl from '../assets/bg-hue.webp';
+import nhatrangBgUrl from '../assets/bg-nhatrang.webp';
+import hcmcBgUrl from '../assets/bg-hcmc.webp';
+import phuquocBgUrl from '../assets/bg-phuquoc.webp';
 
 const THEME_BG_URLS: Record<string, string> = {
   hanoi: hanoiBgUrl,
@@ -17,14 +17,56 @@ const THEME_BG_URLS: Record<string, string> = {
 
 const THEME_PALETTES: Record<
   string,
-  { skyTop: string; skyBot: string; groundTop: string; groundBot: string }
+  { skyTop: string; skyBot: string; groundTop: string; groundBot: string; scrimTop: string; scrimBot: string }
 > = {
-  hanoi: { skyTop: '#38BDF8', skyBot: '#E0F2FE', groundTop: '#34D399', groundBot: '#065F46' },
-  danang: { skyTop: '#0EA5E9', skyBot: '#E0F2FE', groundTop: '#38BDF8', groundBot: '#075985' },
-  hue: { skyTop: '#38BDF8', skyBot: '#F0F9FF', groundTop: '#4ADE80', groundBot: '#14532D' },
-  nhatrang: { skyTop: '#0284C7', skyBot: '#E0F2FE', groundTop: '#FDE68A', groundBot: '#B45309' },
-  hcmc: { skyTop: '#0369A1', skyBot: '#BAE6FD', groundTop: '#60A5FA', groundBot: '#1E3A8A' },
-  phuquoc: { skyTop: '#0284C7', skyBot: '#FED7AA', groundTop: '#2DD4BF', groundBot: '#115E59' },
+  hanoi: {
+    skyTop: '#38BDF8',
+    skyBot: '#E0F2FE',
+    groundTop: '#34D399',
+    groundBot: '#064E3B',
+    scrimTop: 'rgba(15, 23, 42, 0.16)',
+    scrimBot: 'rgba(6, 78, 59, 0.28)',
+  },
+  danang: {
+    skyTop: '#0EA5E9',
+    skyBot: '#E0F2FE',
+    groundTop: '#38BDF8',
+    groundBot: '#0C4A6E',
+    scrimTop: 'rgba(15, 23, 42, 0.14)',
+    scrimBot: 'rgba(12, 74, 110, 0.28)',
+  },
+  hue: {
+    skyTop: '#38BDF8',
+    skyBot: '#F0F9FF',
+    groundTop: '#4ADE80',
+    groundBot: '#14532D',
+    scrimTop: 'rgba(15, 23, 42, 0.10)',
+    scrimBot: 'rgba(20, 83, 45, 0.22)',
+  },
+  nhatrang: {
+    skyTop: '#0284C7',
+    skyBot: '#E0F2FE',
+    groundTop: '#FDE68A',
+    groundBot: '#B45309',
+    scrimTop: 'rgba(15, 23, 42, 0.10)',
+    scrimBot: 'rgba(120, 53, 15, 0.22)',
+  },
+  hcmc: {
+    skyTop: '#0369A1',
+    skyBot: '#BAE6FD',
+    groundTop: '#60A5FA',
+    groundBot: '#1E3A8A',
+    scrimTop: 'rgba(15, 23, 42, 0.12)',
+    scrimBot: 'rgba(15, 23, 42, 0.30)',
+  },
+  phuquoc: {
+    skyTop: '#0284C7',
+    skyBot: '#FED7AA',
+    groundTop: '#2DD4BF',
+    groundBot: '#134E4A',
+    scrimTop: 'rgba(15, 23, 42, 0.12)',
+    scrimBot: 'rgba(19, 78, 74, 0.26)',
+  },
 };
 
 export interface BackdropMetrics {
@@ -50,17 +92,19 @@ export function drawThemeParkBackdrop(
   viewW: number,
   viewH: number,
   state: GameState,
-  m: BackdropMetrics,
+  _m: BackdropMetrics,
   themeImages: Map<string, HTMLImageElement>
 ): void {
   const theme = state.level.bgTheme ?? 'hanoi';
   const pal = THEME_PALETTES[theme] ?? THEME_PALETTES.hanoi;
+  const m = _m;
 
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(1.5, 1.5, viewW - 3, viewH - 3, 16);
+  ctx.roundRect(1, 1, viewW - 2, viewH - 2, 16);
   ctx.clip();
 
+  // Fallback sky/ground gradient while image decodes
   const horizonY = Math.max(m.boardY + 120, viewH * 0.42);
   const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
   skyGrad.addColorStop(0, pal.skyTop);
@@ -74,76 +118,110 @@ export function drawThemeParkBackdrop(
   ctx.fillStyle = groundGrad;
   ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
 
+  // Full-bleed cover-fit painterly backdrop (zero seams, zero distortion)
   const bgImg = themeImages.get(theme);
   if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
-    const targetH = (viewW * 420) / 600;
-    const drawY = Math.min(0, m.boardY - targetH * 0.52);
-    ctx.drawImage(bgImg, 0, drawY, viewW, targetH);
+    const iw = bgImg.naturalWidth;
+    const ih = bgImg.naturalHeight;
+    const scale = Math.max(viewW / iw, viewH / ih);
+    const drawW = iw * scale;
+    const drawH = ih * scale;
+    const drawX = (viewW - drawW) / 2;
+    const drawY = (viewH - drawH) * 0.42;
+    ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
   }
 
-  // Soft atmospheric horizon mist & subtle natural ground vignette (reduces plastic look)
-  const hazeGrad = ctx.createLinearGradient(0, horizonY - 40, 0, horizonY + 45);
-  hazeGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-  hazeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.18)');
-  hazeGrad.addColorStop(1, 'rgba(15, 23, 42, 0.14)');
-  ctx.fillStyle = hazeGrad;
-  ctx.fillRect(0, horizonY - 40, viewW, 85);
+  // Subtle atmospheric depth vignette so foreground asphalt board & dock pop cleanly
+  const vignette = ctx.createLinearGradient(0, 0, 0, viewH);
+  vignette.addColorStop(0, pal.scrimTop);
+  vignette.addColorStop(0.28, 'rgba(255, 255, 255, 0.04)');
+  vignette.addColorStop(0.68, 'rgba(15, 23, 42, 0.14)');
+  vignette.addColorStop(1, pal.scrimBot);
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, viewW, viewH);
 
-  const botTop = m.boardY + m.boardH + 14;
-  const botH = Math.max(0, m.trayY - botTop - 8);
-  if (botH >= 18) {
-    if (theme === 'hanoi' || theme === 'danang' || theme === 'hue' || theme === 'hcmc') {
-      ctx.strokeStyle = 'rgba(224, 242, 254, 0.45)';
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = 'round';
-      for (const [rx, ry, len] of [
-        [36, botTop + botH * 0.38, 52],
-        [viewW * 0.44, botTop + botH * 0.56, 64],
-        [viewW - 104, botTop + botH * 0.34, 54],
-      ]) {
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx + len, ry);
-        ctx.stroke();
-      }
-    }
-    if (theme === 'hanoi' || theme === 'hue' || theme === 'nhatrang') {
-      ctx.fillStyle = theme === 'nhatrang' ? '#16A34A' : '#15803D';
-      for (const lx of [28, viewW - 28]) {
-        ctx.beginPath();
-        ctx.arc(lx, botTop + botH * 0.72, 22, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+  // Soft radial focus behind the board to create figure-ground separation without washing out the city
+  const focusCx = m.boardX + m.boardW / 2;
+  const focusCy = m.boardY + m.boardH / 2;
+  const focusRad = Math.max(m.boardW, m.boardH) * 0.85;
+  const focus = ctx.createRadialGradient(focusCx, focusCy, focusRad * 0.35, focusCx, focusCy, focusRad);
+  focus.addColorStop(0, 'rgba(15, 23, 42, 0.24)');
+  focus.addColorStop(1, 'rgba(15, 23, 42, 0)');
+  ctx.fillStyle = focus;
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  ctx.restore();
+
+  // Full-bleed stage canvas — subtle top/bottom edge feather instead of heavy rounded box
+  ctx.beginPath();
+  ctx.roundRect(0.5, 0.5, viewW - 1, viewH - 1, 14);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+  ctx.stroke();
+
+  // Beveled stone/granite paver architectural terrace supporting the asphalt road grid
+  const plazaPad = 13;
+  const px = m.boardX - plazaPad;
+  const py = m.boardY - plazaPad;
+  const pw = m.boardW + plazaPad * 2;
+  const ph = m.boardH + plazaPad * 2;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(2, 6, 23, 0.54)';
+  ctx.shadowBlur = 28;
+  ctx.shadowOffsetY = 12;
+  ctx.beginPath();
+  ctx.roundRect(px, py, pw, ph, 22);
+  const terraceGrad = ctx.createLinearGradient(px, py, px + pw, py + ph);
+  terraceGrad.addColorStop(0, '#F1F5F9');
+  terraceGrad.addColorStop(0.32, '#CBD5E1');
+  terraceGrad.addColorStop(0.75, '#94A3B8');
+  terraceGrad.addColorStop(1, '#475569');
+  ctx.fillStyle = terraceGrad;
+  ctx.fill();
+  ctx.restore();
+
+  // Subtle architectural stone paver mortar seams around the perimeter terrace
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(px, py, pw, ph, 22);
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+  ctx.lineWidth = 1;
+  const tileStep = 26;
+  for (let gx = px + tileStep; gx < px + pw; gx += tileStep) {
+    ctx.beginPath();
+    ctx.moveTo(gx, py);
+    ctx.lineTo(gx, py + ph);
+    ctx.stroke();
+  }
+  for (let gy = py + tileStep; gy < py + ph; gy += tileStep) {
+    ctx.beginPath();
+    ctx.moveTo(px, gy);
+    ctx.lineTo(px + pw, gy);
+    ctx.stroke();
   }
   ctx.restore();
 
+  // Inner sunlit top-left bevel highlight + crisp dark rim
   ctx.beginPath();
-  ctx.roundRect(1.5, 1.5, viewW - 3, viewH - 3, 16);
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#231F3E';
+  ctx.roundRect(px + 1, py + 1, pw - 2, ph - 2, 21);
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
   ctx.stroke();
 
-  const plazaPad = 12;
   ctx.beginPath();
-  ctx.roundRect(
-    m.boardX - plazaPad,
-    m.boardY - plazaPad,
-    m.boardW + plazaPad * 2,
-    m.boardH + plazaPad * 2,
-    24
-  );
-  ctx.fillStyle = '#FFF6DF';
-  ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#231F3E';
+  ctx.roundRect(px, py, pw, ph, 22);
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.62)';
   ctx.stroke();
 
+  // Crisp exit apron crosswalk strip right beneath the board exit
   const midX = m.boardX + m.boardW / 2;
-  ctx.fillStyle = '#FFFFFF';
-  for (let i = -2; i <= 2; i++) {
+  ctx.fillStyle = 'rgba(248, 250, 252, 0.88)';
+  for (let i = -3; i <= 3; i++) {
     ctx.beginPath();
-    ctx.roundRect(midX + i * 13 - 4, m.boardY + m.boardH + 4, 8, 5, 2);
+    ctx.roundRect(midX + i * 16 - 5, m.boardY + m.boardH + 3.5, 10, 5.5, 1.5);
     ctx.fill();
   }
 }

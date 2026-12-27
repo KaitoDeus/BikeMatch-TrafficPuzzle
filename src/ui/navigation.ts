@@ -63,7 +63,7 @@ export function attachTabSwipeGesture(deps: {
     if (!TAB_SCREEN_ORDER.includes(deps.getActiveScreen())) return;
     if (deps.isModalOpen()) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest('button, select, input, a')) return;
+    if (target?.closest('button, select, input, a, #home-3d-canvas')) return;
     swipeActive = true;
     swipeStartX = e.clientX;
     swipeStartY = e.clientY;

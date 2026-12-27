@@ -883,12 +883,48 @@ export class GameCanvasView {
         }
 
         // Subtle weathered vertical tire tracks per lane
-        octx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        octx.fillStyle = 'rgba(15, 23, 42, 0.16)';
         for (let c = 0; c < state.level.cols; c++) {
           const lx = m.pad + c * (m.cellSize + m.gap) + m.cellSize * 0.5;
-          octx.fillRect(lx - m.cellSize * 0.22, 8, 5, h - 16);
-          octx.fillRect(lx + m.cellSize * 0.14, 8, 5, h - 16);
+          octx.fillRect(lx - m.cellSize * 0.22, 8, 5.5, h - 16);
+          octx.fillRect(lx + m.cellSize * 0.14, 8, 5.5, h - 16);
         }
+
+        // Crisp weathered dashed white lane dividers between road columns
+        octx.strokeStyle = 'rgba(226, 232, 240, 0.19)';
+        octx.lineWidth = 1.8;
+        octx.setLineDash([9, 11]);
+        for (let c = 1; c < state.level.cols; c++) {
+          const divX = m.pad + c * (m.cellSize + m.gap) - m.gap * 0.5;
+          octx.beginPath();
+          octx.moveTo(divX, 12);
+          octx.lineTo(divX, h - Math.max(18, m.cellSize * 0.95));
+          octx.stroke();
+        }
+        octx.setLineDash([]);
+
+        // Solid weathered white stop-bar right above the bottom exit crosswalk row
+        const stopY = m.pad + (state.level.rows - 1) * (m.cellSize + m.gap) - m.gap * 0.5;
+        if (state.level.rows >= 2) {
+          octx.fillStyle = 'rgba(241, 245, 249, 0.24)';
+          octx.fillRect(m.pad, stopY - 1.5, w - m.pad * 2, 3);
+        }
+
+        // Urban left/right concrete shoulder curb accent dashes
+        for (let ry = 14; ry < h - 14; ry += 28) {
+          const isYellow = Math.floor(ry / 28) % 2 === 0;
+          octx.fillStyle = isYellow ? 'rgba(250, 204, 21, 0.30)' : 'rgba(148, 163, 184, 0.22)';
+          octx.fillRect(0, ry, 4, 18);
+          octx.fillRect(w - 4, ry, 4, 18);
+        }
+
+        // Soft warm top-left ambient sunlit glaze harmonizing asphalt with daylight maps
+        const sunGlaze = octx.createLinearGradient(0, 0, w, h);
+        sunGlaze.addColorStop(0, 'rgba(255, 247, 224, 0.065)');
+        sunGlaze.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
+        sunGlaze.addColorStop(1, 'rgba(2, 6, 23, 0.14)');
+        octx.fillStyle = sunGlaze;
+        octx.fillRect(0, 0, w, h);
       }
       this.cachedRoadCanvas = off;
       this.cachedRoadKey = roadKey;
@@ -933,14 +969,23 @@ export class GameCanvasView {
         const cy = tl.y + m.cellSize / 2;
 
         if (y === rows - 1) {
-          // Bottom exit road: zebra crosswalk stripes
-          ctx.fillStyle = 'rgba(248, 250, 252, 0.14)';
-          const stripeW = m.cellSize * 0.16;
-          const stripeH = m.cellSize * 0.34;
+          // Bottom exit road: crisp zebra crosswalk stripes + subtle southbound exit chevron
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.18)';
+          const stripeW = m.cellSize * 0.15;
+          const stripeH = m.cellSize * 0.32;
           for (const offset of [-0.26, 0, 0.26]) {
-            drawRoundedRect(ctx, cx + offset * m.cellSize - stripeW / 2, cy - stripeH / 2 + 4, stripeW, stripeH, 2);
+            drawRoundedRect(ctx, cx + offset * m.cellSize - stripeW / 2, cy - stripeH / 2 + 5, stripeW, stripeH, 2);
             ctx.fill();
           }
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.26)';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx - 7, cy - m.cellSize * 0.24);
+          ctx.lineTo(cx, cy - m.cellSize * 0.12);
+          ctx.lineTo(cx + 7, cy - m.cellSize * 0.24);
+          ctx.stroke();
         } else if (garageExits.has(key)) {
           // Garage spawn bay: subtle yellow caution box
           ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
@@ -965,13 +1010,24 @@ export class GameCanvasView {
           ctx.stroke();
 
           if ((x * 7 + y * 13) % 5 === 0) {
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-            ctx.beginPath();
-            ctx.arc(cx, cy, m.cellSize * 0.11, 0, Math.PI * 2);
+            // Slotted cast-iron street drainage grate
+            const gw = m.cellSize * 0.32;
+            const gh = m.cellSize * 0.22;
+            drawRoundedRect(ctx, cx - gw / 2, cy - gh / 2, gw, gh, 3);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.44)';
             ctx.fill();
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1.1;
             ctx.stroke();
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.42)';
+            ctx.lineWidth = 1.2;
+            for (const s of [-0.28, 0, 0.28]) {
+              const sx = cx + s * gw;
+              ctx.beginPath();
+              ctx.moveTo(sx, cy - gh * 0.32);
+              ctx.lineTo(sx, cy + gh * 0.32);
+              ctx.stroke();
+            }
           }
         }
       }
@@ -983,12 +1039,16 @@ export class GameCanvasView {
     state: GameState,
     m: BoardMetrics
   ): void {
-    // Fixed road barriers
+    // Fixed road barriers with grounded contact shadow
     for (const obs of state.level.obstacles ?? []) {
       const tl = this.getCellTopLeft(m, obs.x, obs.y);
       const cx = tl.x + m.cellSize / 2;
       const cy = tl.y + m.cellSize / 2;
-      const size = m.cellSize * 0.9;
+      const size = m.cellSize * 0.96;
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + m.cellSize * 0.24, m.cellSize * 0.42, m.cellSize * 0.14, 0, 0, Math.PI * 2);
+      ctx.fill();
       if (!this.sprites.drawSprite(ctx, 'barrier', cx, cy, size, size, 'up')) {
         drawRoundedRect(ctx, tl.x + 4, tl.y + 8, m.cellSize - 8, m.cellSize - 16, 6);
         ctx.fillStyle = '#FACC15';
@@ -996,12 +1056,15 @@ export class GameCanvasView {
       }
     }
 
-    // Garages / Tunnels with remaining counter & next-color preview dot
+    // Garages / Tunnels with grounded shadow, remaining counter & next-color preview dot
     for (const g of state.garages) {
       const tl = this.getCellTopLeft(m, g.x, g.y);
       const cx = tl.x + m.cellSize / 2;
       const cy = tl.y + m.cellSize / 2;
-      const size = m.cellSize * 0.94;
+      const size = m.cellSize * 0.98;
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.46)';
+      drawRoundedRect(ctx, cx - size * 0.36, cy - size * 0.4 + 3, size * 0.72, size * 0.82, 10);
+      ctx.fill();
 
       if (!this.sprites.drawSprite(ctx, 'garage', cx, cy, size, size, g.direction)) {
         drawRoundedRect(ctx, tl.x + 3, tl.y + 3, m.cellSize - 6, m.cellSize - 6, 8);
@@ -1135,6 +1198,24 @@ export class GameCanvasView {
         bike.length === 2 ? m.cellSize * 2 + m.gap + 4 : m.cellSize * 1.15;
       const scale = isHovered && isExitable ? 1.05 : 1;
 
+      // Grounded elliptical AO shadow beneath each bike on the asphalt (cutout has zero baked shadow)
+      if (!dimForTutorial) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.44)';
+        ctx.beginPath();
+        ctx.ellipse(
+          cx + 1.5,
+          cy + localH * 0.36,
+          localW * 0.36,
+          localH * 0.14,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+        ctx.restore();
+      }
+
       if (dimForTutorial) {
         ctx.save();
         ctx.globalAlpha = 0.42;
@@ -1250,16 +1331,20 @@ export class GameCanvasView {
     if (reserve.length === 0) return;
     const trayPad = 9;
 
-    // Outer shell for the 3-slot VIP Reserve bay
+    // Outer shell for the 3-slot VIP Reserve bay (brushed steel & slate)
     drawRoundedRect(ctx, m.reserveX, m.reserveY + 3, m.reserveW, m.reserveH, 14);
-    ctx.fillStyle = '#1E1B4B';
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
     ctx.fill();
 
+    const resGrad = ctx.createLinearGradient(0, m.reserveY, 0, m.reserveY + m.reserveH);
+    resGrad.addColorStop(0, '#334155');
+    resGrad.addColorStop(0.5, '#1E293B');
+    resGrad.addColorStop(1, '#0F172A');
     drawRoundedRect(ctx, m.reserveX, m.reserveY, m.reserveW, m.reserveH, 14);
-    ctx.fillStyle = '#DBEAFE';
+    ctx.fillStyle = resGrad;
     ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#1E3A8A';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#60A5FA';
     ctx.stroke();
 
     for (let i = 0; i < 3; i++) {
@@ -1267,10 +1352,10 @@ export class GameCanvasView {
       const sy = m.reserveY + trayPad;
 
       drawRoundedRect(ctx, sx, sy, m.slotSize, m.slotSize, 9);
-      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = '#0F172A';
       ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = '#93C5FD';
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
       ctx.stroke();
 
       if (i < reserve.length) {
@@ -1283,7 +1368,7 @@ export class GameCanvasView {
           length: 1,
           direction: 'up',
         };
-        const size = m.slotSize * 0.84;
+        const size = m.slotSize * 0.92;
         this.drawBikeWithFallback(
           ctx,
           dummy,
@@ -1307,17 +1392,35 @@ export class GameCanvasView {
     const occupiedCount = state.dock.length;
     const isDanger = occupiedCount >= capacity - 2;
 
-    // Tray outer shell (bold cartoon outline + tactile lip)
-    drawRoundedRect(ctx, m.trayX, m.trayY + 4, m.trayW, m.trayH, 14);
-    ctx.fillStyle = '#231F3E';
+    // Tray outer shell (sleek brushed dark-slate & champagne-gold metallic bezel)
+    ctx.save();
+    ctx.shadowColor = 'rgba(2, 6, 23, 0.52)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 6;
+    drawRoundedRect(ctx, m.trayX, m.trayY, m.trayW, m.trayH, 15);
+    const trayGrad = ctx.createLinearGradient(0, m.trayY, 0, m.trayY + m.trayH);
+    if (isDanger) {
+      trayGrad.addColorStop(0, '#991B1B');
+      trayGrad.addColorStop(0.5, '#7F1D1D');
+      trayGrad.addColorStop(1, '#450A0A');
+    } else {
+      trayGrad.addColorStop(0, '#475569');
+      trayGrad.addColorStop(0.45, '#1E293B');
+      trayGrad.addColorStop(1, '#0F172A');
+    }
+    ctx.fillStyle = trayGrad;
     ctx.fill();
+    ctx.restore();
 
-    drawRoundedRect(ctx, m.trayX, m.trayY, m.trayW, m.trayH, 14);
-    ctx.fillStyle = isDanger ? '#FECDD3' : '#FFE066';
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#231F3E';
+    drawRoundedRect(ctx, m.trayX + 1, m.trayY + 1, m.trayW - 2, m.trayH - 2, 14);
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = isDanger ? '#FB7185' : '#FACC15';
     ctx.stroke();
+
+    // Subtle specular top lip highlight
+    drawRoundedRect(ctx, m.trayX + 8, m.trayY + 2.5, m.trayW - 16, 2.5, 1.5);
+    ctx.fillStyle = isDanger ? 'rgba(254, 205, 211, 0.35)' : 'rgba(254, 240, 138, 0.38)';
+    ctx.fill();
 
     // Count how many bikes of each color are currently still in the air so we don't draw them prematurely
     const inFlightByColor = new Map<BikeColor, number>();
@@ -1342,12 +1445,21 @@ export class GameCanvasView {
       const sx = m.trayX + trayPad + i * (m.slotSize + m.slotGap);
       const sy = m.trayY + trayPad;
 
-      drawRoundedRect(ctx, sx, sy, m.slotSize, m.slotSize, 9);
-      ctx.fillStyle = '#FFFFFF';
+      // Recessed dark metallic rubber slot well (high contrast for all 6 realistic bike colors)
+      drawRoundedRect(ctx, sx, sy, m.slotSize, m.slotSize, 10);
+      const wellGrad = ctx.createLinearGradient(0, sy, 0, sy + m.slotSize);
+      wellGrad.addColorStop(0, '#0F172A');
+      wellGrad.addColorStop(1, '#1E293B');
+      ctx.fillStyle = wellGrad;
       ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#231F3E';
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = isDanger ? 'rgba(251, 113, 133, 0.45)' : 'rgba(148, 163, 184, 0.32)';
       ctx.stroke();
+
+      // Subtle inner floor shadow for depth
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      drawRoundedRect(ctx, sx + 3, sy + m.slotSize - 8, m.slotSize - 6, 5, 3);
+      ctx.fill();
 
       const color = activeDock[i];
       if (!color || hiddenIndices.has(i)) {
@@ -1380,14 +1492,14 @@ export class GameCanvasView {
         scaleY *= popScale;
 
         // Highlight matched slot glow
-        drawRoundedRect(ctx, sx, sy, m.slotSize, m.slotSize, 9);
+        drawRoundedRect(ctx, sx, sy, m.slotSize, m.slotSize, 10);
         ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
         ctx.fill();
       }
 
       const cx = sx + m.slotSize / 2;
       const cy = sy + m.slotSize / 2;
-      const iconSize = m.slotSize * 0.84;
+      const iconSize = m.slotSize * 0.92;
 
       if (scaleX > 0.02 && scaleY > 0.02) {
         const dummyBike: BikeEntity = {

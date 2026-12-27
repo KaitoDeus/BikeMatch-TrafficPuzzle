@@ -1,92 +1,120 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none">
   <defs>
+    <linearGradient id="sgSky" x1="0" y1="0" x2="0" y2="294" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="56%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
     <radialGradient id="sgSun" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.92"/>
-      <stop offset="48%" stop-color="#FDE047" stop-opacity="0.32"/>
-      <stop offset="85%" stop-color="#BAE6FD" stop-opacity="0.06"/>
+      <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.98"/>
+      <stop offset="35%" stop-color="#FDE68A" stop-opacity="0.54"/>
+      <stop offset="75%" stop-color="#FED7AA" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="sgRiver" x1="0" y1="292" x2="0" y2="420" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0284C7"/>
-      <stop offset="100%" stop-color="#1E3A8A"/>
+    <linearGradient id="sgTower" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.66"/>
+      <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.82"/>
     </linearGradient>
+    <linearGradient id="sgFacade" x1="0" y1="216" x2="0" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#E6C994"/>
+    </linearGradient>
+    <linearGradient id="sgRoof" x1="0" y1="172" x2="0" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+    <linearGradient id="sgRiver" x1="0" y1="290" x2="0" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="28%" stop-color="#0284C7"/>
+      <stop offset="72%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <filter id="sgBlur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
   </defs>
 
-  <circle cx="480" cy="76" r="72" fill="url(#sgSun)"/>
-  <circle cx="480" cy="76" r="28" fill="#FEF9C3"/>
-  <circle cx="480" cy="76" r="20" fill="#FDE047"/>
+  <rect width="600" height="296" fill="url(#sgSky)"/>
+  <circle cx="480" cy="80" r="106" fill="url(#sgSun)"/>
+  <circle cx="480" cy="80" r="24" fill="#FFFBEB"/>
 
-  <g fill="#FFFFFF" opacity="0.92">
-    <ellipse cx="116" cy="84" rx="46" ry="17"/>
-    <circle cx="96" cy="78" r="19"/>
-    <circle cx="124" cy="70" r="22"/>
-    <ellipse cx="326" cy="108" rx="48" ry="16"/>
-    <circle cx="304" cy="102" r="18"/>
-    <circle cx="332" cy="94" r="21"/>
+  <g fill="#FFFFFF" opacity="0.72" filter="url(#sgBlur)">
+    <ellipse cx="122" cy="86" rx="54" ry="15"/>
+    <ellipse cx="106" cy="76" rx="28" ry="14"/>
+    <ellipse cx="328" cy="110" rx="52" ry="13"/>
+    <ellipse cx="318" cy="100" rx="28" ry="12"/>
   </g>
 
-  <!-- Saigon Modern Skyline Backdrop -->
-  <g fill="#3B82F6" opacity="0.58">
-    <rect x="26" y="176" width="52" height="124" rx="4"/>
-    <rect x="92" y="148" width="58" height="152" rx="4"/>
-    <rect x="436" y="138" width="54" height="162" rx="4"/>
-    <!-- Tall Spire Tower -->
-    <polygon points="518,96 534,96 544,300 508,300"/>
-    <rect x="524" y="66" width="4" height="32"/>
-    <rect x="556" y="172" width="44" height="128" rx="4"/>
+  <!-- Saigon Modern Glass Skyline with atmospheric perspective -->
+  <g fill="url(#sgTower)">
+    <rect x="20" y="176" width="54" height="120" rx="2"/>
+    <rect x="86" y="146" width="58" height="150" rx="2"/>
+    <rect x="150" y="182" width="38" height="114" rx="2" opacity="0.68"/>
+    <rect x="434" y="136" width="56" height="160" rx="2"/>
+    <polygon points="518,86 534,86 544,296 508,296"/>
+    <rect x="524" y="54" width="4" height="34"/>
+    <rect x="556" y="168" width="44" height="128" rx="2"/>
+  </g>
+  <g fill="#E0F2FE" opacity="0.22">
+    <rect x="30" y="188" width="34" height="4"/><rect x="30" y="200" width="34" height="4"/><rect x="30" y="212" width="34" height="4"/>
+    <rect x="96" y="158" width="38" height="4"/><rect x="96" y="172" width="38" height="4"/><rect x="96" y="186" width="38" height="4"/>
+    <rect x="444" y="150" width="36" height="4"/><rect x="444" y="164" width="36" height="4"/><rect x="444" y="178" width="36" height="4"/>
   </g>
 
   <!-- Ben Nha Rong Historic Waterfront Building -->
-  <rect x="168" y="218" width="264" height="76" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
-  <!-- Red Tiled Roof & Twin Dragons Crest -->
-  <polygon points="154,220 300,174 446,220" fill="#DC2626" stroke="#991B1B" stroke-width="2"/>
-  <rect x="272" y="168" width="56" height="8" rx="4" fill="#F59E0B"/>
-  <circle cx="272" cy="168" r="5" fill="#FDE047"/>
-  <circle cx="328" cy="168" r="5" fill="#FDE047"/>
-  <!-- Upper & Lower Colonnade Arches -->
-  <g fill="#7C2D12" opacity="0.88">
-    <rect x="192" y="232" width="20" height="22" rx="10"/>
-    <rect x="228" y="232" width="20" height="22" rx="10"/>
-    <rect x="264" y="232" width="20" height="22" rx="10"/>
-    <rect x="316" y="232" width="20" height="22" rx="10"/>
-    <rect x="352" y="232" width="20" height="22" rx="10"/>
-    <rect x="388" y="232" width="20" height="22" rx="10"/>
-    <rect x="286" y="256" width="28" height="38" rx="14"/>
-  </g>
-
-  <!-- Realistic Riverside Trees & Promenade -->
-  <rect x="0" y="286" width="600" height="10" fill="#CBD5E1"/>
   <g>
-    <!-- Left Tree 1 (x=48) -->
-    <path d="M45 288 L47 264 L40 255 M48 266 L56 256 M51 288 L49 264" stroke="#78350F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-    <path d="M26 268 Q24 248 40 244 Q48 232 60 244 Q72 250 66 268 Q54 275 42 273 Z" fill="#14532D"/>
-    <path d="M30 262 Q28 246 42 242 Q48 235 58 242 Q66 248 62 262 Q52 268 40 266 Z" fill="#16A34A"/>
-    <path d="M35 254 Q38 244 48 242 Q54 247 50 254 Z" fill="#4ADE80" opacity="0.7"/>
-
-    <!-- Left Tree 2 (x=104) -->
-    <path d="M101 288 L103 268 L97 260 M104 270 L110 261 M107 288 L105 268" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
-    <path d="M84 272 Q82 256 96 252 Q104 242 114 252 Q124 258 118 272 Q108 278 96 276 Z" fill="#14532D"/>
-    <path d="M88 266 Q86 254 98 250 Q104 245 112 250 Q118 256 114 266 Q106 272 96 270 Z" fill="#22C55E"/>
-    <path d="M92 258 Q96 250 104 249 Q108 253 105 258 Z" fill="#86EFAC" opacity="0.65"/>
-
-    <!-- Right Tree 1 (x=496) -->
-    <path d="M493 288 L495 268 L489 260 M496 270 L502 261 M499 288 L497 268" stroke="#78350F" stroke-width="4" stroke-linecap="round" fill="none"/>
-    <path d="M476 272 Q474 256 488 252 Q496 242 506 252 Q516 258 510 272 Q500 278 488 276 Z" fill="#14532D"/>
-    <path d="M480 266 Q478 254 490 250 Q496 245 504 250 Q510 256 506 266 Q498 272 488 270 Z" fill="#22C55E"/>
-    <path d="M484 258 Q488 250 496 249 Q500 253 497 258 Z" fill="#86EFAC" opacity="0.65"/>
-
-    <!-- Right Tree 2 (x=552) -->
-    <path d="M549 288 L551 264 L544 255 M552 266 L560 256 M555 288 L553 264" stroke="#78350F" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-    <path d="M530 268 Q528 248 544 244 Q552 232 564 244 Q576 250 570 268 Q558 275 546 273 Z" fill="#14532D"/>
-    <path d="M534 262 Q532 246 546 242 Q552 235 562 242 Q570 248 566 262 Q556 268 544 266 Z" fill="#16A34A"/>
-    <path d="M539 254 Q542 244 552 242 Q558 247 554 254 Z" fill="#4ADE80" opacity="0.7"/>
+    <rect x="168" y="218" width="264" height="74" rx="3" fill="url(#sgFacade)" stroke="#B45309" stroke-width="1.2"/>
+    <rect x="168" y="252" width="264" height="3" fill="#B45309" opacity="0.35"/>
+    <polygon points="150,220 300,170 450,220" fill="url(#sgRoof)" stroke="#7F1D1D" stroke-width="1.2"/>
+    <rect x="272" y="165" width="56" height="7" rx="3.5" fill="#F59E0B"/>
+    <circle cx="272" cy="165" r="4.5" fill="#FDE047"/>
+    <circle cx="328" cy="165" r="4.5" fill="#FDE047"/>
+    <g fill="#451A03" opacity="0.88">
+      <rect x="192" y="230" width="20" height="22" rx="10"/>
+      <rect x="228" y="230" width="20" height="22" rx="10"/>
+      <rect x="264" y="230" width="20" height="22" rx="10"/>
+      <rect x="316" y="230" width="20" height="22" rx="10"/>
+      <rect x="352" y="230" width="20" height="22" rx="10"/>
+      <rect x="388" y="230" width="20" height="22" rx="10"/>
+      <rect x="284" y="256" width="32" height="36" rx="16"/>
+    </g>
   </g>
 
-  <!-- Saigon River -->
+  <rect x="0" y="286" width="600" height="8" fill="#CBD5E1"/>
+  <rect x="0" y="292" width="600" height="3" fill="#64748B"/>
+
+  <!-- Soft Layered Riverside Trees -->
+  <g>
+    <path d="M46 286 L48 260 L40 250 M49 262 L57 251" stroke="#451A03" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="48" cy="252" rx="28" ry="18" fill="#064E3B"/>
+    <ellipse cx="45" cy="248" rx="22" ry="14" fill="#15803D"/>
+    <ellipse cx="42" cy="241" rx="14" ry="8" fill="#4ADE80" opacity="0.48"/>
+
+    <path d="M104 286 L106 266 L99 258 M107 268 L113 259" stroke="#451A03" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+    <ellipse cx="105" cy="259" rx="20" ry="13" fill="#064E3B"/>
+    <ellipse cx="103" cy="256" rx="16" ry="10" fill="#16A34A"/>
+
+    <path d="M498 286 L500 264 L492 254 M501 266 L508 255" stroke="#451A03" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <ellipse cx="500" cy="256" rx="22" ry="14" fill="#064E3B"/>
+    <ellipse cx="497" cy="252" rx="18" ry="11" fill="#16A34A"/>
+
+    <path d="M554 286 L556 260 L548 250 M557 262 L565 251" stroke="#451A03" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="556" cy="252" rx="28" ry="18" fill="#064E3B"/>
+    <ellipse cx="552" cy="248" rx="22" ry="14" fill="#15803D"/>
+  </g>
+
+  <!-- Saigon River with Soft Reflections -->
   <rect x="0" y="294" width="600" height="126" fill="url(#sgRiver)"/>
-  <g stroke="#7DD3FC" stroke-width="3" stroke-linecap="round" opacity="0.55">
-    <line x1="70" y1="316" x2="155" y2="316"/>
-    <line x1="265" y1="326" x2="365" y2="326"/>
-    <line x1="445" y1="312" x2="530" y2="312"/>
+  <g opacity="0.2" transform="translate(0, 586) scale(1, -1)">
+    <rect x="168" y="218" width="264" height="74" fill="#FEF3C7"/>
+    <polygon points="150,220 300,170 450,220" fill="#DC2626"/>
+    <polygon points="518,86 534,86 544,296 508,296" fill="#60A5FA"/>
+  </g>
+  <g stroke="#BAE6FD" stroke-width="1.6" stroke-linecap="round" opacity="0.42">
+    <line x1="64" y1="312" x2="165" y2="312"/>
+    <line x1="255" y1="326" x2="375" y2="326"/>
+    <line x1="438" y1="310" x2="540" y2="310"/>
+    <line x1="115" y1="352" x2="238" y2="352"/>
+    <line x1="360" y1="366" x2="498" y2="366"/>
   </g>
 </svg>

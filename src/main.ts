@@ -834,6 +834,7 @@ function bindEvents(): void {
 
   let suppressBikeTap = false;
   home3dCanvas.addEventListener('click', () => {
+    if (homeBike3D.consumeWasDragged()) return;
     if (suppressBikeTap) {
       suppressBikeTap = false;
       return;

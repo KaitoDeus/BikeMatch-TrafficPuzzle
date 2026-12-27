@@ -1,352 +1,429 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { BikeColor } from '../core/types.ts';
+import { createBikeProceduralTextures, type BikeProceduralTextures } from './bike-textures-3d.ts';
 import { buildAllBikeModels } from './bike-models-3d.ts';
 
+// Rich automotive metallic lacquer colors calibrated under ACESFilmicToneMapping
 const PAINT_HEX: Record<BikeColor, number> = {
-  blue: 0x2563eb,
-  red: 0xdc2626,
+  blue: 0x1d4ed8,
+  red: 0xb91c1c,
   green: 0x059669,
-  yellow: 0xeab308,
-  purple: 0x7c3aed,
-  orange: 0xea580c,
+  yellow: 0xd99606,
+  purple: 0x5b21b6,
+  orange: 0xc2410c,
 };
 
-function createAsphaltPadTexture(maxAniso: number): THREE.CanvasTexture {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-
-  const grad = ctx.createRadialGradient(256, 256, 40, 256, 256, 252);
-  grad.addColorStop(0.0, 'rgba(51, 65, 85, 0.96)');
-  grad.addColorStop(0.58, 'rgba(30, 41, 59, 0.88)');
-  grad.addColorStop(0.84, 'rgba(15, 23, 42, 0.45)');
-  grad.addColorStop(1.0, 'rgba(15, 23, 42, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
-
-  for (let i = 0; i < 6000; i++) {
-    const x = (i * 73 + (i % 19) * 31) % size;
-    const y = (i * 137 + (i % 23) * 17) % size;
-    const dx = x - 256;
-    const dy = y - 256;
-    if (dx * dx + dy * dy > 220 * 220) continue;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.08)';
-    ctx.fillRect(x, y, 2, 2);
-  }
-
-  ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)';
-  ctx.lineWidth = 4;
-  ctx.setLineDash([18, 12]);
-  ctx.beginPath();
-  ctx.arc(256, 256, 155, 0, Math.PI * 2);
-  ctx.stroke();
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAniso;
-  return tex;
-}
-
-function createLeatherTexture(maxAniso: number): THREE.CanvasTexture {
-  const size = 128;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#808080';
-  ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 900; i++) {
-    const x = (i * 37) % size;
-    const y = (i * 89) % size;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.16)';
-    ctx.fillRect(x, y, 2, 2);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 4);
-  tex.anisotropy = maxAniso;
-  return tex;
-}
-
-function createTireTreadTexture(maxAniso: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 128;
-  canvas.height = 128;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#a0a0a0';
-  ctx.fillRect(0, 0, 128, 128);
-  ctx.strokeStyle = '#303030';
-  ctx.lineWidth = 4;
-  for (let y = 0; y < 128; y += 16) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(64, y + 8);
-    ctx.lineTo(128, y);
-    ctx.stroke();
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(8, 2);
-  tex.anisotropy = maxAniso;
-  return tex;
-}
-
-function createContactShadowTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-  const grad = ctx.createRadialGradient(128, 128, 16, 128, 128, 120);
-  grad.addColorStop(0, 'rgba(2, 6, 23, 0.78)');
-  grad.addColorStop(0.55, 'rgba(2, 6, 23, 0.38)');
-  grad.addColorStop(1, 'rgba(2, 6, 23, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(canvas);
-}
+const BASE_SHOWCASE_YAW = -0.66;
 
 /**
- * 3D Studio Asphalt Stage + Real 3D Mesh Multi-Model Motorcycle Showcase (Three.js PBR + RoomEnvironment).
+ * Interactive Showroom 3D Stage (`#home-3d-canvas`) using Three.js r187 PBR + RoomEnvironment.
+ * Renders sculpted 3D motorcycles standing directly on the portrait Vietnam city terrace
+ * via transparent ShadowMaterial + tight dual-tire contact AO (no opaque plastic disc!).
+ * Supports smooth drag-to-rotate 360° with angular inertia and subtle idle sway.
  */
 export class HomeBike3DStage {
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
+  private timer = new THREE.Timer();
   private resizeObserver: ResizeObserver | null = null;
   private envRT: THREE.WebGLRenderTarget | null = null;
+  private textures: BikeProceduralTextures;
 
   private rootGroup = new THREE.Group();
   private chassisGroup = new THREE.Group();
+  private shadowCatcher!: THREE.Mesh;
   private paintMat: THREE.MeshPhysicalMaterial;
   private modelGroups: Record<BikeColor, THREE.Group> = {} as Record<BikeColor, THREE.Group>;
 
   private rafId = 0;
   private paused = false;
   private started = false;
-  private clock = new THREE.Clock();
   private elapsed = 0;
-  private targetYaw = -0.62;
+
+  // Interactive 360° orbit state with gentle momentum & showcase sway
+  private activeColor: BikeColor = 'blue';
+  private userYawOffset = 0;
+  private yawVelocity = 0;
+  private switchSpin = 0;
+  private switchPop = 1;
+
+  private dragging = false;
+  private activePointerId = -1;
+  private dragStartX = 0;
+  private dragStartY = 0;
+  private lastPointerX = 0;
+  private dragMoved = false;
+  private wasDraggedRecently = false;
+  private idleSinceDrag = 10;
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
+    this.timer.connect(document);
+
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
       alpha: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.98;
+    this.renderer.toneMappingExposure = 1.06;
 
     this.scene = new THREE.Scene();
-
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
     this.scene.environment = this.envRT.texture;
+    this.scene.environmentIntensity = 1.05;
     pmrem.dispose();
 
-    this.camera = new THREE.PerspectiveCamera(34, 360 / 640, 0.1, 30);
-    this.camera.position.set(0.16, 1.54, 4.18);
-    this.camera.lookAt(0, 0.44, -1.65);
+    // Slightly low heroic automotive 3/4 camera so tires land cleanly on the portrait terrace apron
+    this.camera = new THREE.PerspectiveCamera(32, 360 / 640, 0.1, 40);
+    this.camera.position.set(0.0, 1.18, 4.95);
+    this.camera.lookAt(0, 0.86, 0);
+
+    const maxAniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.textures = createBikeProceduralTextures(maxAniso);
 
     this.paintMat = new THREE.MeshPhysicalMaterial({
       color: PAINT_HEX.blue,
-      roughness: 0.1,
-      metalness: 0.42,
+      roughness: 0.18,
+      metalness: 0.46,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      envMapIntensity: 1.75,
+      clearcoatRoughness: 0.045,
+      bumpMap: this.textures.paintFlakeBump,
+      bumpScale: 0.002,
+      envMapIntensity: 1.55,
     });
 
     this.setupLights();
-    this.setupStagePad();
+    this.setupGroundShadows();
     this.buildMotorbikes();
+    this.bindPointerDrag();
     this.refreshSize();
 
-    window.addEventListener('resize', () => this.refreshSize());
+    window.addEventListener('resize', this.handleResize);
     if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
-      this.resizeObserver = new ResizeObserver(() => this.refreshSize());
+      this.resizeObserver = new ResizeObserver(this.handleResize);
       this.resizeObserver.observe(canvas.parentElement);
     }
   }
 
+  private handleResize = (): void => {
+    this.refreshSize();
+  };
+
   private setupLights(): void {
-    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.82);
+    // Cool sunlit morning sky fill + warm stone bounce ground fill
+    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x9ca3af, 0.95);
     this.scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(0xfffbeb, 2.5);
-    sun.position.set(3.5, 6.8, 3.8);
+    // Warm morning key sunlight matching upper-right backdrop sky
+    const sun = new THREE.DirectionalLight(0xfff5db, 2.85);
+    sun.position.set(2.8, 7.6, 3.8);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.radius = 3.2;
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 18;
-    sun.shadow.camera.left = -2.5;
-    sun.shadow.camera.right = 2.5;
-    sun.shadow.camera.top = 2.5;
-    sun.shadow.camera.bottom = -2.5;
-    sun.shadow.bias = -0.0005;
-    sun.shadow.normalBias = 0.02;
+    sun.shadow.camera.left = -2.2;
+    sun.shadow.camera.right = 2.2;
+    sun.shadow.camera.top = 2.2;
+    sun.shadow.camera.bottom = -2.2;
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.018;
     this.scene.add(sun);
 
-    const rim = new THREE.DirectionalLight(0x60a5fa, 1.3);
-    rim.position.set(-4.0, 2.8, -4.5);
+    // Crisp sky-blue rim backlight outlining fairings, mirrors & chrome spokes
+    const rim = new THREE.DirectionalLight(0x93c5fd, 1.55);
+    rim.position.set(-4.2, 2.6, -4.0);
     this.scene.add(rim);
+
+    // Soft warm low fill from camera-left to sculpt tires, crankcase & under-fairing shadows
+    const fill = new THREE.DirectionalLight(0xfef3c7, 0.72);
+    fill.position.set(-3.2, 1.2, 3.6);
+    this.scene.add(fill);
   }
 
-  private setupStagePad(): void {
-    const maxAniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-    const padTex = createAsphaltPadTexture(maxAniso);
-
-    const pad = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.6, 5.6),
-      new THREE.MeshStandardMaterial({
-        map: padTex,
-        transparent: true,
-        roughness: 0.92,
-        metalness: 0.02,
-        envMapIntensity: 0.14,
-        depthWrite: false,
-      })
+  private setupGroundShadows(): void {
+    // Soft outdoor morning shadow catcher — synced to rootGroup.y so tires touch shadow flush
+    this.shadowCatcher = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8),
+      new THREE.ShadowMaterial({ opacity: 0.28, color: 0x0b1220 })
     );
-    pad.rotation.x = -Math.PI / 2;
-    pad.position.set(0, 0, -1.65);
-    pad.receiveShadow = true;
-    this.scene.add(pad);
+    this.shadowCatcher.rotation.x = -Math.PI / 2;
+    this.shadowCatcher.position.set(0, 0.22, 0);
+    this.shadowCatcher.receiveShadow = true;
+    this.scene.add(this.shadowCatcher);
 
-    const shadowCatcher = new THREE.Mesh(
-      new THREE.PlaneGeometry(6, 6),
-      new THREE.ShadowMaterial({ opacity: 0.42 })
-    );
-    shadowCatcher.rotation.x = -Math.PI / 2;
-    shadowCatcher.position.set(0, 0.001, -1.65);
-    shadowCatcher.receiveShadow = true;
-    this.scene.add(shadowCatcher);
-
-    const contactShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.55, 2.25),
+    // Grounded soft ambient-occlusion pool directly beneath chassis (rotates with bike)
+    const chassisShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.15, 2.38),
       new THREE.MeshBasicMaterial({
-        map: createContactShadowTexture(),
+        map: this.textures.chassisAo,
         transparent: true,
+        opacity: 0.72,
         depthWrite: false,
       })
     );
-    contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.rotation.z = this.targetYaw;
-    contactShadow.position.set(0, 0.004, 0);
-    this.rootGroup.add(contactShadow);
+    chassisShadow.rotation.x = -Math.PI / 2;
+    chassisShadow.position.set(0, 0.003, 0);
+    this.rootGroup.add(chassisShadow);
+
+    // Crisp dual-tire contact AO ellipses grounding both tires flush onto the terrace pavers
+    for (const tz of [0.84, -0.78]) {
+      const tireShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.46, 0.64),
+        new THREE.MeshBasicMaterial({
+          map: this.textures.tireAo,
+          transparent: true,
+          opacity: 0.84,
+          depthWrite: false,
+        })
+      );
+      tireShadow.rotation.x = -Math.PI / 2;
+      tireShadow.position.set(0, 0.005, tz);
+      this.rootGroup.add(tireShadow);
+    }
   }
 
   private buildMotorbikes(): void {
-    const maxAniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-    const leatherBump = createLeatherTexture(maxAniso);
-    const treadBump = createTireTreadTexture(maxAniso);
-
+    const t = this.textures;
     const built = buildAllBikeModels({
       paintMat: this.paintMat,
+      accentPaintMat: new THREE.MeshPhysicalMaterial({
+        color: 0x0f172a,
+        roughness: 0.24,
+        metalness: 0.35,
+        clearcoat: 0.9,
+      }),
       matteBlackMat: new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        roughness: 0.48,
-        metalness: 0.28,
-        envMapIntensity: 0.6,
+        color: 0x16191f,
+        roughness: 0.62,
+        metalness: 0.16,
+        envMapIntensity: 0.48,
+      }),
+      gunmetalMat: new THREE.MeshStandardMaterial({
+        color: 0x3b4454,
+        roughness: 0.34,
+        metalness: 0.74,
+        envMapIntensity: 1.15,
       }),
       creamMat: new THREE.MeshPhysicalMaterial({
-        color: 0xf1f5f9,
-        roughness: 0.2,
-        metalness: 0.12,
-        clearcoat: 0.85,
-        envMapIntensity: 1.0,
+        color: 0xf4efe6,
+        roughness: 0.22,
+        metalness: 0.06,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.06,
+        envMapIntensity: 0.95,
       }),
       chromeMat: new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
-        metalness: 0.94,
-        roughness: 0.12,
-        envMapIntensity: 1.35,
+        color: 0xebeff4,
+        metalness: 0.96,
+        roughness: 0.09,
+        envMapIntensity: 1.55,
       }),
-      goldForkMat: new THREE.MeshStandardMaterial({
-        color: 0xf59e0b,
-        metalness: 0.85,
-        roughness: 0.2,
+      brushedAluMat: new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        metalness: 0.86,
+        roughness: 0.24,
         envMapIntensity: 1.25,
       }),
+      goldForkMat: new THREE.MeshStandardMaterial({
+        color: 0xd99b26,
+        metalness: 0.88,
+        roughness: 0.18,
+        envMapIntensity: 1.35,
+      }),
+      caliperMat: new THREE.MeshStandardMaterial({
+        color: 0xb91c1c,
+        metalness: 0.62,
+        roughness: 0.26,
+      }),
       trellisRedMat: new THREE.MeshStandardMaterial({
-        color: 0xdc2626,
-        metalness: 0.45,
-        roughness: 0.28,
+        color: 0xb91c1c,
+        metalness: 0.48,
+        roughness: 0.24,
+      }),
+      carbonMat: new THREE.MeshPhysicalMaterial({
+        map: t.carbonMap,
+        roughness: 0.32,
+        metalness: 0.25,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.08,
       }),
       tireMat: new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        bumpMap: treadBump,
-        bumpScale: 0.018,
-        roughness: 0.88,
-        metalness: 0.04,
-        envMapIntensity: 0.25,
+        color: 0x15181d,
+        bumpMap: t.tireBump,
+        bumpScale: 0.022,
+        roughnessMap: t.tireRough,
+        roughness: 0.94,
+        metalness: 0.02,
+        envMapIntensity: 0.24,
       }),
       seatBlackMat: new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
-        bumpMap: leatherBump,
+        color: 0x181b20,
+        bumpMap: t.leatherBump,
         bumpScale: 0.014,
-        roughness: 0.72,
-        metalness: 0.05,
-        envMapIntensity: 0.35,
+        roughness: 0.62,
+        metalness: 0.04,
+        envMapIntensity: 0.38,
       }),
       seatBrownMat: new THREE.MeshStandardMaterial({
-        color: 0x451a03,
-        bumpMap: leatherBump,
-        bumpScale: 0.014,
-        roughness: 0.72,
-        metalness: 0.04,
-        envMapIntensity: 0.3,
+        color: 0x5c2d12,
+        bumpMap: t.leatherBump,
+        bumpScale: 0.016,
+        roughness: 0.58,
+        metalness: 0.03,
+        envMapIntensity: 0.42,
       }),
-      glassDarkMat: new THREE.MeshPhysicalMaterial({
-        color: 0x0f172a,
+      glassClearMat: new THREE.MeshPhysicalMaterial({
+        color: 0xf8fafc,
         transparent: true,
-        opacity: 0.76,
-        roughness: 0.08,
+        opacity: 0.34,
+        roughness: 0.05,
         metalness: 0.1,
         clearcoat: 1.0,
-        envMapIntensity: 1.2,
+        envMapIntensity: 1.4,
       }),
-      headlightMat: new THREE.MeshStandardMaterial({
-        color: 0xfef08a,
-        emissive: 0xfacc15,
-        emissiveIntensity: 0.85,
-        roughness: 0.14,
+      glassDarkMat: new THREE.MeshPhysicalMaterial({
+        color: 0x0b1220,
+        transparent: true,
+        opacity: 0.72,
+        roughness: 0.06,
+        metalness: 0.12,
+        clearcoat: 1.0,
+        envMapIntensity: 1.35,
+      }),
+      mirrorGlassMat: new THREE.MeshPhysicalMaterial({
+        color: 0xe2e8f0,
+        metalness: 0.98,
+        roughness: 0.03,
+        envMapIntensity: 1.6,
+      }),
+      rotorMat: new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        alphaMap: t.rotorAlpha,
+        bumpMap: t.rotorBump,
+        bumpScale: 0.012,
+        transparent: true,
+        alphaTest: 0.45,
+        side: THREE.DoubleSide,
+        metalness: 0.92,
+        roughness: 0.24,
+      }),
+      headlightLedMat: new THREE.MeshStandardMaterial({
+        color: 0xfffbeb,
+        emissive: 0xfef3c7,
+        emissiveIntensity: 1.1,
+        roughness: 0.12,
+      }),
+      drlMat: new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xe0f2fe,
+        emissiveIntensity: 1.25,
+        roughness: 0.1,
       }),
       taillightMat: new THREE.MeshStandardMaterial({
         color: 0xef4444,
         emissive: 0xdc2626,
+        emissiveIntensity: 0.95,
+        roughness: 0.18,
+      }),
+      amberMat: new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        emissive: 0xd97706,
         emissiveIntensity: 0.55,
-        roughness: 0.2,
+        roughness: 0.22,
+      }),
+      dashMat: new THREE.MeshBasicMaterial({
+        map: t.dashMap,
+      }),
+      plateMat: new THREE.MeshStandardMaterial({
+        map: t.plateMap,
+        roughness: 0.4,
+        metalness: 0.15,
       }),
     });
 
     this.modelGroups = built.models;
-
     for (const [key, grp] of Object.entries(this.modelGroups)) {
-      grp.visible = key === 'blue';
+      grp.visible = key === this.activeColor;
       this.chassisGroup.add(grp);
     }
 
     this.rootGroup.add(this.chassisGroup);
-    this.rootGroup.rotation.y = this.targetYaw;
-    this.rootGroup.scale.setScalar(0.68);
-    this.rootGroup.position.set(0, 0, -1.65);
+    this.rootGroup.rotation.y = BASE_SHOWCASE_YAW;
+    this.rootGroup.scale.setScalar(0.84);
+    this.rootGroup.position.set(0, 0.22, 0);
     this.scene.add(this.rootGroup);
   }
 
+  private bindPointerDrag(): void {
+    this.canvas.style.cursor = 'grab';
+    this.canvas.style.touchAction = 'pan-y';
+
+    this.canvas.addEventListener('pointerdown', this.onPointerDown);
+    window.addEventListener('pointermove', this.onPointerMove);
+    window.addEventListener('pointerup', this.onPointerUp);
+    window.addEventListener('pointercancel', this.onPointerUp);
+  }
+
+  private onPointerDown = (e: PointerEvent): void => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    this.dragging = true;
+    this.activePointerId = e.pointerId;
+    this.dragStartX = e.clientX;
+    this.dragStartY = e.clientY;
+    this.lastPointerX = e.clientX;
+    this.dragMoved = false;
+    this.yawVelocity = 0;
+    this.idleSinceDrag = 0;
+    this.canvas.style.cursor = 'grabbing';
+  };
+
+  private onPointerMove = (e: PointerEvent): void => {
+    if (!this.dragging || e.pointerId !== this.activePointerId) return;
+    const dx = e.clientX - this.lastPointerX;
+    this.lastPointerX = e.clientX;
+    if (Math.hypot(e.clientX - this.dragStartX, e.clientY - this.dragStartY) > 6) {
+      this.dragMoved = true;
+    }
+    this.userYawOffset += dx * 0.011;
+    this.yawVelocity = dx * 0.011 * 28;
+    this.idleSinceDrag = 0;
+  };
+
+  private onPointerUp = (e: PointerEvent): void => {
+    if (!this.dragging || e.pointerId !== this.activePointerId) return;
+    this.dragging = false;
+    this.activePointerId = -1;
+    this.wasDraggedRecently = this.dragMoved;
+    this.canvas.style.cursor = 'grab';
+  };
+
+  /** Returns true if the preceding gesture dragged to orbit the 3D bike (suppresses Journey click). */
+  consumeWasDragged(): boolean {
+    const val = this.wasDraggedRecently;
+    this.wasDraggedRecently = false;
+    return val;
+  }
+
   setBikeSpec(color: BikeColor, _isCargo: boolean): void {
+    const changed = color !== this.activeColor;
+    this.activeColor = color;
     this.paintMat.color.setHex(PAINT_HEX[color]);
     for (const [key, grp] of Object.entries(this.modelGroups)) {
       grp.visible = key === color;
+    }
+    if (changed) {
+      this.switchSpin = 0.42;
+      this.switchPop = 0.88;
     }
   }
 
@@ -355,21 +432,56 @@ export class HomeBike3DStage {
     const rect = parent?.getBoundingClientRect();
     const w = Math.max(220, Math.floor(rect?.width ?? 360));
     const h = Math.max(220, Math.floor(rect?.height ?? 640));
-    this.camera.aspect = w / h;
+    const aspect = w / h;
+    this.camera.aspect = aspect;
+    // Frame the bike firmly ON the portrait promenade terrace well above the "Equipped" pill
+    const camZ = aspect < 0.56 ? 6.05 : aspect < 0.68 ? 5.8 : 5.6;
+    const camY = aspect < 0.56 ? 1.44 : 1.46;
+    this.camera.position.set(0, camY, camZ);
+    this.camera.lookAt(0, 0.54, 0);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+
+    // Seat tires squarely on the sunlit stone/wood terrace (clear of water line behind curb)
+    const s = aspect < 0.56 ? 0.70 : aspect < 0.68 ? 0.71 : 0.70;
+    const baseY = aspect < 0.56 ? 0.12 : 0.14;
+    this.rootGroup.scale.setScalar(s);
+    this.rootGroup.position.y = baseY;
+    this.shadowCatcher.position.y = baseY;
   }
 
   private loop = (): void => {
     if (this.paused) return;
-    const dt = Math.min(0.05, this.clock.getDelta());
+    this.timer.update();
+    const dt = Math.min(0.05, Math.max(this.timer.getDelta(), 0));
     this.elapsed += dt;
 
-    this.rootGroup.rotation.y = this.targetYaw;
+    if (!this.dragging) {
+      this.idleSinceDrag += dt;
+      // Apply smooth angular inertia decay
+      this.userYawOffset += this.yawVelocity * dt;
+      this.yawVelocity *= Math.pow(0.06, dt);
+      if (Math.abs(this.yawVelocity) < 0.002) this.yawVelocity = 0;
 
-    const bounce = Math.sin(this.elapsed * 3.1);
-    this.chassisGroup.position.y = Math.max(0, bounce) * 0.01;
-    this.chassisGroup.scale.y = 1 + bounce * 0.004;
+      // Gently return toward front-3/4 showcase sway after idle pause
+      if (this.idleSinceDrag > 2.6) {
+        const diff = Math.atan2(Math.sin(this.userYawOffset), Math.cos(this.userYawOffset));
+        this.userYawOffset -= diff * Math.min(1, dt * 1.4);
+      }
+    }
+
+    this.switchSpin *= Math.pow(0.008, dt);
+    this.switchPop += (1 - this.switchPop) * Math.min(1, dt * 10);
+
+    // Subtle alive breathing yaw sway so clearcoat highlights glint naturally across sculpted body
+    const sway = Math.sin(this.elapsed * 0.72) * 0.16;
+    this.rootGroup.rotation.y = BASE_SHOWCASE_YAW + this.userYawOffset + this.switchSpin + sway;
+
+    // Gentle idle engine suspension pulse
+    const bounce = Math.sin(this.elapsed * 3.0);
+    this.chassisGroup.position.y = Math.max(0, bounce) * 0.008;
+    this.chassisGroup.scale.setScalar(this.switchPop);
+    this.chassisGroup.scale.y = this.switchPop * (1 + bounce * 0.003);
 
     this.renderer.render(this.scene, this.camera);
     this.rafId = requestAnimationFrame(this.loop);
@@ -382,14 +494,14 @@ export class HomeBike3DStage {
       cancelAnimationFrame(this.rafId);
       this.rafId = 0;
     } else if (this.started) {
-      this.clock.getDelta();
+      this.timer.update();
       this.rafId = requestAnimationFrame(this.loop);
     }
   }
 
   start(): void {
     this.started = true;
-    this.clock.start();
+    this.timer.update();
     if (!this.paused) {
       this.rafId = requestAnimationFrame(this.loop);
     }
@@ -397,8 +509,22 @@ export class HomeBike3DStage {
 
   dispose(): void {
     cancelAnimationFrame(this.rafId);
+    window.removeEventListener('resize', this.handleResize);
+    window.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('pointerup', this.onPointerUp);
+    window.removeEventListener('pointercancel', this.onPointerUp);
+    this.canvas.removeEventListener('pointerdown', this.onPointerDown);
     this.resizeObserver?.disconnect();
+    this.timer.dispose();
+    this.textures.dispose();
     this.envRT?.dispose();
+    this.scene.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        obj.geometry.dispose();
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) m.dispose();
+      }
+    });
     this.renderer.dispose();
   }
 }
