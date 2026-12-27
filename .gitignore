@@ -39,6 +39,9 @@ desktop.ini
 *.swo
 *~
 
-# Project private / assignment documents excluded from GitHub
+# Local AI skills (re-install on a new machine via AI_SKILLS.md)
+.agents/skills/
+
+# Project private documents excluded from GitHub
 *.pdf
 NOTES.md
