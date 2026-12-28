@@ -6,6 +6,7 @@ import {
   TEAMS_CATALOG,
   type PlayerProfile,
 } from '../../state/player-profile.ts';
+import { escapeHtml, sanitizeAvatarUrl } from '../escape-html.ts';
 
 export interface ProfileModalDeps {
   profile: PlayerProfile;
@@ -17,8 +18,9 @@ export interface ProfileModalDeps {
 }
 
 export function renderAvatarMarkup(avatarUrl: string | null, svgSize = 42): string {
-  if (avatarUrl) {
-    return `<img src="${avatarUrl}" alt="Player avatar" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" />`;
+  const safeUrl = sanitizeAvatarUrl(avatarUrl);
+  if (safeUrl) {
+    return `<img src="${safeUrl}" alt="Player avatar" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;" />`;
   }
   return `
     <svg viewBox="0 0 40 40" width="${svgSize}" height="${svgSize}" aria-hidden="true">
@@ -79,14 +81,14 @@ export function initProfileModal(deps: ProfileModalDeps): { open: () => void } {
         : 'Local Only';
       cloudBar.innerHTML = `
         <div class="profile-cloud-meta">
-          <strong>${providerLabel}</strong>
-          <span>ID: ${profile.userId.slice(0, 8)} · Synced: ${syncTime}</span>
+          <strong>${escapeHtml(providerLabel)}</strong>
+          <span>ID: ${escapeHtml(profile.userId.slice(0, 8))} · Synced: ${escapeHtml(syncTime)}</span>
         </div>
         <div class="profile-cloud-actions">
           ${
             profile.authProvider === 'guest'
               ? `<button id="btn-link-google" class="btn btn-primary btn-sm" type="button">Link Google</button>`
-              : `<span class="tier-chip is-reached">${profile.linkedEmail ?? providerLabel}</span>`
+              : `<span class="tier-chip is-reached">${escapeHtml(profile.linkedEmail ?? providerLabel)}</span>`
           }
           <button id="btn-cloud-sync-now" class="btn btn-success btn-sm" type="button">Sync Cloud</button>
         </div>

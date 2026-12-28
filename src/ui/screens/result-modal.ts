@@ -9,6 +9,18 @@ import {
 } from '../../state/player-profile.ts';
 import { renderIcon } from '../icons.ts';
 
+function computeTraceHash(levelFile: string, moves: number, wins: number): string {
+  const input = `${levelFile}|${moves}|${wins}|${Date.now()}`;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+  }
+  return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+}
+
 export interface EndModalRenderDeps {
   finalState: GameState;
   profile: PlayerProfile;
@@ -86,6 +98,7 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
           levelIndex: currentLevelIndex,
           moves: finalState.moves,
           durationSec: Math.max(5, finalState.moves * 3),
+          moveTraceHash: computeTraceHash(currentFile, finalState.moves, profile.totalWins),
           firstTry: !(profile.failedFiles ?? []).includes(currentFile),
         },
         profile
@@ -125,7 +138,10 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
       profile.failedFiles = [...(profile.failedFiles ?? []), failedFile];
     }
     profile.streak = 0;
-    profile.hearts = Math.max(1, profile.hearts - 1);
+    profile.hearts = Math.max(0, profile.hearts - 1);
+    if (profile.hearts < profile.maxHearts && !profile.nextHeartAt) {
+      profile.nextHeartAt = Date.now() + 30 * 60 * 1000;
+    }
     persistAndSyncProfile();
     sfx.playLose();
 

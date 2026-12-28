@@ -17,6 +17,7 @@ import {
   SCOOTER_COLLECTION,
   type PlayerProfile,
 } from '../../state/player-profile.ts';
+import { escapeHtml } from '../escape-html.ts';
 import { renderIcon, renderScooterSkinIcon } from '../icons.ts';
 
 export type LeaderboardTab = 'weekly' | 'players' | 'teams';
@@ -41,18 +42,18 @@ function paintPlayerLeaderboard(
   lbPodium.innerHTML = `
     <div class="podium-pillar is-second" style="height:92px;">
       <span class="podium-rank">#2</span>
-      <span class="podium-name">${combined[1]?.name ?? '—'}</span>
+      <span class="podium-name">${escapeHtml(combined[1]?.name ?? '—')}</span>
       <span class="podium-pts">${combined[1] ? `${combined[1].score} pts` : '—'}</span>
     </div>
     <div class="podium-pillar is-first" style="height:118px;">
       ${renderIcon('crown', 20)}
       <span class="podium-rank">#1</span>
-      <span class="podium-name">${combined[0]?.name ?? '—'}</span>
+      <span class="podium-name">${escapeHtml(combined[0]?.name ?? '—')}</span>
       <span class="podium-pts">${combined[0] ? `${combined[0].score} pts` : '—'}</span>
     </div>
     <div class="podium-pillar is-third" style="height:80px;">
       <span class="podium-rank">#3</span>
-      <span class="podium-name">${combined[2]?.name ?? '—'}</span>
+      <span class="podium-name">${escapeHtml(combined[2]?.name ?? '—')}</span>
       <span class="podium-pts">${combined[2] ? `${combined[2].score} pts` : '—'}</span>
     </div>
   `;
@@ -61,7 +62,7 @@ function paintPlayerLeaderboard(
     .map(
       (entry, idx) => `
     <div class="rank-item${entry.isMe ? ' is-player' : ''}">
-      <span>#${idx + 1} · ${entry.name}${entry.isMe ? ' (You)' : ''}</span>
+      <span>#${idx + 1} · ${escapeHtml(entry.name)}${entry.isMe ? ' (You)' : ''}</span>
       <span class="inline-icon-row">${idx < 2 ? `${renderIcon('coin', 14)}<span>${idx === 0 ? 500 : 250}</span> · ` : ''}<span>${entry.score} pts</span></span>
     </div>`
     )
@@ -86,18 +87,18 @@ function paintTeamLeaderboard(
   lbPodium.innerHTML = `
     <div class="podium-pillar is-second" style="height:92px;">
       <span class="podium-rank">#2</span>
-      <span class="podium-name">${entries[1]?.name ?? '—'}</span>
+      <span class="podium-name">${escapeHtml(entries[1]?.name ?? '—')}</span>
       <span class="podium-pts">${entries[1] ? `${entries[1].score} pts` : '—'}</span>
     </div>
     <div class="podium-pillar is-first" style="height:118px;">
       ${renderIcon('crown', 20)}
       <span class="podium-rank">#1</span>
-      <span class="podium-name">${entries[0]?.name ?? '—'}</span>
+      <span class="podium-name">${escapeHtml(entries[0]?.name ?? '—')}</span>
       <span class="podium-pts">${entries[0] ? `${entries[0].score} pts` : '—'}</span>
     </div>
     <div class="podium-pillar is-third" style="height:80px;">
       <span class="podium-rank">#3</span>
-      <span class="podium-name">${entries[2]?.name ?? '—'}</span>
+      <span class="podium-name">${escapeHtml(entries[2]?.name ?? '—')}</span>
       <span class="podium-pts">${entries[2] ? `${entries[2].score} pts` : '—'}</span>
     </div>
   `;
@@ -105,7 +106,7 @@ function paintTeamLeaderboard(
     .map(
       (e, i) => `
     <div class="rank-item${e.isMe ? ' is-player' : ''}">
-      <span class="inline-icon-row">${renderIcon('team', 16)}<span>#${i + 1} · ${e.name} (${e.memberCount}/30)${e.isMe ? ' (Your Team)' : ''}</span></span>
+      <span class="inline-icon-row">${renderIcon('team', 16)}<span>#${i + 1} · ${escapeHtml(e.name)} (${e.memberCount}/30)${e.isMe ? ' (Your Team)' : ''}</span></span>
       <span>${e.score} pts</span>
     </div>`
     )
@@ -262,8 +263,8 @@ export function renderTeamsView(
             .map(
               (r) => `
             <div class="clan-mini-row">
-              <span>${r.requesterName} (${r.heartsReceived}/${r.heartsNeeded} ♥)</span>
-              <button data-donate-req="${r.id}" class="btn btn-sm ${r.donatedByMe || r.isMe ? 'btn-secondary' : 'btn-success'}" type="button" ${r.donatedByMe || r.isMe ? 'disabled' : ''}>
+              <span>${escapeHtml(r.requesterName)} (${r.heartsReceived}/${r.heartsNeeded} ♥)</span>
+              <button data-donate-req="${escapeHtml(r.id)}" class="btn btn-sm ${r.donatedByMe || r.isMe ? 'btn-secondary' : 'btn-success'}" type="button" ${r.donatedByMe || r.isMe ? 'disabled' : ''}>
                 ${r.isMe ? 'Yours' : r.donatedByMe ? 'Sent' : 'Donate +15c'}
               </button>
             </div>`
@@ -283,7 +284,7 @@ export function renderTeamsView(
         <div class="clan-mini-list">
           ${chats
             .slice(0, 3)
-            .map((c) => `<div class="clan-chat-line"><strong>${c.sender}:</strong> ${c.text} <span>${c.timeLabel}</span></div>`)
+            .map((c) => `<div class="clan-chat-line"><strong>${escapeHtml(c.sender)}:</strong> ${escapeHtml(c.text)} <span>${escapeHtml(c.timeLabel)}</span></div>`)
             .join('')}
         </div>
       </div>
@@ -368,7 +369,7 @@ export function renderTeamsView(
     if (filtered.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'rank-item';
-      empty.innerHTML = `<span>No teams matching "${searchQuery}"</span>`;
+      empty.innerHTML = `<span>No teams matching "${escapeHtml(searchQuery)}"</span>`;
       teamsList.appendChild(empty);
       return;
     }
@@ -379,8 +380,8 @@ export function renderTeamsView(
       row.className = `rank-item${joined ? ' is-player' : ''}`;
       row.innerHTML = `
         <div class="text-left">
-          <div class="inline-icon-row">${renderIcon('team', 16)}<strong>${team.name}</strong><span class="text-slate-700 font-semibold text-sm">(${team.memberCount}/${team.maxMembers} members)</span></div>
-          <div class="text-xs font-semibold text-slate-600 mt-0.5">${team.motto}</div>
+          <div class="inline-icon-row">${renderIcon('team', 16)}<strong>${escapeHtml(team.name)}</strong><span class="text-slate-700 font-semibold text-sm">(${team.memberCount}/${team.maxMembers} members)</span></div>
+          <div class="text-xs font-semibold text-slate-600 mt-0.5">${escapeHtml(team.motto)}</div>
         </div>
       `;
       const btn = document.createElement('button');
@@ -520,7 +521,7 @@ export function renderStreakView(
     .map(
       (r, idx) => `
     <div class="rank-item${r.isMe ? ' is-player' : ''}">
-      <span>#${idx + 1} · ${r.name}</span>
+      <span>#${idx + 1} · ${escapeHtml(r.name)}</span>
       <span class="inline-icon-row">${renderIcon('flag', 15)}<span>${r.streak} win streak</span></span>
     </div>`
     )

@@ -177,4 +177,27 @@ describe('Core Puzzle Engine (src/core/engine.ts)', () => {
     expect(reds).toBe(3);
     expect(blues).toBe(3);
   });
+
+  it('detects deadlock after applyReserveTap empties reserve with only trapped bikes left', () => {
+    const level = makeSimpleLevel({
+      cols: 3,
+      rows: 3,
+      dockCapacity: 7,
+      obstacles: [
+        { x: 0, y: 1 },
+        { x: 1, y: 2 },
+        { x: 2, y: 1 },
+      ],
+      bikes: [{ id: 'trapped', color: 'blue', x: 1, y: 1, length: 1, direction: 'down' }],
+    });
+    const state = {
+      ...createInitialState(level, 1),
+      dock: ['red' as const],
+      reserve: ['blue' as const],
+    };
+    const res = applyReserveTap(state, 0);
+    expect(res).not.toBeNull();
+    expect(res!.nextState.status).toBe('lost');
+    expect(res!.nextState.lossReason).toBe('deadlock');
+  });
 });

@@ -1,5 +1,6 @@
 // Supabase Edge Function: verify-win
-// Validates level completion against Solver min_moves before awarding coins & score.
+// Validates level completion against Solver min_moves, duration sanity, and replay hashes
+// using separate auth (anon + user JWT) and admin (service-role) Supabase clients.
 // Deploy with: supabase functions deploy verify-win
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -19,6 +20,8 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
+const HEX_HASH_RE = /^[a-f0-9]{16,128}$/i;
+
 function jsonResponse(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: CORS_HEADERS });
 }
@@ -29,56 +32,106 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
     const authHeader = req.headers.get('Authorization') ?? '';
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-      { global: { headers: { Authorization: authHeader } } }
-    );
+    if (!authHeader.startsWith('Bearer ')) {
+      return jsonResponse({ error: 'Unauthorized' }, 401);
+    }
 
-    const { data: userData, error: authErr } = await supabase.auth.getUser();
+    // 1. Auth client: strictly scoped to the caller's JWT for identity verification
+    const authClient = createClient(supabaseUrl, anonKey || serviceRoleKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData, error: authErr } = await authClient.auth.getUser();
     if (authErr || !userData?.user) {
       return jsonResponse({ error: 'Unauthorized' }, 401);
     }
 
     const body = (await req.json()) as VerifyWinPayload;
-    if (!body.levelFile || typeof body.moves !== 'number' || body.moves <= 0) {
+    if (
+      !body.levelFile ||
+      typeof body.moves !== 'number' ||
+      !Number.isFinite(body.moves) ||
+      body.moves <= 0
+    ) {
       return jsonResponse({ error: 'Invalid win payload' }, 400);
     }
 
-    const { data: levelMeta } = await supabase
+    const moves = Math.floor(body.moves);
+    const minDurationSec = Math.max(2, Math.floor(moves * 0.35));
+    const durationSec = Math.floor(Number(body.durationSec ?? 0));
+    if (!Number.isFinite(durationSec) || durationSec < minDurationSec) {
+      return jsonResponse(
+        { error: `Invalid completion duration (${durationSec}s < ${minDurationSec}s)` },
+        422
+      );
+    }
+
+    let traceHash: string | null = null;
+    if (body.moveTraceHash !== undefined && body.moveTraceHash !== null && body.moveTraceHash !== '') {
+      if (typeof body.moveTraceHash !== 'string' || !HEX_HASH_RE.test(body.moveTraceHash)) {
+        return jsonResponse({ error: 'Malformed moveTraceHash' }, 400);
+      }
+      traceHash = body.moveTraceHash.toLowerCase();
+    }
+
+    // 2. Admin client: pure service-role client (no user Authorization header override!)
+    const adminClient = createClient(supabaseUrl, serviceRoleKey);
+
+    const { data: levelMeta } = await adminClient
       .from('remote_levels')
       .select('min_moves')
       .eq('level_file', body.levelFile)
       .maybeSingle();
 
     const minMoves = levelMeta?.min_moves ?? 3;
-    if (body.moves < minMoves) {
+    if (moves < minMoves) {
       return jsonResponse(
-        { error: `Invalid move count (${body.moves} < minMoves ${minMoves})` },
+        { error: `Invalid move count (${moves} < minMoves ${minMoves})` },
         422
       );
     }
 
-    const baseCoins = 80 + Math.max(0, body.levelIndex) * 25;
-    const scoreGain = 2 + Math.max(0, body.levelIndex);
+    // Reject duplicate move trace replay by the same user
+    if (traceHash) {
+      const { data: existing } = await adminClient
+        .from('level_completions')
+        .select('id')
+        .eq('user_id', userData.user.id)
+        .eq('move_trace_hash', traceHash)
+        .maybeSingle();
+      if (existing) {
+        return jsonResponse({ error: 'Duplicate completion trace' }, 409);
+      }
+    }
 
-    await supabase.from('level_completions').insert({
+    const baseCoins = 80 + Math.max(0, Math.floor(body.levelIndex ?? 0)) * 25;
+    const scoreGain = 2 + Math.max(0, Math.floor(body.levelIndex ?? 0));
+
+    const { error: compErr } = await adminClient.from('level_completions').insert({
       user_id: userData.user.id,
       level_file: body.levelFile,
-      moves: body.moves,
-      duration_sec: Math.max(1, Math.floor(body.durationSec ?? 10)),
-      move_trace_hash: body.moveTraceHash ?? null,
+      moves,
+      duration_sec: durationSec,
+      move_trace_hash: traceHash,
       first_try: Boolean(body.firstTry),
       coins_awarded: baseCoins,
     });
+    if (compErr) {
+      return jsonResponse({ error: 'Failed to persist completion' }, 500);
+    }
 
-    await supabase.from('transactions').insert({
+    const { error: txErr } = await adminClient.from('transactions').insert({
       user_id: userData.user.id,
       kind: 'level_win',
       coin_delta: baseCoins,
-      metadata: { levelFile: body.levelFile, moves: body.moves },
+      metadata: { levelFile: body.levelFile, moves },
     });
+    if (txErr) {
+      return jsonResponse({ error: 'Failed to persist transaction' }, 500);
+    }
 
     return jsonResponse({
       verified: true,

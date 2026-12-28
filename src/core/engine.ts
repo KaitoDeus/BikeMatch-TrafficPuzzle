@@ -703,6 +703,20 @@ export function applyReserveTap(
   } else if (resolvedDock.length >= nextLevel.dockCapacity) {
     status = 'lost';
     lossReason = 'dock_full';
+  } else if (state.bikes.length > 0 && reserve.length === 0) {
+    const probe: GameState = {
+      ...cloneState(state),
+      level: nextLevel,
+      extraSlotActive,
+      dock: resolvedDock,
+      reserve,
+      status: 'playing',
+      moves: state.moves + 1,
+    };
+    if (!state.bikes.some((b) => canBikeExit(probe, b.id))) {
+      status = 'lost';
+      lossReason = 'deadlock';
+    }
   }
 
   return {

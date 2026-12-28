@@ -57,10 +57,14 @@ describe('Supabase Schema, RLS & Edge Functions', () => {
 
   it('Edge functions enforce auth.getUser(), CORS headers, and 401 when unauthorized', () => {
     for (const fnSource of [verifyWinFn, verifyReceiptFn]) {
-      assert.match(fnSource, /supabase\.auth\.getUser\(\)/);
+      assert.match(fnSource, /authClient\.auth\.getUser\(\)/);
+      assert.match(fnSource, /adminClient\s*=\s*createClient\(supabaseUrl,\s*serviceRoleKey\)/);
       assert.match(fnSource, /401/);
       assert.match(fnSource, /Access-Control-Allow-Origin/);
       assert.match(fnSource, /Deno\.serve/);
     }
+    assert.match(verifyWinFn, /moveTraceHash/);
+    assert.match(verifyReceiptFn, /ALLOW_MOCK_RECEIPTS/);
+    assert.match(verifyReceiptFn, /501/);
   });
 });

@@ -1,0 +1,136 @@
+@layer components {
+/* Modals & Toast */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 12, 28, 0.72);
+  backdrop-filter: blur(2.5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px;
+  z-index: 60;
+  animation: backdropDimIn 0.24s ease-out forwards;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+/* Gameplay Settings Popup (dims board behind without hiding it) */
+@keyframes backdropDimIn {
+  from {
+    background: rgba(8, 12, 28, 0);
+    backdrop-filter: blur(0px);
+  }
+  to {
+    background: rgba(8, 12, 28, 0.72);
+    backdrop-filter: blur(2.5px);
+  }
+}
+
+@keyframes popupCardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.gameplay-settings-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 62;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(8, 12, 28, 0.72);
+  backdrop-filter: blur(2.5px);
+  animation: backdropDimIn 0.24s ease-out forwards;
+}
+
+.gameplay-settings-backdrop.hidden {
+  display: none;
+}
+
+.gameplay-settings-card {
+  width: min(420px, 94%);
+  background: linear-gradient(180deg, #1d4ed8 0%, #172554 100%);
+  border: 2.5px solid #fef3c7;
+  border-radius: 26px;
+  padding: 18px 18px 20px;
+  color: #ffffff;
+  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: popupCardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gameplay-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.gameplay-settings-header h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(15, 23, 42, 0.45);
+}
+
+.gameplay-settings-close {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  padding: 0;
+  border: 2px solid #fef3c7;
+}
+
+.gameplay-settings-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.overlay-card {
+  background: linear-gradient(180deg, #1d5bd6 0%, #113a94 100%);
+  color: #ffffff;
+  border-radius: 24px;
+  padding: 20px 22px;
+  width: min(440px, 94%);
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  animation: popupCardIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.overlay-card .btn {
+  border: none;
+  box-shadow: none;
+}
+
+.overlay-card p {
+  color: #e2e8f0;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+}

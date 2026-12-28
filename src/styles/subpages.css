@@ -1,0 +1,487 @@
+@layer components {
+/* Subpages (Shop, Leaderboard, Teams, Collection, Streak Race, Journey) */
+.screen-subpage {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(23, 37, 84, 0.82) 55%, rgba(9, 14, 26, 0.92) 100%),
+    url('../assets/bg-danang.webp');
+  background-size: cover;
+  background-position: center;
+}
+
+.screen-subpage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.screen-subpage[data-screen='shop'] {
+  background:
+    linear-gradient(180deg, rgba(49, 46, 129, 0.78) 0%, rgba(30, 27, 75, 0.88) 55%, rgba(9, 14, 26, 0.94) 100%),
+    url('../assets/bg-hcmc.webp');
+  background-size: cover;
+  background-position: center;
+}
+
+.screen-subpage[data-screen='collection'] {
+  background:
+    linear-gradient(180deg, rgba(3, 105, 161, 0.76) 0%, rgba(15, 23, 42, 0.86) 58%, rgba(9, 14, 26, 0.94) 100%),
+    url('../assets/bg-nhatrang.webp');
+  background-size: cover;
+  background-position: center;
+}
+
+.screen-subpage[data-screen='streak'] {
+  background:
+    linear-gradient(180deg, rgba(146, 64, 14, 0.74) 0%, rgba(69, 26, 3, 0.84) 52%, rgba(15, 23, 42, 0.94) 100%),
+    url('../assets/bg-phuquoc.webp');
+  background-size: cover;
+  background-position: center;
+}
+
+.screen-subpage[data-screen='journey'] {
+  background:
+    linear-gradient(180deg, rgba(6, 78, 59, 0.72) 0%, rgba(15, 23, 42, 0.82) 55%, rgba(9, 14, 26, 0.92) 100%),
+    url('../assets/bg-hanoi.webp');
+  background-size: cover;
+  background-position: center;
+}
+
+.screen-subpage > * {
+  position: relative;
+  z-index: 1;
+}
+
+.subpage-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.subpage-hint {
+  margin: 0;
+  background: rgba(15, 23, 42, 0.5);
+  color: #f8fafc;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.shop-bundle-card,
+.team-hero-card,
+.streak-hero-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  padding: 16px 18px;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 8px 20px rgba(15, 23, 42, 0.28),
+    0 3px 0 rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.shop-bundle-card.is-special {
+  background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+  border-color: #fef3c7;
+}
+
+.team-hero-card {
+  background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-color: #bae6fd;
+}
+
+.streak-hero-card {
+  background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+  border-color: #fed7aa;
+}
+
+.bundle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bundle-header h3,
+.team-hero-card h3,
+.streak-hero-card h3 {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.shop-bundle-card p,
+.team-hero-card p,
+.streak-hero-card p {
+  margin: 0;
+  font-size: 17.5px;
+  color: var(--ink-secondary);
+}
+
+.promo-tag {
+  display: inline-block;
+  background: #b91c1c;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.shop-bundle-card .resource-pill {
+  border: none;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.shop-grid,
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.shop-item-card,
+.scooter-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 18px;
+  padding: 14px 12px;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 8px 18px rgba(15, 23, 42, 0.24),
+    0 3px 0 rgba(15, 23, 42, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.shop-item-card .btn {
+  width: 100%;
+  margin-top: 2px;
+}
+
+.scooter-card .btn {
+  width: 100%;
+  margin-top: 2px;
+  border: none;
+  box-shadow: none;
+}
+
+.shop-item-card:nth-child(1) {
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+}
+.shop-item-card:nth-child(2) {
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+}
+.shop-item-card:nth-child(3) {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+}
+.shop-item-card:nth-child(4) {
+  background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+}
+
+.scooter-card.is-equipped {
+  border-color: #34d399;
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+}
+
+.scooter-card.is-locked {
+  opacity: 0.84;
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.shop-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shop-item-card > strong,
+.scooter-card > strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.shop-item-card > span,
+.scooter-card > span {
+  font-size: 16.5px;
+  color: var(--ink-secondary);
+}
+
+.scooter-preview-box {
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 42%, #334155 0%, #0f172a 78%);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  box-shadow: inset 0 2px 8px rgba(2, 6, 23, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.scooter-preview-box img,
+.scooter-showcase-img {
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+}
+
+/* Leaderboard & Teams */
+.seg-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.38);
+  padding: 5px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+}
+
+.podium-stage {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr 1fr;
+  gap: 10px;
+  align-items: end;
+  padding: 6px 2px 0;
+  color: #ffffff;
+  text-align: center;
+}
+
+.podium-pillar {
+  background: linear-gradient(180deg, #64748b 0%, #334155 100%);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  padding: 10px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+
+.podium-pillar.is-first {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  border-color: #fef3c7;
+  color: #0f172a;
+}
+
+.podium-pillar.is-second {
+  background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+  border-color: #f8fafc;
+  color: #0f172a;
+}
+
+.podium-pillar.is-third {
+  background: linear-gradient(180deg, #c2410c 0%, #9a3412 100%);
+  border-color: #fed7aa;
+  color: #ffffff;
+}
+
+.podium-rank {
+  font-size: 16.5px;
+  font-weight: 800;
+}
+
+.podium-name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.podium-pts {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 16px;
+  padding: 13px 16px;
+  font-size: 19.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.rank-item .btn,
+.team-hero-card .btn {
+  box-shadow: none;
+  border: none;
+}
+
+.rank-item.is-player {
+  background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+  border-color: #34d399;
+}
+
+.team-bikes-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  background: radial-gradient(circle at 50% 40%, #1e293b 0%, #0f172a 82%);
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  border-radius: 16px;
+  padding: 14px 12px;
+}
+
+.team-bikes-preview img {
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+}
+
+.team-hero-card,
+.streak-hero-card {
+  text-align: center;
+}
+
+.streak-tiers-row {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.tier-chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.tier-chip.is-reached {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: #451a03;
+}
+
+/* Vietnam Journey Level-Select Screen */
+.journey-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.journey-stop-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow:
+    inset 0 2px 0 #ffffff,
+    0 6px 16px rgba(15, 23, 42, 0.24),
+    0 3px 0 rgba(15, 23, 42, 0.2);
+  cursor: pointer;
+  transition: transform 90ms ease;
+}
+
+.journey-stop-card:hover {
+  transform: translateY(-2px);
+}
+
+.journey-stop-card.is-current {
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #60a5fa;
+}
+
+.journey-stop-card.is-cleared {
+  background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #34d399;
+}
+
+.journey-stop-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-width: 0;
+  flex: 1;
+}
+
+.journey-stop-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.journey-num-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px rgba(29, 78, 216, 0.35);
+}
+
+.journey-stop-card.is-cleared .journey-num-badge {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  box-shadow: 0 3px 8px rgba(5, 150, 105, 0.35);
+}
+
+.journey-city-name {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.15;
+}
+
+.journey-city-sub {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+}
