@@ -4,6 +4,7 @@ on:
   push:
     branches-ignore:
       - main
+      - 'fix/auto-issue-*'
 
 permissions:
   contents: read

@@ -11,6 +11,7 @@
     "test:unit": "vitest run",
     "test:backend": "node --test --experimental-strip-types tests/backend/*.test.ts",
     "test:e2e": "playwright test",
+    "check:web": "node scripts/check-live-web.mjs",
     "test:all": "npm run test:unit && npm run test:backend && npm run solve"
   },
   "devDependencies": {

@@ -582,6 +582,10 @@ async function init(): Promise<void> {
   });
 
   await captureOAuthSessionFromUrl(profile);
+  if (levelFiles.length > 0) {
+    await gameplay.startLevelByIndex(homeSelectedLevelIndex, false);
+  }
+  switchScreen('home');
   bindEvents();
   persistAndSyncProfile();
   window.setInterval(() => {
@@ -598,11 +602,6 @@ async function init(): Promise<void> {
   view.start();
   homeBike3D.start();
   document.addEventListener('visibilitychange', syncRenderLoops);
-
-  if (levelFiles.length > 0) {
-    await gameplay.startLevelByIndex(homeSelectedLevelIndex, false);
-  }
-  switchScreen('home');
 }
 
 void init();

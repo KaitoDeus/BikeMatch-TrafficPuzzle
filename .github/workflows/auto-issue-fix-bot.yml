@@ -2,75 +2,99 @@ name: Auto Issue & Auto-Fix Bot
 
 on:
   workflow_run:
-    workflows: ["CI"]
+    workflows: ["CI", "Web Progress Check", "Supabase Backend CI/CD"]
     types: [completed]
   issues:
-    types: [opened, labeled]
+    types: [labeled]
   workflow_dispatch:
+    inputs:
+      issue_number:
+        description: 'Optional existing issue number to run repair/PR bot against'
+        required: false
+        type: string
 
 permissions:
+  actions: read
   contents: write
   issues: write
   pull-requests: write
 
 jobs:
-  handle-ci-result:
-    name: Auto-Create / Auto-Close CI Issues
+  handle-workflow-result:
+    name: Auto-Issue & Auto-PR on Failure
     if: github.event_name == 'workflow_run'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Process CI workflow result
+      - name: Checkout main for automated repairs & triage PRs
+        if: github.event.workflow_run.conclusion == 'failure'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js 22
+        if: github.event.workflow_run.conclusion == 'failure'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        if: github.event.workflow_run.conclusion == 'failure'
+        run: npm ci
+
+      - name: Download Web Check report artifact (if available)
+        if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.name == 'Web Progress Check'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: web-check-report
+          path: /tmp/web-check-report
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Process workflow result (Issue + Auto-PR / Auto-Close)
         uses: actions/github-script@v7
         with:
           script: |
+            const fs = require('fs');
+            const path = require('path');
+            const { execFileSync } = require('child_process');
+
             const { owner, repo } = context.repo;
             const run = context.payload.workflow_run;
+            const workflowName = run.name || 'CI';
             const conclusion = run.conclusion;
-            const branch = run.head_branch;
-            const sha = run.head_sha.slice(0, 7);
+            const branch = run.head_branch || 'main';
+            const fullSha = run.head_sha || '';
+            const sha = fullSha.slice(0, 7);
+
+            const tagMap = {
+              'CI': '[CI Bot]',
+              'Web Progress Check': '[Web Check]',
+              'Supabase Backend CI/CD': '[Supabase CI]',
+            };
+            const tag = tagMap[workflowName] || `[${workflowName}]`;
 
             const { data: openIssues } = await github.rest.issues.listForRepo({
               owner,
               repo,
               state: 'open',
               labels: 'ci-failure',
+              per_page: 50,
             });
+            const matchingOpen = openIssues.filter(
+              (i) => !i.pull_request && i.title.startsWith(tag)
+            );
 
-            if (conclusion === 'failure') {
-              const title = `[CI Bot] Build or Solver failed on ${branch} (${sha})`;
-              const alreadyOpen = openIssues.some((i) => i.title.includes(sha));
-              if (alreadyOpen) {
-                core.info(`Issue for ${sha} already open.`);
-                return;
-              }
-
-              const body = [
-                `🤖 **Auto Issue Bot** detected a CI failure.`,
-                ``,
-                `- **Branch:** \`${branch}\``,
-                `- **Commit:** \`${run.head_sha}\``,
-                `- **Workflow Run:** ${run.html_url}`,
-                ``,
-                `### Next Steps`,
-                `1. Inspect the failed \`npm run build\` or \`npm run solve\` step in the workflow logs.`,
-                `2. The **Auto-Fix Bot** will attempt automatic repairs (level manifest sync / JSON hygiene) if applicable.`,
-              ].join('\n');
-
-              await github.rest.issues.create({
-                owner,
-                repo,
-                title,
-                body,
-                labels: ['bug', 'ci-failure', 'auto-fix'],
-              });
-            } else if (conclusion === 'success' && branch === 'main' && openIssues.length > 0) {
-              for (const issue of openIssues) {
+            // Auto-close matching issues & stale draft triage PRs when workflow recovers on main
+            if (conclusion === 'success' && (branch === 'main' || workflowName === 'Web Progress Check')) {
+              for (const issue of matchingOpen) {
                 await github.rest.issues.createComment({
                   owner,
                   repo,
                   issue_number: issue.number,
-                  body: `✅ **Auto Issue Bot:** \`CI\` passed on \`main\` (\`${sha}\`). Closing this issue automatically.\n\nPassing run: ${run.html_url}`,
+                  body: `✅ **Auto Issue Bot:** \`${workflowName}\` passed (\`${sha}\`). Closing this issue automatically.\n\nPassing run: ${run.html_url}`,
                 });
                 await github.rest.issues.update({
                   owner,
@@ -78,11 +102,255 @@ jobs:
                   issue_number: issue.number,
                   state: 'closed',
                 });
+                const prBranch = `fix/auto-issue-${issue.number}`;
+                const { data: prs } = await github.rest.pulls.list({
+                  owner,
+                  repo,
+                  state: 'open',
+                  head: `${owner}:${prBranch}`,
+                  base: 'main',
+                });
+                for (const pr of prs) {
+                  if (pr.draft) {
+                    await github.rest.issues.createComment({
+                      owner,
+                      repo,
+                      issue_number: pr.number,
+                      body: `✅ Resolved by passing run ${run.html_url}. Closing draft triage PR automatically.`,
+                    });
+                    await github.rest.pulls.update({
+                      owner,
+                      repo,
+                      pull_number: pr.number,
+                      state: 'closed',
+                    });
+                  }
+                }
+              }
+              return;
+            }
+
+            if (conclusion !== 'failure') {
+              core.info(`Ignoring conclusion="${conclusion}" for ${workflowName}.`);
+              return;
+            }
+
+            // Read optional Web Progress Check report JSON for exact error details
+            let reportSummary = '';
+            let reportFailures = [];
+            const reportPath = '/tmp/web-check-report/report.json';
+            if (fs.existsSync(reportPath)) {
+              try {
+                const parsed = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+                reportFailures = Array.isArray(parsed.failures) ? parsed.failures.slice(0, 15) : [];
+                const lines = (parsed.targets || []).map(
+                  (t) =>
+                    `- \`${t.url}\`: HTTP \`${t.httpStatus}\` (${t.ttfbMs}ms), levels \`${t.levelCount}/${t.journeyCardCount}\`, L1 win \`${t.level1WinVerified}\`, mobile HUD \`${t.mobileHudOk}\`, errors \`${(t.errors || []).length}\``
+                );
+                reportSummary = [
+                  `### Live Web Check Summary`,
+                  ...lines,
+                  ...(reportFailures.length > 0
+                    ? [``, `### Detected Failures`, ...reportFailures.map((f) => `- ${f}`)]
+                    : []),
+                ].join('\n');
+              } catch (err) {
+                core.info(`Could not parse report.json: ${err.message}`);
               }
             }
 
+            const issueBody = [
+              `🤖 **Auto Issue Bot** detected a failure in **${workflowName}**.`,
+              ``,
+              `- **Workflow:** \`${workflowName}\``,
+              `- **Branch:** \`${branch}\``,
+              `- **Commit:** \`${fullSha}\``,
+              `- **Run URL:** ${run.html_url}`,
+              ...(reportSummary ? [``, reportSummary] : []),
+              ``,
+              `### Suggested Next Steps`,
+              workflowName === 'Supabase Backend CI/CD'
+                ? `1. Inspect the failed \`Push DB Migrations & Deploy Edge Functions\` step (verify \`SUPABASE_ACCESS_TOKEN\`, \`SUPABASE_PROJECT_REF\`, and \`SUPABASE_DB_PASSWORD\` secrets).`
+                : workflowName === 'Web Progress Check'
+                  ? `1. Download the \`web-check-report\` artifact from the failed run to inspect screenshots & \`report.json\`.`
+                  : `1. Inspect the failed \`npm run build\`, \`npm run solve\`, or test step in the workflow logs.`,
+              `2. An automated PR is created/updated automatically on branch \`fix/auto-issue-<issue>\`.`,
+            ].join('\n');
+
+            // Create new issue or update existing open issue for the same workflow
+            let issueNumber;
+            if (matchingOpen.length > 0) {
+              issueNumber = matchingOpen[0].number;
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `🔁 **Still failing** on \`${sha}\` (${branch}):\n\n${reportSummary || `See failed run: ${run.html_url}`}`,
+              });
+            } else {
+              const title = `${tag} ${workflowName} failed on ${branch} (${sha})`;
+              const { data: created } = await github.rest.issues.create({
+                owner,
+                repo,
+                title,
+                body: issueBody,
+                labels: ['bug', 'ci-failure', 'auto-fix'],
+              });
+              issueNumber = created.number;
+            }
+
+            // Ensure labels never break if optional repo labels are missing
+            const tryAddLabels = async (num, labels) => {
+              try {
+                await github.rest.issues.addLabels({ owner, repo, issue_number: num, labels });
+              } catch (err) {
+                core.info(`Optional label skip: ${err.message}`);
+              }
+            };
+            if (workflowName === 'Web Progress Check') await tryAddLabels(issueNumber, ['web-monitor']);
+            if (workflowName === 'Supabase Backend CI/CD') await tryAddLabels(issueNumber, ['supabase-ci']);
+
+            // Run safe deterministic repairs (manifest sync + level JSON formatting)
+            const levelsDir = 'public/levels';
+            const manifestPath = path.join(levelsDir, 'manifest.json');
+            if (fs.existsSync(levelsDir)) {
+              const files = fs.readdirSync(levelsDir)
+                .filter((f) => /^level-\d+\.json$/.test(f))
+                .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+              const nextManifest = JSON.stringify({ levels: files }, null, 2) + '\n';
+              const prevManifest = fs.existsSync(manifestPath) ? fs.readFileSync(manifestPath, 'utf8') : '';
+              if (prevManifest !== nextManifest) {
+                fs.writeFileSync(manifestPath, nextManifest, 'utf8');
+              }
+              for (const f of files) {
+                const p = path.join(levelsDir, f);
+                const raw = fs.readFileSync(p, 'utf8');
+                const formatted = JSON.stringify(JSON.parse(raw), null, 2) + '\n';
+                if (raw !== formatted) {
+                  fs.writeFileSync(p, formatted, 'utf8');
+                }
+              }
+            }
+
+            const hasRepairDiff = execFileSync('git', ['status', '--porcelain']).toString().trim().length > 0;
+            let verifyPassed = false;
+            if (hasRepairDiff) {
+              try {
+                execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
+                execFileSync('npm', ['run', 'solve'], { stdio: 'inherit' });
+                verifyPassed = true;
+              } catch {
+                verifyPassed = false;
+              }
+            }
+
+            const prBranch = `fix/auto-issue-${issueNumber}`;
+            execFileSync('git', ['config', 'user.name', 'github-actions[bot]']);
+            execFileSync('git', ['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com']);
+            execFileSync('git', ['checkout', '-B', prBranch]);
+
+            let isDraft = false;
+            let prTitle = '';
+            let prBody = '';
+
+            if (hasRepairDiff && verifyPassed) {
+              execFileSync('git', ['add', 'public/levels/']);
+              execFileSync('git', ['commit', '-m', `fix: auto-repair level manifest/format for #${issueNumber}`]);
+              prTitle = `fix: auto-repair for #${issueNumber} (${workflowName})`;
+              prBody = `Fixes #${issueNumber}\n\n🛠️ Verified automated repair (\`npm run build\` + \`npm run solve\` passed).\n\n- Failed run: ${run.html_url}`;
+            } else {
+              // Revert any unverified edits before creating clean diagnostic Draft PR
+              execFileSync('git', ['checkout', '--', '.']);
+              fs.mkdirSync('.github/ci-reports', { recursive: true });
+              const triagePath = `.github/ci-reports/issue-${issueNumber}.md`;
+              const triageDoc = [
+                `# CI Failure Triage — Issue #${issueNumber}`,
+                ``,
+                `- **Workflow:** ${workflowName}`,
+                `- **Branch:** \`${branch}\``,
+                `- **Commit:** \`${fullSha}\``,
+                `- **Run URL:** ${run.html_url}`,
+                `- **Updated At:** ${new Date().toISOString()}`,
+                ``,
+                ...(reportSummary ? [reportSummary, ``] : []),
+                `## Investigation Checklist`,
+                `- [ ] Inspect workflow run logs & artifacts`,
+                `- [ ] Replace this draft report with the targeted code/config fix`,
+                `- [ ] Confirm \`CI\`, \`Web Progress Check\`, and \`Supabase Backend CI/CD\` pass`,
+                ``,
+              ].join('\n');
+              fs.writeFileSync(triagePath, triageDoc, 'utf8');
+              execFileSync('git', ['add', triagePath]);
+              const diffAfter = execFileSync('git', ['status', '--porcelain']).toString().trim();
+              if (!diffAfter) {
+                core.info('No diff for triage report.');
+                return;
+              }
+              execFileSync('git', ['commit', '-m', `chore(ci): track failure triage for #${issueNumber}`]);
+              isDraft = true;
+              prTitle = `chore(ci): investigate #${issueNumber} (${workflowName} failure)`;
+              prBody = [
+                `Fixes #${issueNumber}`,
+                ``,
+                `🤖 **Auto-PR Bot** opened this **Draft** investigation PR because no safe deterministic repair applied automatically.`,
+                ``,
+                `- **Failed Run:** ${run.html_url}`,
+                ...(reportSummary ? [``, reportSummary] : []),
+                ``,
+                `_Push your fix commit to \`${prBranch}\` and mark Ready for Review once resolved._`,
+              ].join('\n');
+            }
+
+            try {
+              execFileSync('git', ['push', '-f', 'origin', prBranch], { stdio: 'inherit' });
+              const { data: existingPRs } = await github.rest.pulls.list({
+                owner,
+                repo,
+                state: 'open',
+                head: `${owner}:${prBranch}`,
+                base: 'main',
+              });
+              let prUrl = existingPRs[0]?.html_url;
+              if (!prUrl) {
+                const { data: createdPR } = await github.rest.pulls.create({
+                  owner,
+                  repo,
+                  title: prTitle,
+                  head: prBranch,
+                  base: 'main',
+                  draft: isDraft,
+                  body: prBody,
+                });
+                prUrl = createdPR.html_url;
+                await tryAddLabels(createdPR.number, ['auto-pr', 'auto-fix']);
+              } else {
+                await github.rest.issues.createComment({
+                  owner,
+                  repo,
+                  issue_number: existingPRs[0].number,
+                  body: `🔁 Updated with latest failure from ${run.html_url} (\`${sha}\`).`,
+                });
+              }
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: isDraft
+                  ? `📝 **Auto-PR Bot:** Opened Draft investigation PR: ${prUrl}`
+                  : `🛠️ **Auto-Fix Bot:** Opened verified fix PR: ${prUrl}`,
+              });
+            } catch (err) {
+              core.warning(`Could not create Pull Request automatically: ${err.message}`);
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: issueNumber,
+                body: `⚠️ **Auto-PR Bot:** Failed to open automatic PR (\`${err.message}\`). Enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** if disabled.`,
+              });
+            }
+
   auto-fix-issue:
-    name: Auto-Fix & Open Repair PR
+    name: Manual Auto-Fix Trigger
     if: >
       (github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'auto-fix')) ||
       github.event_name == 'workflow_dispatch'
@@ -103,112 +371,86 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run automated repo repairs (manifest sync & level JSON format)
-        id: repair
-        run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const levelsDir = "public/levels";
-            const manifestPath = path.join(levelsDir, "manifest.json");
+      - name: Run automated repairs and verify
+        uses: actions/github-script@v7
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue_number || '' }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const { execFileSync } = require('child_process');
+            const issueNumber = Number(process.env.ISSUE_NUMBER || 0);
+            const { owner, repo } = context.repo;
+
+            const levelsDir = 'public/levels';
+            const manifestPath = path.join(levelsDir, 'manifest.json');
             const files = fs.readdirSync(levelsDir)
               .filter((f) => /^level-\d+\.json$/.test(f))
               .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
-            const nextManifest = JSON.stringify({ levels: files }, null, 2) + "\n";
-            const prevManifest = fs.existsSync(manifestPath) ? fs.readFileSync(manifestPath, "utf8") : "";
-            if (prevManifest !== nextManifest) {
-              fs.writeFileSync(manifestPath, nextManifest, "utf8");
-              console.log("Synced manifest.json with", files);
-            }
+            const nextManifest = JSON.stringify({ levels: files }, null, 2) + '\n';
+            const prevManifest = fs.existsSync(manifestPath) ? fs.readFileSync(manifestPath, 'utf8') : '';
+            if (prevManifest !== nextManifest) fs.writeFileSync(manifestPath, nextManifest, 'utf8');
             for (const f of files) {
               const p = path.join(levelsDir, f);
-              const raw = fs.readFileSync(p, "utf8");
-              const formatted = JSON.stringify(JSON.parse(raw), null, 2) + "\n";
-              if (raw !== formatted) {
-                fs.writeFileSync(p, formatted, "utf8");
-                console.log("Formatted", p);
-              }
+              const raw = fs.readFileSync(p, 'utf8');
+              const formatted = JSON.stringify(JSON.parse(raw), null, 2) + '\n';
+              if (raw !== formatted) fs.writeFileSync(p, formatted, 'utf8');
             }
-          '
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
 
-      - name: Verify build and solver after repair
-        id: verify
-        continue-on-error: true
-        run: |
-          npm run build
-          npm run solve
+            const changed = execFileSync('git', ['status', '--porcelain']).toString().trim().length > 0;
+            let verified = false;
+            try {
+              execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
+              execFileSync('npm', ['run', 'solve'], { stdio: 'inherit' });
+              verified = true;
+            } catch {
+              verified = false;
+            }
 
-      - name: Create Fix PR or report diagnostic on Issue
-        if: github.event_name == 'issues'
-        uses: actions/github-script@v7
-        env:
-          CHANGED: ${{ steps.repair.outputs.changed }}
-          VERIFY_OUTCOME: ${{ steps.verify.outcome }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-        with:
-          script: |
-            const { owner, repo } = context.repo;
-            const issueNumber = Number(process.env.ISSUE_NUMBER);
-            const changed = process.env.CHANGED === 'true';
-            const verifyPassed = process.env.VERIFY_OUTCOME === 'success';
-
-            if (!changed) {
+            if (!issueNumber) {
+              core.info(`Manual check complete: changed=${changed}, verified=${verified}`);
+              return;
+            }
+            if (!changed || !verified) {
               await github.rest.issues.createComment({
                 owner,
                 repo,
                 issue_number: issueNumber,
-                body: verifyPassed
-                  ? `🤖 **Auto-Fix Bot:** Verified \`npm run build\` and \`npm run solve\` both pass cleanly on \`main\`. No file changes required.`
-                  : `🤖 **Auto-Fix Bot:** Automated manifest/JSON repair found no diff, and \`npm run build\` / \`npm run solve\` still failed. Manual code fix is required — check the CI logs.`,
+                body: !changed
+                  ? `🤖 **Auto-Fix Bot:** No deterministic manifest/JSON diff found (build & solve verified=${verified}).`
+                  : `🤖 **Auto-Fix Bot:** Repairs generated, but build/solve failed — skipping PR.`,
               });
               return;
             }
 
-            if (!verifyPassed) {
-              await github.rest.issues.createComment({
-                owner,
-                repo,
-                issue_number: issueNumber,
-                body: `🤖 **Auto-Fix Bot:** Generated automated fixes, but \`npm run build\` / \`npm run solve\` failed verification. Skipping PR creation.`,
-              });
-              return;
-            }
-
-            const branch = `fix/auto-issue-${issueNumber}`;
-            const { execSync } = require('child_process');
-            execSync(`git config user.name "github-actions[bot]"`);
-            execSync(`git config user.email "41898282+github-actions[bot]@users.noreply.github.com"`);
-            execSync(`git checkout -B ${branch}`);
-            execSync(`git add public/levels/`);
-            execSync(`git commit -m "fix: auto-repair level manifest/formatting for #${issueNumber}"`);
-            execSync(`git push -f origin ${branch}`);
+            const prBranch = `fix/auto-issue-${issueNumber}`;
+            execFileSync('git', ['config', 'user.name', 'github-actions[bot]']);
+            execFileSync('git', ['config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com']);
+            execFileSync('git', ['checkout', '-B', prBranch]);
+            execFileSync('git', ['add', 'public/levels/']);
+            execFileSync('git', ['commit', '-m', `fix: auto-repair level manifest/format for #${issueNumber}`]);
+            execFileSync('git', ['push', '-f', 'origin', prBranch]);
 
             const { data: existing } = await github.rest.pulls.list({
               owner,
               repo,
               state: 'open',
-              head: `${owner}:${branch}`,
+              head: `${owner}:${prBranch}`,
               base: 'main',
             });
-
             let prUrl = existing[0]?.html_url;
             if (!prUrl) {
               const { data: pr } = await github.rest.pulls.create({
                 owner,
                 repo,
                 title: `fix: auto-repair for issue #${issueNumber}`,
-                head: branch,
+                head: prBranch,
                 base: 'main',
                 body: `Closes #${issueNumber}\n\n🤖 Automated fix generated and verified (\`npm run build\` + \`npm run solve\` passed).`,
               });
               prUrl = pr.html_url;
             }
-
             await github.rest.issues.createComment({
               owner,
               repo,

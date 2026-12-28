@@ -1,23 +1,38 @@
 import type { LevelData } from '../core/types.ts';
 
+const REMOTE_TIMEOUT_MS = 2500;
+let remoteLevelsUnavailable = false;
+const levelCache = new Map<string, LevelData>();
+
 function getRemoteLevelsBaseUrl(): string {
   const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
   return (env.VITE_REMOTE_LEVELS_URL ?? '').trim().replace(/\/$/, '');
 }
 
+async function fetchRemoteWithTimeout(url: string): Promise<Response> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REMOTE_TIMEOUT_MS);
+  try {
+    return await fetch(url, { cache: 'no-cache', signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function loadManifest(): Promise<string[]> {
   const remoteBase = getRemoteLevelsBaseUrl();
-  if (remoteBase) {
+  if (remoteBase && !remoteLevelsUnavailable) {
     try {
-      const res = await fetch(`${remoteBase}/manifest.json`, { cache: 'no-cache' });
+      const res = await fetchRemoteWithTimeout(`${remoteBase}/manifest.json`);
       if (res.ok) {
         const data = (await res.json()) as { levels: string[] };
         if (Array.isArray(data.levels) && data.levels.length > 0) {
           return data.levels;
         }
       }
+      remoteLevelsUnavailable = true;
     } catch {
-      // Fallback to bundled local levels
+      remoteLevelsUnavailable = true;
     }
   }
 
@@ -30,15 +45,21 @@ export async function loadManifest(): Promise<string[]> {
 }
 
 export async function loadLevel(file: string): Promise<LevelData> {
+  const cached = levelCache.get(file);
+  if (cached) return cached;
+
   const remoteBase = getRemoteLevelsBaseUrl();
-  if (remoteBase) {
+  if (remoteBase && !remoteLevelsUnavailable) {
     try {
-      const res = await fetch(`${remoteBase}/${file}`, { cache: 'no-cache' });
+      const res = await fetchRemoteWithTimeout(`${remoteBase}/${file}`);
       if (res.ok) {
-        return (await res.json()) as LevelData;
+        const data = (await res.json()) as LevelData;
+        levelCache.set(file, data);
+        return data;
       }
+      remoteLevelsUnavailable = true;
     } catch {
-      // Fallback to local level file
+      remoteLevelsUnavailable = true;
     }
   }
 
@@ -46,5 +67,7 @@ export async function loadLevel(file: string): Promise<LevelData> {
   if (!res.ok) {
     throw new Error(`Failed to load level ${file} (${res.status})`);
   }
-  return (await res.json()) as LevelData;
+  const data = (await res.json()) as LevelData;
+  levelCache.set(file, data);
+  return data;
 }

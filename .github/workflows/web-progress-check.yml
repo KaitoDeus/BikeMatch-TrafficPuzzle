@@ -1,0 +1,63 @@
+name: Web Progress Check
+
+on:
+  workflow_run:
+    workflows: ["Deploy GitHub Pages"]
+    types: [completed]
+  schedule:
+    # Run every 6 hours to catch outages, broken assets, or runtime regressions on live web builds
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      target_urls:
+        description: 'Comma-separated live URLs to check (leave empty for Vercel + GitHub Pages defaults)'
+        required: false
+        type: string
+
+concurrency:
+  group: web-progress-check
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify-live-web:
+    name: Live Web Health & Progression Check
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Wait briefly for CDN propagation after deploy
+        if: github.event_name == 'workflow_run'
+        run: sleep 20
+
+      - name: Check live web progress (Desktop + Mobile + Assets)
+        env:
+          LIVE_WEB_URLS: ${{ inputs.target_urls }}
+        run: npm run check:web
+
+      - name: Upload live web check report & screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-check-report
+          path: artifacts/web-check/
+          retention-days: 14
+          if-no-files-found: warn
