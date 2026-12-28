@@ -5,7 +5,35 @@
 - **Live Demo (Vercel — Primary):** https://bikematch-trafficpuzzle.vercel.app/
 - **Live Demo (GitHub Pages — Mirror):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
 - **Source Code (GitHub):** https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle
-- **Docs:** [ROADMAP.md](./ROADMAP.md) · [HISTORY.md](./HISTORY.md) · [AI_LOG.md](./AI_LOG.md) · [AI_SKILLS.md](./AI_SKILLS.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [License (MIT)](./LICENSE)
+- **Docs:** [METRICS.md](./docs/METRICS.md) · [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) · [ROADMAP.md](./ROADMAP.md) · [HISTORY.md](./HISTORY.md) · [AI_LOG.md](./AI_LOG.md) · [AI_SKILLS.md](./AI_SKILLS.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [License (MIT)](./LICENSE)
+
+---
+
+## Live Mockups & Real Screenshots
+
+> Captured directly from running builds via Playwright Chromium (desktop `1280×720` and mobile `390×844`).
+
+| Home 3D Showroom (Hue Citadel AI Portrait) | Mobile Portrait (`390×844`, Ha Long Bay) | Bike Collection (Yellow Aero Glide 160) |
+| :---: | :---: | :---: |
+| ![Home 3D Showroom - Hue](./docs/mockups/home-hue-3d.webp) | ![Mobile Home - Ha Long](./docs/mockups/home-mobile-halong.webp) | ![Bike Collection - Garage](./docs/mockups/garage-collection.webp) |
+
+| Level 7 · Hoi An (Multi-Key Gold & Cyan) | Level 9 · Ha Long (Mystery Tarps & Ruby Lock) | Level 10 · Can Tho (2-Cell Cargo & Signals) |
+| :---: | :---: | :---: |
+| ![Level 7 Hoi An](./docs/mockups/gameplay-l7-hoian.webp) | ![Level 9 Ha Long](./docs/mockups/gameplay-l9-halong.webp) | ![Level 10 Can Tho](./docs/mockups/gameplay-l10-cantho.webp) |
+
+---
+
+## Live Metrics Snapshot (`2026-12-28`)
+
+Full charts, bundle breakdowns, and per-module line counts live in [docs/METRICS.md](./docs/METRICS.md).
+
+| Metric | Verified Value | Source |
+| :--- | :--- | :--- |
+| **Vercel Live Check** | `HTTP 200` · `711 ms` TTFB · `10/10` levels · L1 Win `PASS` · Mobile HUD `PASS` · `0` errors | `npm run check:web` |
+| **GitHub Pages Live Check** | `HTTP 200` · `396 ms` TTFB · `10/10` levels · L1 Win `PASS` · Mobile HUD `PASS` · `0` errors | `npm run check:web` |
+| **Automated Tests** | `build` `PASS` (`2.00s`) · `solve` `10/10` · `unit` `14/14` · `backend` `12/12` · `e2e` `1/1` (`27.3s`) | Local & CI |
+| **Production Bundle** | `index` `252.58 kB` (`75.87 kB` gz) · `three` `600.51 kB` (`149.45 kB` gz) · `css` `57.17 kB` (`12.50 kB` gz) | `vite build` |
+| **Codebase & Content** | `58` `src/` files (`16,000` lines) · `10` cities/levels · `6` CI workflows · `4` Supabase migrations | Repo scan |
 
 ---
 
@@ -32,11 +60,19 @@
 ### Backend, Social & CI/CD
 - **Hybrid Local-First + Supabase PostgreSQL:** Migrations `001..004` (FK indexes, cached `(select auth.uid())` RLS, Realtime quick-chat, atomic `donate_clan_heart`, `get_streak_rivals` & leaderboard RPCs), automatic Anonymous Guest JWT auth + **Google OAuth** linking (name/avatar sync and save recovery on `identity_already_exists`), `Customize Profile` dialog, XSS-escaped social templates, and hardened Edge Functions (`verify-win`, `verify-receipt`) with separate `authClient` vs `adminClient`.
 - **Social & Economy:** Shop, Realtime Leaderboard, live Rider Teams (Create Clan, Heart Request/Donate, Weekend Clan Chest, Safe Quick-Chat), Streak Race, Settings with synced Browser Notifications, Remote CDN levels (`VITE_REMOTE_LEVELS_URL`), Rewarded Ads / IAP web adapters, and `capacitor.config.json`.
-- **Automation:** Vitest unit suite (`src/core/`), Node test suite (`tests/backend/`), Playwright E2E (`tests/e2e/`), and GitHub Actions workflows (`.github/workflows/ci.yml`, `deploy.yml`, `supabase-deploy.yml`).
+- **Automation:** Vitest unit suite (`src/core/`), Node test suite (`tests/backend/`), Playwright E2E (`tests/e2e/`), live production monitor (`scripts/check-live-web.mjs`), and 6 GitHub Actions workflows (`ci.yml`, `deploy.yml`, `web-progress-check.yml`, `auto-issue-fix-bot.yml`, `auto-pr.yml`, `supabase-deploy.yml`).
 
 ---
 
 ## 10-Level Progression (`npm run solve`)
+
+```mermaid
+xychart-beta
+    title "Random Win Rate Curve Across Levels 1-10 (%)"
+    x-axis ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", "L10"]
+    y-axis "Win Rate (%)" 0 --> 100
+    bar [100.0, 49.2, 31.0, 11.2, 4.0, 0.2, 1.0, 0.0, 0.0, 0.0]
+```
 
 | Level | Landmark & Introduced Mechanic | Grid | `minMoves` | Peak Dock | Random Win Rate | Solver States |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -79,6 +115,7 @@ npm run solve        # Verify all levels + Undo & Booster invariants
 npm run test:unit    # Run Vitest core unit tests (14/14 PASS)
 npm run test:backend # Run backend, IAP & Supabase schema tests (12/12 PASS)
 npm run test:e2e     # Run Playwright E2E smoke test on Chromium
+npm run check:web    # Verify live Vercel + GitHub Pages health, win flow & mobile HUD
 ```
 
 ---

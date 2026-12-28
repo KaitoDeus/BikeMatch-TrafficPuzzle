@@ -31,6 +31,14 @@ The visual style blends bright morning Vietnamese landmark vistas with a high-co
 - **Multi-channel readability (Color + Shape Cue):** Distinct bike silhouettes, directional facing cues, amber hazard stripes on barriers (`#FACC15` / `#64748B`), and visible key/queue badges on sequential garages.
 - **Crisp assets (`public/assets/` & `src/assets/`):** High-DPI PBR spritesheet (`vehicles.png` `1024×512`), `640×640` showcase WebPs, `720×1280` `9:16` portrait backdrops, and crisp inline SVG icons (`src/ui/icons.ts`).
 
+### Real UI & Gameplay Mockups
+
+| Desktop 3D Showroom (`Hue`) | Mobile `390×844` (`Ha Long`) | Gameplay Mechanics (`Hoi An` & `Ha Long`) |
+| :---: | :---: | :---: |
+| ![Home 3D Hue](./mockups/home-hue-3d.webp) | ![Mobile Home Ha Long](./mockups/home-mobile-halong.webp) | ![Level 9 Mystery Tarps](./mockups/gameplay-l9-halong.webp) |
+
+> See [METRICS.md](./METRICS.md) for live health checks, bundle sizes, solver curves, and codebase modularity metrics.
+
 ---
 
 ## 3. Color Tokens
