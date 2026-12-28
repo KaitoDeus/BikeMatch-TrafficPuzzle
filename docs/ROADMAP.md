@@ -1,48 +1,66 @@
 # Development Roadmap (`ROADMAP`)
 
-> Planned evolution for **Bike Match – Traffic Puzzle**, organized from completed milestones through long-term cross-platform releases.
+> Completed milestones and prioritized backlog of everything **not yet finished** in **Bike Match – Traffic Puzzle** (audited against commit `ff0529a`, `2026-12-28`).
 
 ---
 
-## Completed (v1.0 – Core Game)
-- [x] Pure TypeScript core engine (`src/core/`) decoupled from DOM/Canvas (`Traffic Unblock + 7-slot Match-3 Dock`).
-- [x] 6 JSON-driven levels (`public/levels/level-1.json` .. `level-6.json`) indexed by `manifest.json`.
-- [x] CLI solver (`npm run solve`) checking solvability, Monte Carlo win rates, and Undo/Booster invariants.
-- [x] 4 boosters (`Undo`, `Shuffle`, `Park 3`, `Magnet`), 30-minute heart regen, and repeatable 8th dock slot.
-- [x] Three.js 3D motorbike showroom, full-screen Profile, Shop, Teams, Leaderboard, Settings, and Web Audio.
-- [x] GitHub Actions CI/CD (`ci.yml`, `deploy.yml`, `auto-pr.yml`, `auto-issue-fix-bot.yml`).
+## Completed Milestones Summary
+
+- [x] **Core Engine & 10 Data-Driven Levels (`src/core/`, `public/levels/`):** Pure TS 4-way BFS pathfinding, 7-slot match-3 dock, repeatable 8th slot, 4 boosters (*Undo, Shuffle, Park 3, Magnet*), 3 hearts, 3-minute timer, and 4 advanced mechanics (**Multi-Key Colored Locks**, **Traffic Signals**, **Mystery Tarps**, **2-Cell Cargo BFS**) across *Hanoi → Can Tho*. (`npm run solve`: **10/10 `SOLVABLE`**, Undo 1,000 + Booster 300 **PASS**).
+- [x] **Visuals, 3D Showroom & Audio:** Interactive 360° Three.js r187 showroom (6 sculpted bikes, `RoomEnvironment`, transparent `ShadowMaterial`), optional `.glb` loader adapter (`src/render/bike-gltf-loader.ts`), PBR `vehicles.png` (`1024×512`), bespoke yellow *Aero Glide 160* & painterly *Hue*, 10 `9:16` portrait backdrops (`720×1280`), looping Tutorial, and Web Audio SFX/BGM.
+- [x] **Backend & Security Hardening:** Hybrid local-first Supabase migrations `001..004` (FK indexes, cached `(select auth.uid())` RLS, Realtime quick-chat, atomic `donate_clan_heart`, `get_streak_rivals`), hardened Edge Functions (`verify-win`, `verify-receipt` split `authClient`/`adminClient`), XSS escaping (`escapeHtml`), Google OAuth linking.
+- [x] **Modularity, Docs & CI/CD:** Slim `src/main.ts` (`607` lines), split `src/styles/*.css` & `src/services/*.ts`, `docs/` folder with live WebP mockups & `METRICS.md`, `test:unit` (`14/14`), `test:backend` (`12/12`), `test:e2e` (`1/1`), live `check:web` monitor (`Web Progress Check` **PASS** on Vercel & GitHub Pages), and upgraded `auto-issue-fix-bot.yml`.
 
 ---
 
-## Phase 1: Balance & Level Tooling (v1.1) ✅
-- [x] **Difficulty Curve Tuning (Levels 3–4):** Adjusted color distributions for `level-3.json` and `level-4.json` alongside subsequent layout updates.
-- [x] **In-browser Level Editor (later removed in Phase 6 to streamline UX):** Prototype grid editor with live solver validation, Playtest Now, and JSON export.
+## Remaining Work (Not Yet Done)
 
----
+### Priority 1 — Ops, Live Backend & Production Hardening
+- [ ] **Fix `Supabase Backend CI/CD` Remote Deploy Failure:**
+  - Inspect the failed *Push DB Migrations & Deploy Edge Functions* step log in GitHub Actions (failed on `ff368de` and `6344312`).
+  - Confirm repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, and `SUPABASE_DB_PASSWORD` are configured and valid.
+  - Apply migrations `001..004` (including `004_social_realtime.sql`) and deploy `verify-win` + `verify-receipt` to the live Supabase project.
+- [ ] **Fix Vercel `VITE_REMOTE_LEVELS_URL` Bucket (Eliminate Initial HTTP `400`):**
+  - Currently `src/io/levels.ts` circuit-breaks after 1 failed probe (`2.5s` timeout), but Vercel still points at an empty/inaccessible `levels` Storage bucket.
+  - Either create the public Supabase Storage bucket `levels` and upload `public/levels/manifest.json` + `level-1..10.json`, **or** remove `VITE_REMOTE_LEVELS_URL` in Vercel env settings.
+- [ ] **Verify GitHub Actions Auto-PR Permissions:**
+  - Confirm *Settings → Actions → General → Workflow permissions* has **Read and write permissions** and **Allow GitHub Actions to create and approve pull requests** enabled so `auto-issue-fix-bot.yml` can open Fix/Draft PRs automatically.
+- [ ] **Real Server-Side Receipt Verification & Strict Entitlements:**
+  - Replace the `providerReady` placeholder in `supabase/functions/verify-receipt/index.ts` with real Google Play Developer API, Apple App Store Server API, and/or Stripe Webhook verification.
+  - Update `src/services/monetization.ts` so production builds require server `verified: true` instead of falling back to granting IAP entitlements on network/server failure.
 
-## Phase 2: Mechanic Depth, Landmarks & Testing (v1.2)
-- [x] **Dedicated Phu Quoc (Level 6) & Nha Trang (Level 4) landmarks** (with Tram Huong Tower).
-- [x] **Key-Locked Garage Mechanic (`hasKey` / `lockedByKey`)** for Levels 5–6.
-- [x] **New Puzzle Mechanics (Levels 7–10):**
-  - **Multi-Key & Colored Locks (`gold`/`cyan`/`ruby`):** Multiple colored keys unlocking matching garage groups; return of **2-cell Cargo** bikes on wider lanes.
-  - **Traffic Signals & Mystery Bikes:** Alternating lane signals (`period` moves) and woven-tarp covered bikes revealing their color when adjacent cells clear.
-  - [ ] **Daily Challenge & Remote Level Packs:** Serve new level packs (11–25+) from CDN/Supabase Storage without rebuilding the app.
-- [x] **Expanded Vietnam Landmark Map:** Added *Hoi An, Sa Pa, Ha Long, Can Tho* backdrops (`1200×800` + `720×1280` `9:16` portraits).
-- [x] **Automated Test Suites:** Vitest unit tests (`src/core/`) and Playwright E2E smoke test.
+### Priority 2 — Gameplay, Content & Automated Test Coverage
+- [ ] **Levels 11–25+ & Remote Level Packs:**
+  - Author new Vietnamese landmark stages (e.g., *Da Lat, Ninh Binh, Quy Nhon, Cat Ba, Con Dao, Phong Nha*) combining Multi-Key Locks, Traffic Signals, Mystery Bikes, and 2-cell Cargo haulers.
+  - Deliver new packs via Supabase Storage CDN (`VITE_REMOTE_LEVELS_URL`) without rebuilding the client app.
+- [ ] **Daily Challenge Mode:**
+  - Deterministic UTC date-seeded puzzle generator/selector, daily completion badge, shareable result snippet, and dedicated Daily leaderboard.
+- [ ] **Expand Automated Test Suites:**
+  - Add unit tests for `src/io/levels.ts` (remote timeout + circuit breaker + cache) and `src/ui/escape-html.ts` (`escapeHtml`, `sanitizeAvatarUrl`).
+  - Expand Playwright E2E coverage beyond Level 1: test Levels 7–10 new mechanics, booster deduction guards, zero-heart Shop redirect, and `390×844` mobile top HUD assertion inside `npm run test:e2e`.
+- [ ] **Module Soft-Cap Cleanup:**
+  - Split `src/core/engine.ts` (`859` lines) and `src/render/game-view.ts` (`799` lines) into smaller focused helpers so every module stays comfortably under 500–700 lines.
 
----
+### Priority 3 — Art, 3D, Audio & Performance Polish
+- [ ] **Dedicated Horizontal 2-Cell Cargo Sprites (`bike-2cell-*`):**
+  - Replace the `±90°`-rotated vertical sprite on horizontal Cargo bikes (e.g., `c3` in Level 10) with true side-profile horizontal sprites across all 6 colors inside `public/assets/spritesheet/vehicles.png` & `atlas.json`.
+- [ ] **Cohesive Painterly AI Backdrop Refresh (Once `image-generator` Capacity Allows):**
+  - Regenerate painterly sunlit morning versions of *Nha Trang, Ho Chi Minh City, Hoi An, Sa Pa, Ha Long,* and *Can Tho* to match *Hanoi / Da Nang / Hue / Phu Quoc* seamlessly.
+  - Adjust *Can Tho* portrait vertical crop so the boatman sits clear of the `Streak Race` banner.
+  - Clean the tiny faint rear-fairing badge artifact on `showcase-yellow.webp`.
+- [ ] **Optional Custom `.glb` Showroom Motorcycles:**
+  - Author/optimize Meshopt + WebP (≤1024px) `.glb` bikes under `public/assets/models/` and register them in `public/assets/models/manifest.json` (the `loadOptionalBikeGlb` hook is already integrated).
+- [ ] **Audio Compression & Bundle Size Optimization:**
+  - Re-encode `src/assets/audio/gameplay.mp3` (`7.28 MB`) and `home.mp3` (`2.43 MB`) into lighter streaming bitrates/OGG/WebM (biggest remaining load-time win — ~`9.7 MB` audio today).
+  - Lazy-load `three-*.js` (`600.51 kB` raw / `149.45 kB` gz) via dynamic `import()` if needed to improve initial load / Lighthouse scores.
+- [ ] **Minor UI Icon Polish:**
+  - Refine the bottom-nav yellow trophy SVG icon (`src/ui/icons.ts`) where the top rim appears slightly flattened at mobile size.
 
-## Phase 3: Live-Service Backend, Cloud Save, Clans & Monetization (v2.0) ✅
-- [x] **Supabase PostgreSQL & Edge Functions:** Schema `001_initial_schema.sql`, Postgres optimization migration `002_postgres_best_practices.sql` (8 FK/leaderboard indexes, `(select auth.uid())` RLS, RPC `get_global_leaderboard`), Realtime seed `003_seed_clans_and_realtime.sql`, and CORS-enabled Edge Functions (`verify-win`, `verify-receipt`).
-- [x] **Hybrid Auth & Cloud Sync:** Automatic Guest JWT session (`ensureSupabaseSession`), ordered `player_profiles` → `player_saves` upsert, **Google OAuth** linking with `identity_already_exists` recovery, and `Customize Profile` (Avatar / Name).
-- [x] **Clans Hub, Remote Levels & Monetization Adapters:** Create Clan, Heart Request/Donate, Weekend Clan Chest, Safe Quick-Chat, CDN level loader fallback, Web Rewarded Ads & IAP adapters (`No Ads`, `Tour Pass`), and `capacitor.config.json`.
-- [x] **UX & Visual Upgrades:** 2-second `BIKE MATCH!` celebration with 60fps fireworks, sequential *Vietnam Journey* locks, Bike Collection inline SVG gradient fix, PBR `vehicles.png` atlas, six `9:16` portrait backdrops (`720×1280`), and sculpted interactive 360° Three.js r187 showroom.
-- [x] **Automated Testing & CI:** `npm run test:unit` (`8/8 PASS`), `npm run test:backend` (`11/11 PASS`), `npm run test:e2e` (`1/1 PASS`), `.env.example`, and `.github/workflows/supabase-deploy.yml`.
-
----
-
-## Phase 4: Native Mobile Packaging & Production SDKs (Next)
-- [ ] Generate native `android/` and `ios/` Capacitor projects and configure APK/AAB & IPA builds via Android Studio / Xcode / GitHub Actions.
-- [ ] Wire real **AdMob** (`@capacitor-community/admob`) and **Google Play Billing / Apple StoreKit** (`@revenuecat/purchases-capacitor`) SDKs replacing the Web adapters.
-- [x] Bespoke yellow `Aero Glide 160` sprite, painterly AI *Hue* Citadel backdrop, drop-in `.glb` loader adapter (`src/render/bike-gltf-loader.ts`), and Supabase migration `004_social_realtime.sql` (live Quick-Chat, atomic heart donations, Streak Rivals RPC).
-- [ ] Author optional custom `.glb` showroom motorcycles in `public/assets/models/` and regenerate painterly `nhatrang`/`hcmc`/`hoian`/`sapa`/`halong`/`cantho` when `image-generator` capacity allows.
+### Priority 4 — Native Mobile Packaging, Monetization & Launch Readiness
+- [ ] **Capacitor Android & iOS Builds:**
+  - Initialize native `android/` and `ios/` projects (`npx cap add android`, `npx cap add ios`), configure app icons/splash screens, OAuth deep-link redirects, native local notifications for 30-minute heart regen, and CI signing/artifact workflows (APK/AAB & IPA).
+- [ ] **Production Ad & Billing SDKs:**
+  - Replace the simulated 1.7s web Rewarded Ad modal (`src/services/monetization.ts`) with `@capacitor-community/admob`.
+  - Integrate `@revenuecat/purchases-capacitor` (or native Google Play Billing / Apple StoreKit 2) and Stripe Checkout for Web.
+- [ ] **Store Compliance, Accessibility & Telemetry:**
+  - Add Privacy Policy & Terms of Service pages, GDPR/ATT consent prompt, crash reporting (e.g., Sentry), anonymous level funnel analytics (win/loss/drop-off per level), WCAG keyboard/focus/ARIA audit, and EN/VI language toggle.

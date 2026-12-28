@@ -231,3 +231,7 @@
 ### 53. Organized Root Documentation Into `docs/`
 - Moved `AI_LOG.md`, `AI_SKILLS.md`, `CONTRIBUTING.md`, `HISTORY.md`, and `ROADMAP.md` into `docs/` via `git mv` (preserving history). Root now holds only standard GitHub/agent entrypoints (`README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`) and build/tool configs.
 - Updated every link and reference across `README.md`, `AGENTS.md`, `CLAUDE.md`, `.agents/rules/workflow-and-git.md`, `.agents/memory/MEMORY.md`, and `docs/CONTRIBUTING.md` (fixed `../LICENSE`).
+
+### 54. Audited & Rebuilt Remaining-Work Roadmap (`docs/ROADMAP.md`)
+- Audited live CI runs (`ff0529a`: `CI`, `Deploy GitHub Pages`, `Web Progress Check`, and `Auto Issue & Auto-Fix Bot` all green), `src/services/monetization.ts`, `supabase/functions/verify-receipt/index.ts`, and `capacitor.config.json`.
+- Rewrote `docs/ROADMAP.md` with a concise completed summary and a prioritized 4-tier backlog (**P1** Ops/Supabase/Vercel/receipts, **P2** Levels 11–25+/Daily/tests/modularity, **P3** horizontal Cargo sprites/painterly art/GLB/audio compression/trophy icon, **P4** Capacitor/AdMob/Billing/store compliance/i18n).
