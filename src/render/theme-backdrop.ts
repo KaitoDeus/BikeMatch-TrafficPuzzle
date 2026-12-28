@@ -5,6 +5,10 @@ import hueBgUrl from '../assets/bg-hue.webp';
 import nhatrangBgUrl from '../assets/bg-nhatrang.webp';
 import hcmcBgUrl from '../assets/bg-hcmc.webp';
 import phuquocBgUrl from '../assets/bg-phuquoc.webp';
+import hoianBgUrl from '../assets/bg-hoian.webp';
+import sapaBgUrl from '../assets/bg-sapa.webp';
+import halongBgUrl from '../assets/bg-halong.webp';
+import canthoBgUrl from '../assets/bg-cantho.webp';
 
 const THEME_BG_URLS: Record<string, string> = {
   hanoi: hanoiBgUrl,
@@ -13,6 +17,10 @@ const THEME_BG_URLS: Record<string, string> = {
   nhatrang: nhatrangBgUrl,
   hcmc: hcmcBgUrl,
   phuquoc: phuquocBgUrl,
+  hoian: hoianBgUrl,
+  sapa: sapaBgUrl,
+  halong: halongBgUrl,
+  cantho: canthoBgUrl,
 };
 
 const THEME_PALETTES: Record<
@@ -67,6 +75,38 @@ const THEME_PALETTES: Record<
     scrimTop: 'rgba(15, 23, 42, 0.12)',
     scrimBot: 'rgba(19, 78, 74, 0.26)',
   },
+  hoian: {
+    skyTop: '#F59E0B',
+    skyBot: '#FEF3C7',
+    groundTop: '#D97706',
+    groundBot: '#78350F',
+    scrimTop: 'rgba(69, 26, 3, 0.18)',
+    scrimBot: 'rgba(69, 26, 3, 0.34)',
+  },
+  sapa: {
+    skyTop: '#0284C7',
+    skyBot: '#E0F2FE',
+    groundTop: '#4ADE80',
+    groundBot: '#14532D',
+    scrimTop: 'rgba(15, 23, 42, 0.14)',
+    scrimBot: 'rgba(20, 83, 45, 0.28)',
+  },
+  halong: {
+    skyTop: '#0EA5E9',
+    skyBot: '#CFFAFE',
+    groundTop: '#14B8A6',
+    groundBot: '#134E4A',
+    scrimTop: 'rgba(8, 51, 68, 0.16)',
+    scrimBot: 'rgba(19, 78, 74, 0.30)',
+  },
+  cantho: {
+    skyTop: '#0EA5E9',
+    skyBot: '#FEF9C3',
+    groundTop: '#84CC16',
+    groundBot: '#365314',
+    scrimTop: 'rgba(15, 23, 42, 0.14)',
+    scrimBot: 'rgba(54, 83, 20, 0.28)',
+  },
 };
 
 export interface BackdropMetrics {
@@ -104,19 +144,14 @@ export function drawThemeParkBackdrop(
   ctx.roundRect(1, 1, viewW - 2, viewH - 2, 16);
   ctx.clip();
 
-  // Fallback sky/ground gradient while image decodes
-  const horizonY = Math.max(m.boardY + 120, viewH * 0.42);
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+  // Smooth sky-to-ground fallback gradient (zero hard seam while image decodes)
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
   skyGrad.addColorStop(0, pal.skyTop);
-  skyGrad.addColorStop(1, pal.skyBot);
+  skyGrad.addColorStop(0.38, pal.skyBot);
+  skyGrad.addColorStop(0.62, pal.groundTop);
+  skyGrad.addColorStop(1, pal.groundBot);
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, viewW, horizonY);
-
-  const groundGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
-  groundGrad.addColorStop(0, pal.groundTop);
-  groundGrad.addColorStop(1, pal.groundBot);
-  ctx.fillStyle = groundGrad;
-  ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
+  ctx.fillRect(0, 0, viewW, viewH);
 
   // Full-bleed cover-fit painterly backdrop (zero seams, zero distortion)
   const bgImg = themeImages.get(theme);

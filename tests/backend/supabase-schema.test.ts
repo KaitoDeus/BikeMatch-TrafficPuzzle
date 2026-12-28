@@ -11,6 +11,10 @@ describe('Supabase Schema, RLS & Edge Functions', () => {
     resolve(root, 'supabase/migrations/002_postgres_best_practices.sql'),
     'utf8'
   );
+  const sql004 = readFileSync(
+    resolve(root, 'supabase/migrations/004_social_realtime.sql'),
+    'utf8'
+  );
   const verifyWinFn = readFileSync(resolve(root, 'supabase/functions/verify-win/index.ts'), 'utf8');
   const verifyReceiptFn = readFileSync(
     resolve(root, 'supabase/functions/verify-receipt/index.ts'),
@@ -66,5 +70,15 @@ describe('Supabase Schema, RLS & Edge Functions', () => {
     assert.match(verifyWinFn, /moveTraceHash/);
     assert.match(verifyReceiptFn, /ALLOW_MOCK_RECEIPTS/);
     assert.match(verifyReceiptFn, /501/);
+  });
+
+  it('004_social_realtime defines clan_quick_chats, atomic heart donations, streak rivals RPC, and Realtime', () => {
+    assert.match(sql004, /create table if not exists public\.clan_quick_chats/);
+    assert.match(sql004, /create table if not exists public\.clan_heart_donations/);
+    assert.match(sql004, /idx_clan_quick_chats_clan_created/);
+    assert.match(sql004, /\(select auth\.uid\(\)\)/);
+    assert.match(sql004, /create or replace function public\.donate_clan_heart/);
+    assert.match(sql004, /create or replace function public\.get_streak_rivals/);
+    assert.match(sql004, /alter publication supabase_realtime add table public\.clan_quick_chats/);
   });
 });

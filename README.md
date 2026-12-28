@@ -21,32 +21,37 @@
 - **Rule-accurate core loop & `% 3 === 0` color invariant:** Full win/loss states (`dock_full`, 3-minute `timeout`, 3-heart `out_of_hearts`), 4-way BFS exit routing around obstacles, fixed barriers (`obstacles`), sequential garage spawners (`garages`), and **Key-Locked Garages (`hasKey` / `lockedByKey`)**.
 - **Repeatable 8th Dock Slot:** Unlock an extra temporary slot using Coins when the 7-slot dock fills up (auto-collapses back to 7 after one bike selection).
 - **4 Working Boosters:** *Undo*, *Shuffle*, *Park 3* (3-slot reserve row), and *Magnet* (collects a color triplet, unlocks locked garages if a key-bearing bike is pulled, and locks Undo for fairness).
-- **100% Data-Driven Levels:** 6 levels (`level-1.json` .. `level-6.json`) indexed by `public/levels/manifest.json`. Adding a new level requires only a new JSON file and a manifest entry. *Vietnam Journey* locks and unlocks levels sequentially with player progression.
+- **100% Data-Driven Levels:** 10 levels (`level-1.json` .. `level-10.json`) indexed by `public/levels/manifest.json`. Adding a new level requires only a new JSON file and a manifest entry. *Vietnam Journey* locks and unlocks levels sequentially with player progression.
+- **4 Advanced Mechanics (Levels 7–10):** **Multi-Key Colored Locks** (`gold` / `cyan` / `ruby`), **Alternating Traffic Signals** (deterministic move-period red/green gates), **Mystery Bikes** (woven tarp covers revealing when adjacent cells clear), and **2-Cell Cargo Haulers** (multi-cell BFS exit pathfinding).
 
 ### Visuals, 3D Showroom & Audio
-- **Interactive 360° Three.js r187 Showcase (`#home-3d-canvas`):** 6 fictional motorbike models (*Metro Cub 99, Aero Glide 160, Veloce 155, Apex ZX-10, Torino Cafe, Bella Cargo*) sculpted with interpolated 3D lofted shells (`makeLoftedShell`), `LatheGeometry` tires, wire and Y-spoke rims, cross-drilled rotors with calipers, `TubeGeometry` swept exhausts, helical coil-over shocks, procedural canvas PBR maps (`bike-textures-3d.ts`), `RoomEnvironment` IBL, `PCFShadowMap` `2048×2048`, grounded transparent `ShadowMaterial` (no opaque turntable disc), and inertia-damped 360° drag rotation.
-- **6 Portrait `9:16` Landmark Backdrops (`720×1280`):** Hanoi (Hoan Kiem Lake), Da Nang (Dragon Bridge), Hue (Meridian Gate), Nha Trang (Hon Noi Bay), Ho Chi Minh City (Landmark 81 & Ba Son Bridge), and Phu Quoc (beach & wooden pier) blended into perspective stone promenade / teakwood boardwalk foregrounds.
+- **Interactive 360° Three.js r187 Showcase (`#home-3d-canvas`):** 6 fictional motorbike models (*Metro Cub 99, Aero Glide 160, Veloce 155, Apex ZX-10, Torino Cafe, Bella Cargo*) sculpted with interpolated 3D lofted shells (`makeLoftedShell`), `LatheGeometry` tires, wire and Y-spoke rims, cross-drilled rotors with calipers, `TubeGeometry` swept exhausts, helical coil-over shocks, procedural canvas PBR maps (`bike-textures-3d.ts`), `RoomEnvironment` IBL, `PCFShadowMap` `2048×2048`, grounded transparent `ShadowMaterial` (no opaque turntable disc), inertia-damped 360° drag rotation, and optional drop-in `.glb` model support (`src/render/bike-gltf-loader.ts` + `public/assets/models/manifest.json`).
+- **10 Portrait `9:16` Landmark Backdrops (`720×1280`):** Hanoi (Hoan Kiem Lake), Da Nang (Dragon Bridge), Hue (Meridian Gate), Nha Trang (Hon Noi Bay), Ho Chi Minh City (Landmark 81 & Ba Son Bridge), Phu Quoc (beach & wooden pier), Hoi An, Sa Pa, Ha Long, and Can Tho blended into perspective stone promenade / teakwood boardwalk foregrounds.
 - **HiDPI 60fps Canvas 2D Board & PBR Assets:** `1024×512` RGBA spritesheet (`vehicles.png`), contact AO shadows, metallic Dock/Reserve trays, 2-second **`BIKE MATCH!`** fireworks celebration, looping video Tutorial (`Basics` / `Rules` / `Boosters` / `Obstacles`), and Web Audio API SFX + BGM tracks.
 
 ### Backend, Social & CI/CD
-- **Hybrid Local-First + Supabase PostgreSQL:** Migrations `001..003` (FK indexes, cached `(select auth.uid())` RLS, Realtime & leaderboard RPCs), automatic Anonymous Guest JWT auth + **Google OAuth** linking (name/avatar sync and save recovery on `identity_already_exists`), `Customize Profile` dialog, and CORS-enabled Edge Functions (`verify-win`, `verify-receipt`).
+- **Hybrid Local-First + Supabase PostgreSQL:** Migrations `001..004` (FK indexes, cached `(select auth.uid())` RLS, Realtime quick-chat, atomic `donate_clan_heart`, `get_streak_rivals` & leaderboard RPCs), automatic Anonymous Guest JWT auth + **Google OAuth** linking (name/avatar sync and save recovery on `identity_already_exists`), `Customize Profile` dialog, XSS-escaped social templates, and hardened Edge Functions (`verify-win`, `verify-receipt`) with separate `authClient` vs `adminClient`.
 - **Social & Economy:** Shop, Realtime Leaderboard, live Rider Teams (Create Clan, Heart Request/Donate, Weekend Clan Chest, Safe Quick-Chat), Streak Race, Settings with synced Browser Notifications, Remote CDN levels (`VITE_REMOTE_LEVELS_URL`), Rewarded Ads / IAP web adapters, and `capacitor.config.json`.
 - **Automation:** Vitest unit suite (`src/core/`), Node test suite (`tests/backend/`), Playwright E2E (`tests/e2e/`), and GitHub Actions workflows (`.github/workflows/ci.yml`, `deploy.yml`, `supabase-deploy.yml`).
 
 ---
 
-## 6-Level Progression (`npm run solve`)
+## 10-Level Progression (`npm run solve`)
 
 | Level | Landmark & Introduced Mechanic | Grid | `minMoves` | Peak Dock | Random Win Rate | Solver States |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Level 1** | Hanoi (Hoan Kiem Lake) — Exit & Match-3 (safe 3-color intro) | `4×4` | 9 | `3/7` | **100.0%** | 67 |
-| **Level 2** | Da Nang (Dragon Bridge) — 7-slot dock management & center jam | `5×5` | 15 | `5/7` | **1.4%** | 307 |
-| **Level 3** | Hue (Meridian Gate) — Fixed barrier obstacles | `5×5` | 18 | `5/7` | **0.4%** | 235 |
-| **Level 4** | Nha Trang — Expanded routing & turns | `5×5` | 18 | `5/7` | **0.2%** | 212 |
-| **Level 5** | Ho Chi Minh City — Sequential garages + Key lock | `5×6` | 24 | `4/7` | **4.0%** | 221 |
-| **Level 6** | Phu Quoc (JSON-only) — Multi-garage coordination | `6×5` | 27 | `4/7` | **0.0%** | 633 |
+| **Level 2** | Da Nang (Dragon Bridge) — Center traffic island | `5×5` | 15 | `2/7` | **49.2%** | 175 |
+| **Level 3** | Hue (Meridian Gate) — Zigzag road barriers | `5×5` | 18 | `5/7` | **31.0%** | 132 |
+| **Level 4** | Nha Trang — Coastal garage tunnel | `5×5` | 18 | `3/7` | **11.2%** | 187 |
+| **Level 5** | Ho Chi Minh City — Key-locked garage | `5×6` | 24 | `4/7` | **4.0%** | 221 |
+| **Level 6** | Phu Quoc — Dual tunnels & key gate | `6×5` | 27 | `5/7` | **0.2%** | 397 |
+| **Level 7** | Hoi An — Multi-key colored locks (Gold & Cyan) | `6×5` | 24 | `4/7` | **1.0%** | 407 |
+| **Level 8** | Sa Pa — Alternating traffic signals (`period: 2`) | `6×6` | 27 | `5/7` | **0.0%** | 628 |
+| **Level 9** | Ha Long — Mystery tarp bikes & Ruby lock | `6×6` | 27 | `4/7` | **0.0%** | 548 |
+| **Level 10** | Can Tho — 2-cell Cargo haulers + Signals + Multi-key finale | `6×6` | 27 | `3/7` | **0.0%** | 583 |
 
-> Level 1 uses only 3 colors, so by the pigeonhole principle at most `3 × 2 = 6 < 7` bikes can occupy the dock simultaneously—letting new players learn the rules naturally. All 6 levels pass `SOLVABLE`, Undo immutability (1,000 random moves), and Booster color-triplet invariants (300 states).
+> Level 1 uses only 3 colors, so by the pigeonhole principle at most `3 × 2 = 6 < 7` bikes can occupy the dock simultaneously—letting new players learn the rules naturally. All 10 levels pass `SOLVABLE`, Undo immutability (1,000 random moves), and Booster color-triplet invariants (300 states).
 
 ---
 
@@ -71,8 +76,8 @@ npm install          # Install dependencies
 npm run dev          # Start Vite dev server at http://localhost:5173
 npm run build        # Type-check (tsc) and build production bundle to dist/
 npm run solve        # Verify all levels + Undo & Booster invariants
-npm run test:unit    # Run Vitest core unit tests (8/8 PASS)
-npm run test:backend # Run backend, IAP & Supabase schema tests (11/11 PASS)
+npm run test:unit    # Run Vitest core unit tests (14/14 PASS)
+npm run test:backend # Run backend, IAP & Supabase schema tests (12/12 PASS)
 npm run test:e2e     # Run Playwright E2E smoke test on Chromium
 ```
 
@@ -87,9 +92,12 @@ See [ROADMAP.md](./ROADMAP.md) for upcoming plans (levels 7–25+, native Androi
 ## Asset Provenance
 - **3D Models & Canvas 2D Graphics:** Authored in-house with Three.js (`src/render/bike-geometry-3d.ts`, `bike-models-3d.ts`, `bike-textures-3d.ts`), Canvas 2D (`src/render/game-view.ts`, `src/render/theme-backdrop.ts`), PBR spritesheet (`public/assets/spritesheet/vehicles.png` + `asset-manifest.json`), and internal SVGs (`public/assets/`).
 - **Vietnamese Landmark Backdrops (`src/assets/bg-*.webp` & portrait `bg-*-portrait.webp` `720×1280`):**
-  - *Hanoi, Da Nang, Phu Quoc:* Painterly morning illustrations (`image-generator`), vertically extended to `9:16` with perspective ground terraces.
-  - *Hue (Meridian Gate):* Esmée Winnubst (`CC BY 2.0`, Wikimedia Commons `File:4.4 Hue-4 (35792380034).jpg`), stylized morning grade and `9:16` portrait extension.
+  - *Hanoi, Da Nang, Hue, Phu Quoc:* Painterly morning illustrations (`image-generator`), vertically extended to `9:16` with perspective ground terraces.
   - *Nha Trang (Hon Noi):* Minh Duc Ly (`Public domain`, Wikimedia Commons `File:Hòn Nội, Nha Trang Bay, Vietnam.jpg`), stylized morning grade and `9:16` portrait extension.
   - *Ho Chi Minh City (Saigon River & Ba Son Bridge):* Alexkom000 (`CC BY 4.0`, Wikimedia Commons `File:2024-11-16 Ho Chi Minh City 4.jpg`), cropped, sky-graded, and extended to `9:16` portrait.
+  - *Hoi An:* Supanut Arunoprayote (`CC BY 4.0`, Wikimedia Commons `File:Hoi An (I).jpg`), painterly smoothing, morning grade, and `9:16` portrait extension.
+  - *Sa Pa:* Ekrem Canli (`CC BY-SA 3.0`, Wikimedia Commons `File:Sa Pa Rice Terrace II.jpg`), painterly smoothing, morning grade, and `9:16` portrait extension.
+  - *Ha Long Bay:* Syced (`CC0`, Wikimedia Commons `File:Halong Bay tourism in 2003 August.jpg`), painterly smoothing, morning grade, and `9:16` portrait extension.
+  - *Can Tho (Mekong Delta):* Brian Snelson (`CC BY 2.0`, Wikimedia Commons `File:Boatman in the Mekong Delta - Flickr - exfordy.jpg`), painterly smoothing, morning grade, and `9:16` portrait wood terrace extension.
 - **Loading Screen Artwork (`src/assets/splash-bg.jpg`):** Original project artwork (third-party decals/logos removed).
 - **Audio:** Procedural SFX via Web Audio API (`src/audio/sfx.ts`) and background tracks in `src/assets/audio/` (`home.mp3`, `gameplay.mp3`).

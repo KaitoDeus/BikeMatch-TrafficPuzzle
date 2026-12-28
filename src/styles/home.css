@@ -58,13 +58,37 @@
   background-position: 50% 72%;
 }
 
+.screen-home[data-home-bg='hoian']::before {
+  background-image: url('../assets/bg-hoian-portrait.webp');
+  background-position: 50% 72%;
+}
+
+.screen-home[data-home-bg='sapa']::before {
+  background-image: url('../assets/bg-sapa-portrait.webp');
+  background-position: 50% 72%;
+}
+
+.screen-home[data-home-bg='halong']::before {
+  background-image: url('../assets/bg-halong-portrait.webp');
+  background-position: 50% 72%;
+}
+
+.screen-home[data-home-bg='cantho']::before {
+  background-image: url('../assets/bg-cantho-portrait.webp');
+  background-position: 50% 72%;
+}
+
 @media (max-aspect-ratio: 3 / 5) {
   .screen-home::before,
   .screen-home[data-home-bg='danang']::before,
   .screen-home[data-home-bg='hue']::before,
   .screen-home[data-home-bg='nhatrang']::before,
   .screen-home[data-home-bg='hcmc']::before,
-  .screen-home[data-home-bg='phuquoc']::before {
+  .screen-home[data-home-bg='phuquoc']::before,
+  .screen-home[data-home-bg='hoian']::before,
+  .screen-home[data-home-bg='sapa']::before,
+  .screen-home[data-home-bg='halong']::before,
+  .screen-home[data-home-bg='cantho']::before {
     background-position: 50% 58%;
   }
 }

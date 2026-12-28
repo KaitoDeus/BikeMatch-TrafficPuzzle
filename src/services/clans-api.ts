@@ -456,6 +456,271 @@ export function getClanQuickChats(clanId: string): ClanChatMessage[] {
   ];
 }
 
+export async function fetchStreakRivals(
+  profile: PlayerProfile,
+  limit = 5
+): Promise<StreakRivalEntry[]> {
+  const cfg = getCloudConfig();
+  if (cfg.enabled) {
+    try {
+      const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/get_streak_rivals`, {
+        method: 'POST',
+        headers: {
+          apikey: cfg.supabaseAnonKey,
+          Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ p_limit: limit }),
+      });
+      if (res.ok) {
+        const rows = (await res.json()) as Array<{
+          id: string;
+          player_name: string;
+          streak: number;
+        }>;
+        if (rows.length > 0) {
+          const entries: StreakRivalEntry[] = rows.map((r) => ({
+            name: r.player_name || 'Rider',
+            streak: Number(r.streak ?? 0),
+            isMe: r.id === profile.userId,
+          }));
+          if (!entries.some((e) => e.isMe)) {
+            entries.push({ name: profile.playerName, streak: profile.streak, isMe: true });
+          }
+          entries.sort((a, b) => b.streak - a.streak);
+          return entries;
+        }
+      }
+    } catch {
+      // Offline fallback below
+    }
+  }
+
+  return [
+    { name: 'Minh Vespa', streak: 4, isMe: false },
+    { name: 'Lan Scooter', streak: 3, isMe: false },
+    { name: 'Nam Cargo', streak: 2, isMe: false },
+    { name: profile.playerName, streak: profile.streak, isMe: true },
+  ].sort((a, b) => b.streak - a.streak);
+}
+
+export async function fetchClanHeartRequestsLive(
+  clanId: string,
+  profile: PlayerProfile
+): Promise<HeartRequestItem[]> {
+  const cfg = getCloudConfig();
+  if (cfg.enabled) {
+    try {
+      const token = await ensureSupabaseSession(profile);
+      if (token) {
+        const res = await fetch(
+          `${cfg.supabaseUrl}/rest/v1/clan_heart_requests?clan_id=eq.${encodeURIComponent(clanId)}&order=created_at.desc&limit=10`,
+          {
+            headers: {
+              apikey: cfg.supabaseAnonKey,
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        if (res.ok) {
+          const rows = (await res.json()) as Array<{
+            id: string;
+            clan_id: string;
+            requester_id: string;
+            requester_name: string;
+            hearts_received: number;
+            hearts_needed: number;
+          }>;
+          const donRes = await fetch(
+            `${cfg.supabaseUrl}/rest/v1/clan_heart_donations?donor_id=eq.${encodeURIComponent(profile.userId)}&select=request_id`,
+            {
+              headers: {
+                apikey: cfg.supabaseAnonKey,
+                Authorization: `Bearer ${token}`,
+              },
+            }
+          );
+          const donatedIds = new Set<string>();
+          if (donRes.ok) {
+            const dRows = (await donRes.json()) as Array<{ request_id: string }>;
+            for (const d of dRows) donatedIds.add(d.request_id);
+          }
+          if (rows.length > 0) {
+            return rows.map((r) => ({
+              id: r.id,
+              clanId: r.clan_id,
+              requesterName: r.requester_name || 'Rider',
+              heartsReceived: Number(r.hearts_received ?? 0),
+              heartsNeeded: Number(r.hearts_needed ?? 5),
+              isMe: r.requester_id === profile.userId,
+              donatedByMe: donatedIds.has(r.id),
+            }));
+          }
+        }
+      }
+    } catch {
+      // Fall back to local cache
+    }
+  }
+  return getClanHeartRequests(clanId, profile.playerName);
+}
+
+export async function createClanHeartRequestLive(
+  clanId: string,
+  profile: PlayerProfile
+): Promise<boolean> {
+  const cfg = getCloudConfig();
+  if (cfg.enabled) {
+    try {
+      const token = await ensureSupabaseSession(profile);
+      if (token) {
+        const res = await fetch(`${cfg.supabaseUrl}/rest/v1/clan_heart_requests`, {
+          method: 'POST',
+          headers: {
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            clan_id: clanId,
+            requester_id: profile.userId,
+            requester_name: profile.playerName.slice(0, 32) || 'Rider',
+            hearts_received: 0,
+            hearts_needed: 5,
+          }),
+        });
+        if (res.ok) return true;
+      }
+    } catch {
+      // Fall back to local cache
+    }
+  }
+  const next = getClanHeartRequests(clanId, profile.playerName).filter((r) => !r.isMe);
+  next.unshift({
+    id: `${clanId}-me`,
+    clanId,
+    requesterName: profile.playerName,
+    heartsReceived: 0,
+    heartsNeeded: 5,
+    isMe: true,
+    donatedByMe: false,
+  });
+  saveClanHeartRequests(next);
+  return true;
+}
+
+export async function donateClanHeartLive(
+  requestId: string,
+  profile: PlayerProfile
+): Promise<{ ok: boolean; reason?: string; coinReward?: number }> {
+  const cfg = getCloudConfig();
+  if (cfg.enabled && /^[0-9a-f-]{36}$/i.test(requestId)) {
+    try {
+      const token = await ensureSupabaseSession(profile);
+      if (token) {
+        const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/donate_clan_heart`, {
+          method: 'POST',
+          headers: {
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ p_request_id: requestId }),
+        });
+        if (res.ok) {
+          const out = (await res.json()) as {
+            ok: boolean;
+            reason?: string;
+            coin_reward?: number;
+          };
+          return { ok: out.ok, reason: out.reason, coinReward: out.coin_reward };
+        }
+      }
+    } catch {
+      // Offline fallback below
+    }
+  }
+  return { ok: true, coinReward: 15 };
+}
+
+export async function fetchClanQuickChatsLive(
+  clanId: string,
+  profile: PlayerProfile
+): Promise<ClanChatMessage[]> {
+  const cfg = getCloudConfig();
+  if (cfg.enabled) {
+    try {
+      const token = await ensureSupabaseSession(profile);
+      if (token) {
+        const res = await fetch(
+          `${cfg.supabaseUrl}/rest/v1/clan_quick_chats?clan_id=eq.${encodeURIComponent(clanId)}&order=created_at.desc&limit=6`,
+          {
+            headers: {
+              apikey: cfg.supabaseAnonKey,
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        if (res.ok) {
+          const rows = (await res.json()) as Array<{
+            id: string;
+            sender_name: string;
+            message: string;
+            created_at: string;
+          }>;
+          if (rows.length > 0) {
+            return rows.map((r) => ({
+              id: r.id,
+              sender: r.sender_name || 'Rider',
+              text: r.message,
+              timeLabel: 'Live',
+            }));
+          }
+        }
+      }
+    } catch {
+      // Offline fallback below
+    }
+  }
+  return getClanQuickChats(clanId);
+}
+
+export async function postClanQuickChatLive(
+  clanId: string,
+  profile: PlayerProfile,
+  text: string
+): Promise<ClanChatMessage[]> {
+  const cleanText = text.trim().slice(0, 120);
+  const cfg = getCloudConfig();
+  if (cfg.enabled && cleanText) {
+    try {
+      const token = await ensureSupabaseSession(profile);
+      if (token) {
+        const res = await fetch(`${cfg.supabaseUrl}/rest/v1/clan_quick_chats`, {
+          method: 'POST',
+          headers: {
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            clan_id: clanId,
+            sender_id: profile.userId,
+            sender_name: profile.playerName.slice(0, 32) || 'Rider',
+            message: cleanText,
+          }),
+        });
+        if (res.ok) {
+          return fetchClanQuickChatsLive(clanId, profile);
+        }
+      }
+    } catch {
+      // Fall back to local cache
+    }
+  }
+  return postClanQuickChat(clanId, profile.playerName, cleanText);
+}
+
 export function postClanQuickChat(clanId: string, sender: string, text: string): ClanChatMessage[] {
   const list = getClanQuickChats(clanId);
   const next: ClanChatMessage[] = [

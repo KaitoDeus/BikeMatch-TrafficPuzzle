@@ -3,6 +3,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { BikeColor } from '../core/types.ts';
 import { createBikeProceduralTextures, type BikeProceduralTextures } from './bike-textures-3d.ts';
 import { buildAllBikeModels } from './bike-models-3d.ts';
+import { loadOptionalBikeGlb } from './bike-gltf-loader.ts';
 
 // Rich automotive metallic lacquer colors calibrated under ACESFilmicToneMapping
 const PAINT_HEX: Record<BikeColor, number> = {
@@ -356,6 +357,7 @@ export class HomeBike3DStage {
       grp.visible = key === this.activeColor;
       this.chassisGroup.add(grp);
     }
+    this.trySwapGlbModel(this.activeColor);
 
     this.rootGroup.add(this.chassisGroup);
     this.rootGroup.rotation.y = BASE_SHOWCASE_YAW;
@@ -414,6 +416,21 @@ export class HomeBike3DStage {
     return val;
   }
 
+  private glbRequested = new Set<BikeColor>();
+
+  private trySwapGlbModel(color: BikeColor): void {
+    if (this.glbRequested.has(color)) return;
+    this.glbRequested.add(color);
+    void loadOptionalBikeGlb(color).then((glbGroup) => {
+      if (!glbGroup) return;
+      const prev = this.modelGroups[color];
+      if (prev) this.chassisGroup.remove(prev);
+      glbGroup.visible = this.activeColor === color;
+      this.modelGroups[color] = glbGroup;
+      this.chassisGroup.add(glbGroup);
+    });
+  }
+
   setBikeSpec(color: BikeColor, _isCargo: boolean): void {
     const changed = color !== this.activeColor;
     this.activeColor = color;
@@ -421,6 +438,7 @@ export class HomeBike3DStage {
     for (const [key, grp] of Object.entries(this.modelGroups)) {
       grp.visible = key === color;
     }
+    this.trySwapGlbModel(color);
     if (changed) {
       this.switchSpin = 0.42;
       this.switchPop = 0.88;

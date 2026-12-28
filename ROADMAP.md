@@ -23,11 +23,11 @@
 ## Phase 2: Mechanic Depth, Landmarks & Testing (v1.2)
 - [x] **Dedicated Phu Quoc (Level 6) & Nha Trang (Level 4) landmarks** (with Tram Huong Tower).
 - [x] **Key-Locked Garage Mechanic (`hasKey` / `lockedByKey`)** for Levels 5–6.
-- [ ] **New Puzzle Mechanics (Levels 7–25+):**
-  - **Multi-Key & Colored Locks:** Multiple keys unlocking specific garage groups; return of 2-cell Cargo bikes on wider lanes.
-  - **Traffic Signals & Mystery Bikes:** Alternating lane signals and covered bikes revealing their color once unblocked.
-  - **Daily Challenge & Remote Level Packs:** Serve new level packs from CDN/Supabase Storage without rebuilding the app.
-- [ ] **Expanded Vietnam Landmark Map:** Add *Hoi An, Sa Pa, Ha Long, Can Tho* backdrops.
+- [x] **New Puzzle Mechanics (Levels 7–10):**
+  - **Multi-Key & Colored Locks (`gold`/`cyan`/`ruby`):** Multiple colored keys unlocking matching garage groups; return of **2-cell Cargo** bikes on wider lanes.
+  - **Traffic Signals & Mystery Bikes:** Alternating lane signals (`period` moves) and woven-tarp covered bikes revealing their color when adjacent cells clear.
+  - [ ] **Daily Challenge & Remote Level Packs:** Serve new level packs (11–25+) from CDN/Supabase Storage without rebuilding the app.
+- [x] **Expanded Vietnam Landmark Map:** Added *Hoi An, Sa Pa, Ha Long, Can Tho* backdrops (`1200×800` + `720×1280` `9:16` portraits).
 - [x] **Automated Test Suites:** Vitest unit tests (`src/core/`) and Playwright E2E smoke test.
 
 ---
@@ -44,4 +44,5 @@
 ## Phase 4: Native Mobile Packaging & Production SDKs (Next)
 - [ ] Generate native `android/` and `ios/` Capacitor projects and configure APK/AAB & IPA builds via Android Studio / Xcode / GitHub Actions.
 - [ ] Wire real **AdMob** (`@capacitor-community/admob`) and **Google Play Billing / Apple StoreKit** (`@revenuecat/purchases-capacitor`) SDKs replacing the Web adapters.
-- [ ] Optional bespoke artwork for yellow `Aero Glide 160` and painterly `hue` / `nhatrang` / `hcmc` scenes, plus replacing procedural showroom bikes with custom `.glb` assets if desired.
+- [x] Bespoke yellow `Aero Glide 160` sprite, painterly AI *Hue* Citadel backdrop, drop-in `.glb` loader adapter (`src/render/bike-gltf-loader.ts`), and Supabase migration `004_social_realtime.sql` (live Quick-Chat, atomic heart donations, Streak Rivals RPC).
+- [ ] Author optional custom `.glb` showroom motorcycles in `public/assets/models/` and regenerate painterly `nhatrang`/`hcmc`/`hoian`/`sapa`/`halong`/`cantho` when `image-generator` capacity allows.

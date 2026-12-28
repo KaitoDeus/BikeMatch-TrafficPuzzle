@@ -19,15 +19,21 @@ export {
 } from './cloud-save.ts';
 
 export {
+  createClanHeartRequestLive,
   createClanInDatabase,
   createCustomClan,
+  donateClanHeartLive,
+  fetchClanHeartRequestsLive,
+  fetchClanQuickChatsLive,
   fetchClansFromDatabase,
   fetchGlobalLeaderboard,
+  fetchStreakRivals,
   getAllClans,
   getClanHeartRequests,
   getClanQuickChats,
   joinClanInDatabase,
   postClanQuickChat,
+  postClanQuickChatLive,
   saveClanHeartRequests,
   subscribeLeaderboardRealtime,
   type ClanChatMessage,

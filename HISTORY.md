@@ -61,14 +61,18 @@
 ---
 
 ## Latest Verified Checks
-- `npm run build` (`tsc && vite build`): **PASS** (0 TypeScript errors).
+- `npm run build` (`tsc && vite build`): **PASS** (0 TypeScript errors, `1.55s`).
 - `npm run solve`:
   - `level-1.json`: `SOLVABLE` (`minMoves=9, peakDock=3/7, randomWinRate=100.0%, states=67`)
-  - `level-2.json`: `SOLVABLE` (`minMoves=15, peakDock=5/7, randomWinRate=1.4%, states=307`)
-  - `level-3.json`: `SOLVABLE` (`minMoves=18, peakDock=5/7, randomWinRate=0.4%, states=235`)
-  - `level-4.json`: `SOLVABLE` (`minMoves=18, peakDock=5/7, randomWinRate=0.2%, states=212`)
+  - `level-2.json`: `SOLVABLE` (`minMoves=15, peakDock=2/7, randomWinRate=49.2%, states=175`)
+  - `level-3.json`: `SOLVABLE` (`minMoves=18, peakDock=5/7, randomWinRate=31.0%, states=132`)
+  - `level-4.json`: `SOLVABLE` (`minMoves=18, peakDock=3/7, randomWinRate=11.2%, states=187`)
   - `level-5.json`: `SOLVABLE` (`minMoves=24, peakDock=4/7, randomWinRate=4.0%, states=221`)
-  - `level-6.json`: `SOLVABLE` (`minMoves=27, peakDock=4/7, randomWinRate=0.0%, states=633`)
+  - `level-6.json`: `SOLVABLE` (`minMoves=27, peakDock=5/7, randomWinRate=0.2%, states=397`)
+  - `level-7.json`: `SOLVABLE` (`minMoves=24, peakDock=4/7, randomWinRate=1.0%, states=407`)
+  - `level-8.json`: `SOLVABLE` (`minMoves=27, peakDock=5/7, randomWinRate=0.0%, states=628`)
+  - `level-9.json`: `SOLVABLE` (`minMoves=27, peakDock=4/7, randomWinRate=0.0%, states=548`)
+  - `level-10.json`: `SOLVABLE` (`minMoves=27, peakDock=3/7, randomWinRate=0.0%, states=583`)
   - Undo immutability (1,000 random moves): **PASS**
   - Booster color-triplet invariant (300 states): **PASS**
-- `npm run test:unit`: **8/8 PASS** · `npm run test:backend`: **11/11 PASS** · `npm run test:e2e`: **1/1 PASS**.
+- `npm run test:unit`: **14/14 PASS** · `npm run test:backend`: **12/12 PASS** · `npm run test:e2e`: **PASS**.

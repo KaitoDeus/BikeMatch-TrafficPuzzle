@@ -1,16 +1,13 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
 import {
-  createClanInDatabase,
   fetchClansFromDatabase,
   fetchGlobalLeaderboard,
+  fetchStreakRivals,
   getAllClans,
-  getClanHeartRequests,
-  getClanQuickChats,
   joinClanInDatabase,
-  postClanQuickChat,
-  saveClanHeartRequests,
   type LeaderboardEntry,
   type LiveClanRecord,
+  type StreakRivalEntry,
 } from '../../services/backend-client.ts';
 import {
   getStreakMultiplier,
@@ -19,6 +16,7 @@ import {
 } from '../../state/player-profile.ts';
 import { escapeHtml } from '../escape-html.ts';
 import { renderIcon, renderScooterSkinIcon } from '../icons.ts';
+import { buildClanHubCard } from './clan-hub.ts';
 
 export type LeaderboardTab = 'weekly' | 'players' | 'teams';
 export const LEVEL6_UNLOCK_CLEARED = 5;
@@ -234,136 +232,16 @@ export function renderTeamsView(
 
     teamsList.innerHTML = '';
 
-    const hubCard = document.createElement('div');
-    hubCard.className = 'clan-hub-card';
-    if (currentTeam) {
-      const requests = getClanHeartRequests(currentTeam.id, profile.playerName);
-      const chats = getClanQuickChats(currentTeam.id);
-      const weekKey = new Date().toISOString().slice(0, 10);
-      const clanWins = Math.min(25, 18 + (profile.totalWins ?? 0));
-      const chestClaimed = profile.clanChestClaimedWeek === weekKey;
-
-      hubCard.innerHTML = `
-      <div class="clan-hub-section">
-        <div class="clan-hub-head">
-          <strong>Weekend Clan Chest (${clanWins}/25 Wins)</strong>
-          <button id="btn-claim-clan-chest" class="btn btn-sm ${chestClaimed ? 'btn-secondary' : 'btn-success'}" type="button" ${chestClaimed || clanWins < 18 ? 'disabled' : ''}>
-            ${chestClaimed ? 'Chest Claimed' : 'Claim +500 Coins'}
-          </button>
-        </div>
-        <div class="feature-lock-bar"><span style="width:${Math.min(100, (clanWins / 25) * 100)}%"></span></div>
-      </div>
-      <div class="clan-hub-section">
-        <div class="clan-hub-head">
-          <strong>Clan Heart Requests</strong>
-          <button id="btn-request-clan-heart" class="btn btn-primary btn-sm" type="button">Request Hearts</button>
-        </div>
-        <div id="clan-requests-list" class="clan-mini-list">
-          ${requests
-            .map(
-              (r) => `
-            <div class="clan-mini-row">
-              <span>${escapeHtml(r.requesterName)} (${r.heartsReceived}/${r.heartsNeeded} ♥)</span>
-              <button data-donate-req="${escapeHtml(r.id)}" class="btn btn-sm ${r.donatedByMe || r.isMe ? 'btn-secondary' : 'btn-success'}" type="button" ${r.donatedByMe || r.isMe ? 'disabled' : ''}>
-                ${r.isMe ? 'Yours' : r.donatedByMe ? 'Sent' : 'Donate +15c'}
-              </button>
-            </div>`
-            )
-            .join('')}
-        </div>
-      </div>
-      <div class="clan-hub-section">
-        <div class="clan-hub-head">
-          <strong>Safe Quick-Chat</strong>
-          <div class="clan-quick-btns">
-            <button data-quick-chat="Need hearts for next level! 🛵" class="btn btn-secondary btn-sm" type="button">🛵 Need ♥</button>
-            <button data-quick-chat="Great ride everyone! 🔥" class="btn btn-secondary btn-sm" type="button">🔥 GG</button>
-            <button data-quick-chat="Let's finish the Clan Chest! 🏆" class="btn btn-secondary btn-sm" type="button">🏆 Chest</button>
-          </div>
-        </div>
-        <div class="clan-mini-list">
-          ${chats
-            .slice(0, 3)
-            .map((c) => `<div class="clan-chat-line"><strong>${escapeHtml(c.sender)}:</strong> ${escapeHtml(c.text)} <span>${escapeHtml(c.timeLabel)}</span></div>`)
-            .join('')}
-        </div>
-      </div>
-    `;
-
-      hubCard.querySelector('#btn-claim-clan-chest')?.addEventListener('click', () => {
-        sfx.playBooster();
-        profile.clanChestClaimedWeek = weekKey;
-        profile.coins += 500;
-        showToast('Claimed Weekend Clan Chest: +500 Coins!');
-        persistAndSyncProfile();
-      });
-
-      hubCard.querySelector('#btn-request-clan-heart')?.addEventListener('click', () => {
-        sfx.playUiClick();
-        const next = requests.filter((r) => !r.isMe);
-        next.unshift({
-          id: `${currentTeam.id}-me`,
-          clanId: currentTeam.id,
-          requesterName: profile.playerName,
-          heartsReceived: 0,
-          heartsNeeded: 5,
-          isMe: true,
-          donatedByMe: false,
-        });
-        saveClanHeartRequests(next);
-        showToast('Heart request sent to Clanmates!');
-        persistAndSyncProfile();
-      });
-
-      hubCard.querySelectorAll<HTMLButtonElement>('[data-donate-req]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const reqId = btn.dataset.donateReq;
-          const target = requests.find((r) => r.id === reqId);
-          if (!target || target.donatedByMe || target.isMe) return;
-          sfx.playBooster();
-          target.donatedByMe = true;
-          target.heartsReceived = Math.min(target.heartsNeeded, target.heartsReceived + 1);
-          profile.coins += 15;
-          profile.score += 2;
-          saveClanHeartRequests(requests);
-          showToast(`Sent Heart to ${target.requesterName}! +15 Coins`);
-          persistAndSyncProfile();
-        });
-      });
-
-      hubCard.querySelectorAll<HTMLButtonElement>('[data-quick-chat]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          sfx.playUiClick();
-          const msg = btn.dataset.quickChat ?? 'GG!';
-          postClanQuickChat(currentTeam.id, profile.playerName, msg);
-          persistAndSyncProfile();
-        });
-      });
-    } else {
-      hubCard.innerHTML = `
-      <div class="clan-hub-head">
-        <strong>Create Your Own Clan (500 Coins)</strong>
-        <button id="btn-create-clan" class="btn btn-primary btn-sm" type="button">Create Clan</button>
-      </div>
-    `;
-      hubCard.querySelector('#btn-create-clan')?.addEventListener('click', () => {
-        sfx.playUiClick();
-        if (profile.coins < 500) {
-          sfx.playBlocked();
-          showToast('Need 500 Coins to create a Clan!');
-          return;
-        }
-        const clanName = window.prompt('Enter your Clan name:', `${profile.playerName} Club`);
-        if (!clanName || !clanName.trim()) return;
-        const motto = window.prompt('Enter Clan motto:', 'Active riders · Daily hearts!') ?? '';
-        void createClanInDatabase(profile, clanName, motto).then((created) => {
-          profile.coins -= 500;
-          cachedLiveClans = null;
-          showToast(`Created & joined ${created.name}!`);
-          persistAndSyncProfile();
-        });
-      });
-    }
+    const hubCard = buildClanHubCard(
+      currentTeam,
+      profile,
+      sfx,
+      showToast,
+      persistAndSyncProfile,
+      () => {
+        cachedLiveClans = null;
+      }
+    );
     teamsList.appendChild(hubCard);
 
     if (filtered.length === 0) {
@@ -510,20 +388,28 @@ export function renderStreakView(
     )
     .join('');
 
-  const raceStandings = [
-    { name: 'Minh Vespa', streak: 4, isMe: false },
-    { name: 'Lan Scooter', streak: 3, isMe: false },
-    { name: 'Nam Cargo', streak: 2, isMe: false },
-    { name: profile.playerName, streak: profile.streak, isMe: true },
-  ].sort((a, b) => b.streak - a.streak);
+  const paintRivals = (raceStandings: StreakRivalEntry[]): void => {
+    streakRivalsList.innerHTML = raceStandings
+      .map(
+        (r, idx) => `
+      <div class="rank-item${r.isMe ? ' is-player' : ''}">
+        <span>#${idx + 1} · ${escapeHtml(r.name)}</span>
+        <span class="inline-icon-row">${renderIcon('flag', 15)}<span>${r.streak} win streak</span></span>
+      </div>`
+      )
+      .join('');
+  };
 
-  streakRivalsList.innerHTML = raceStandings
-    .map(
-      (r, idx) => `
-    <div class="rank-item${r.isMe ? ' is-player' : ''}">
-      <span>#${idx + 1} · ${escapeHtml(r.name)}</span>
-      <span class="inline-icon-row">${renderIcon('flag', 15)}<span>${r.streak} win streak</span></span>
-    </div>`
-    )
-    .join('');
+  paintRivals(
+    [
+      { name: 'Minh Vespa', streak: 4, isMe: false },
+      { name: 'Lan Scooter', streak: 3, isMe: false },
+      { name: 'Nam Cargo', streak: 2, isMe: false },
+      { name: profile.playerName, streak: profile.streak, isMe: true },
+    ].sort((a, b) => b.streak - a.streak)
+  );
+
+  void fetchStreakRivals(profile, 5).then((live) => {
+    paintRivals(live);
+  });
 }

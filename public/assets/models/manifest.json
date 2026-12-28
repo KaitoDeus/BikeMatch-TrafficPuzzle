@@ -1,0 +1,4 @@
+{
+  "_comment": "Optional drop-in .glb showroom motorcycles. Add entries like \"yellow\": \"./assets/models/bike-yellow.glb\" to override the procedural Three.js model for that bike color.",
+  "models": {}
+}
