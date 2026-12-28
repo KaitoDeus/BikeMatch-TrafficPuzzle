@@ -1,5 +1,5 @@
 import type { BikeColor, BikeEntity, GameState } from '../core/types.ts';
-import { getBikeCells, getDirectionDelta } from '../core/engine.ts';
+import { getBikeCells, getDirectionDelta, getGarageLockColor } from '../core/engine.ts';
 import { BIKE_PALETTE } from '../ui/design-tokens.ts';
 import type { SpriteSheetManager } from './spritesheet.ts';
 import {
@@ -9,6 +9,7 @@ import {
   type FlyingBikeAnim,
   type MatchSequenceAnim,
 } from './board-types.ts';
+import { renderColoredPadlock } from './board-mechanics.ts';
 import { drawBikeWithFallback } from './board-vfx.ts';
 
 export interface RoadCache {
@@ -117,6 +118,7 @@ export function renderEmptyRoadCells(
 ): void {
   const occupied = new Set<string>();
   for (const o of state.level.obstacles ?? []) occupied.add(`${o.x},${o.y}`);
+  for (const s of state.level.signals ?? []) occupied.add(`${s.x},${s.y}`);
   for (const g of state.garages) occupied.add(`${g.x},${g.y}`);
   for (const b of state.bikes) {
     for (const c of getBikeCells(b)) occupied.add(`${c.x},${c.y}`);
@@ -236,7 +238,8 @@ export function renderObstaclesAndGarages(
       ctx.fill();
     }
 
-    if (g.queue.length > 0) {
+    const lockColor = getGarageLockColor(g);
+    if (!lockColor && g.queue.length > 0) {
       const { dx, dy } = getDirectionDelta(g.direction);
       const dotX = cx + dx * (m.cellSize * 0.34);
       const dotY = cy + dy * (m.cellSize * 0.34);
@@ -253,28 +256,8 @@ export function renderObstaclesAndGarages(
     const badgeX = cx - dx * (m.cellSize * 0.12);
     const badgeY = cy - dy * (m.cellSize * 0.12);
 
-    if (g.lockedByKey) {
-      ctx.strokeStyle = '#FACC15';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 3]);
-      drawRoundedRect(ctx, tl.x + 2, tl.y + 2, m.cellSize - 4, m.cellSize - 4, 8);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#FACC15';
-      drawRoundedRect(ctx, badgeX - 11, badgeY - 4, 22, 16, 4);
-      ctx.fill();
-      ctx.strokeStyle = '#78350F';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(badgeX, badgeY - 5, 7, Math.PI, 0);
-      ctx.lineWidth = 2.6;
-      ctx.stroke();
-      ctx.fillStyle = '#78350F';
-      ctx.beginPath();
-      ctx.arc(badgeX, badgeY + 4, 2.3, 0, Math.PI * 2);
-      ctx.fill();
+    if (lockColor) {
+      renderColoredPadlock(ctx, tl.x, tl.y, m.cellSize, badgeX, badgeY, lockColor);
     } else {
       ctx.beginPath();
       ctx.arc(badgeX, badgeY, 10, 0, Math.PI * 2);

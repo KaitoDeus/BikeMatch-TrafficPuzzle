@@ -1,9 +1,11 @@
-import type { BikeColor, GameState, LevelData } from './types.ts';
+import type { BikeColor, GameState, KeyColor, LevelData } from './types.ts';
 import {
   canBikeExit,
   createInitialState,
   getBikeCells,
+  getBikeKeyColor,
   getDirectionDelta,
+  getGarageLockColor,
   tapBike,
 } from './engine.ts';
 
@@ -45,11 +47,22 @@ export function validateLevelSchema(level: LevelData): string[] {
     claimCell(obs.x, obs.y, 'obstacle');
   }
 
+  for (const sig of level.signals ?? []) {
+    if (!Number.isInteger(sig.period) || sig.period < 1) {
+      errors.push(`signal:${sig.id} must have integer period >= 1`);
+    }
+    claimCell(sig.x, sig.y, `signal:${sig.id}`);
+  }
+
   const colorCounts = new Map<BikeColor, number>();
   const addColor = (c: BikeColor) => colorCounts.set(c, (colorCounts.get(c) ?? 0) + 1);
+  const availableKeys = new Set<KeyColor>();
+  const requiredLocks = new Set<KeyColor>();
 
   for (const g of level.garages ?? []) {
     claimCell(g.x, g.y, `garage:${g.id}`);
+    const lc = getGarageLockColor(g);
+    if (lc) requiredLocks.add(lc);
     const { dx, dy } = getDirectionDelta(g.direction);
     const sx = g.x + dx;
     const sy = g.y + dy;
@@ -67,9 +80,17 @@ export function validateLevelSchema(level: LevelData): string[] {
       errors.push(`Duplicate bike id: ${bike.id}`);
     }
     seenIds.add(bike.id);
+    const kc = getBikeKeyColor(bike);
+    if (kc) availableKeys.add(kc);
     addColor(bike.color);
     for (const cell of getBikeCells(bike)) {
       claimCell(cell.x, cell.y, `bike:${bike.id}`);
+    }
+  }
+
+  for (const lockColor of requiredLocks) {
+    if (!availableKeys.has(lockColor)) {
+      errors.push(`Locked garage requires "${lockColor}" key, but no bike carries it`);
     }
   }
 
@@ -88,11 +109,14 @@ export function validateLevelSchema(level: LevelData): string[] {
  */
 export function serializeCanonicalState(state: GameState): string {
   const bikeKey = state.bikes
-    .map((b) => b.id)
+    .map((b) => (b.hiddenColor ? `${b.id}${b.revealed ? 'R' : 'H'}` : b.id))
     .sort()
     .join(',');
   const garageKey = state.garages
-    .map((g) => `${g.lockedByKey ? 'L' : 'U'}${g.queue.length}`)
+    .map((g) => {
+      const lc = getGarageLockColor(g);
+      return `${lc ? `L${lc[0]}` : 'U'}${g.queue.length}`;
+    })
     .join(',');
 
   const counts = new Map<string, number>();
@@ -104,7 +128,20 @@ export function serializeCanonicalState(state: GameState): string {
     .map(([c, n]) => `${c}${n}`)
     .join('');
 
-  return `${bikeKey}|${garageKey}|${dockKey}`;
+  const signals = state.level.signals ?? [];
+  const signalKey =
+    signals.length > 0
+      ? '|' +
+        signals
+          .map((s) => {
+            const p = Math.max(1, Math.floor(s.period));
+            const cyc = p * 2;
+            return ((state.moves + (s.phaseOffset ?? 0)) % cyc + cyc) % cyc;
+          })
+          .join(',')
+      : '';
+
+  return `${bikeKey}|${garageKey}|${dockKey}${signalKey}`;
 }
 
 interface SearchNode {

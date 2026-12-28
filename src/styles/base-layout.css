@@ -245,6 +245,50 @@
   transform: scale(0.96);
 }
 
+@media (max-width: 440px) {
+  .top-hud {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+
+  .screen-home .top-hud {
+    grid-template-columns: 46px 1fr 40px;
+    gap: 6px;
+  }
+
+  .profile-avatar-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+  }
+
+  .profile-avatar-btn svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .top-stats-group {
+    gap: 5px;
+  }
+
+  .resource-pill {
+    padding: 4px 8px;
+    gap: 4px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .resource-pill .ui-svg-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .top-hud [data-open-settings] {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 .heart-badge-wrap {
   position: relative;
   display: inline-flex;

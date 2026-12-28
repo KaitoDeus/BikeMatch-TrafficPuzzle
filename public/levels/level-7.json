@@ -1,0 +1,61 @@
+{
+  "id": 7,
+  "name": "Level 7 · Hoi An",
+  "city": "Hoi An",
+  "subtitle": "Lantern Town · Multi-Key Gates",
+  "bgTheme": "hoian",
+  "bgLabel": "Hoi An Lanterns",
+  "newMechanic": "Colored Keys & Locks",
+  "description": "Match each colored key bike (Gold & Cyan) to unlock its matching lantern garage tunnel!",
+  "cols": 6,
+  "rows": 5,
+  "dockCapacity": 7,
+  "obstacles": [
+    { "x": 0, "y": 0 },
+    { "x": 2, "y": 0 },
+    { "x": 3, "y": 0 },
+    { "x": 5, "y": 0 },
+    { "x": 2, "y": 2 },
+    { "x": 3, "y": 2 }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 1,
+      "y": 0,
+      "direction": "down",
+      "lockedByKey": true,
+      "lockColor": "gold",
+      "queue": ["red", "red", "yellow"]
+    },
+    {
+      "id": "g2",
+      "x": 4,
+      "y": 0,
+      "direction": "down",
+      "lockedByKey": true,
+      "lockColor": "cyan",
+      "queue": ["blue", "blue", "purple"]
+    }
+  ],
+  "bikes": [
+    { "id": "b1", "color": "red", "x": 0, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b2", "color": "blue", "x": 1, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b3", "color": "green", "x": 2, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b4", "color": "yellow", "x": 3, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b5", "color": "orange", "x": 4, "y": 1, "length": 1, "direction": "down", "hasKey": true, "keyColor": "gold" },
+    { "id": "b6", "color": "purple", "x": 5, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b7", "color": "red", "x": 0, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b8", "color": "green", "x": 1, "y": 2, "length": 1, "direction": "down", "hasKey": true, "keyColor": "cyan" },
+    { "id": "b9", "color": "blue", "x": 4, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b10", "color": "orange", "x": 5, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b11", "color": "red", "x": 0, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b12", "color": "blue", "x": 1, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b13", "color": "yellow", "x": 2, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b14", "color": "red", "x": 3, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b15", "color": "green", "x": 4, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b16", "color": "orange", "x": 5, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b17", "color": "blue", "x": 1, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b18", "color": "purple", "x": 4, "y": 4, "length": 1, "direction": "down" }
+  ]
+}

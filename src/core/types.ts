@@ -2,6 +2,8 @@ export type Direction = 'up' | 'down' | 'left' | 'right';
 
 export type BikeColor = 'red' | 'blue' | 'green' | 'yellow' | 'purple' | 'orange';
 
+export type KeyColor = 'gold' | 'cyan' | 'ruby';
+
 export interface BikeEntity {
   id: string;
   color: BikeColor;
@@ -13,13 +15,29 @@ export interface BikeEntity {
   length: number;
   /** Direction the bike exits when tapped */
   direction: Direction;
-  /** Carries a golden key that unlocks a locked Garage when this bike exits */
+  /** Carries a key that unlocks matching locked Garages when this bike exits */
   hasKey?: boolean;
+  /** Key color when using multi-key locks (defaults to 'gold' when hasKey is true) */
+  keyColor?: KeyColor;
+  /** Starts concealed under a tarp until an adjacent cell clears or its lane opens */
+  hiddenColor?: boolean;
+  /** Runtime reveal flag for Mystery Bikes */
+  revealed?: boolean;
 }
 
 export interface ObstacleCell {
   x: number;
   y: number;
+}
+
+export interface TrafficSignal {
+  id: string;
+  x: number;
+  y: number;
+  /** Number of moves per green/red half-cycle (>= 1) */
+  period: number;
+  /** Offset added to move count before computing phase */
+  phaseOffset?: number;
 }
 
 /**
@@ -32,11 +50,23 @@ export interface GarageSpawner {
   y: number;
   direction: Direction;
   queue: BikeColor[];
-  /** Locked until a bike carrying a key exits the board */
+  /** Locked until a bike carrying a matching key exits the board */
   lockedByKey?: boolean;
+  /** Lock color when using multi-key locks (defaults to 'gold' when lockedByKey is true) */
+  lockColor?: KeyColor;
 }
 
-export type VietnamThemeId = 'hanoi' | 'danang' | 'hue' | 'nhatrang' | 'hcmc' | 'phuquoc';
+export type VietnamThemeId =
+  | 'hanoi'
+  | 'danang'
+  | 'hue'
+  | 'nhatrang'
+  | 'hcmc'
+  | 'phuquoc'
+  | 'hoian'
+  | 'sapa'
+  | 'halong'
+  | 'cantho';
 
 export interface LevelData {
   id: number;
@@ -52,6 +82,7 @@ export interface LevelData {
   rows: number;
   dockCapacity: number;
   obstacles?: ObstacleCell[];
+  signals?: TrafficSignal[];
   garages?: GarageSpawner[];
   bikes: BikeEntity[];
 }
@@ -91,6 +122,8 @@ export interface MagnetOutcome {
   clearedColor: BikeColor;
   removedBoardBikes: BikeEntity[];
   spawnedBikes: TapOutcome['spawnedBikes'];
+  unlockedGarages?: Array<{ id: string; x: number; y: number }>;
+  revealedBikeIds?: string[];
 }
 
 export interface TapOutcome {
@@ -104,6 +137,7 @@ export interface TapOutcome {
     color: BikeColor;
   };
   unlockedGarages?: Array<{ id: string; x: number; y: number }>;
+  revealedBikeIds?: string[];
   spawnedBikes: Array<{
     garageId: string;
     fromX: number;

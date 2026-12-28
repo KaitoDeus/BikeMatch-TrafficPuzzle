@@ -5,11 +5,59 @@ import type {
   Direction,
   GameState,
   GarageSpawner,
+  KeyColor,
   LevelData,
   LossReason,
   MagnetOutcome,
   TapOutcome,
+  TrafficSignal,
 } from './types.ts';
+
+export function getBikeKeyColor(bike: BikeEntity): KeyColor | null {
+  if (!bike.hasKey && !bike.keyColor) return null;
+  return bike.keyColor ?? 'gold';
+}
+
+export function getGarageLockColor(garage: GarageSpawner): KeyColor | null {
+  if (!garage.lockedByKey) return null;
+  return garage.lockColor ?? 'gold';
+}
+
+export function isSignalRed(signal: TrafficSignal, moves: number): boolean {
+  const period = Math.max(1, Math.floor(signal.period));
+  const phase = moves + (signal.phaseOffset ?? 0);
+  return Math.floor(phase / period) % 2 === 1;
+}
+
+export function getSignalMovesUntilFlip(signal: TrafficSignal, moves: number): number {
+  const period = Math.max(1, Math.floor(signal.period));
+  const mod = ((moves + (signal.phaseOffset ?? 0)) % period + period) % period;
+  return period - mod;
+}
+
+export function isBikeHidden(bike: BikeEntity): boolean {
+  return Boolean(bike.hiddenColor && !bike.revealed);
+}
+
+function revealEligibleMysteryBikes(
+  nextBikes: BikeEntity[],
+  vacatedCells: Array<{ x: number; y: number }>,
+  probeState: GameState
+): string[] {
+  const revealedIds: string[] = [];
+  for (const bike of nextBikes) {
+    if (!isBikeHidden(bike)) continue;
+    const cells = getBikeCells(bike);
+    const adjacentCleared = vacatedCells.some((vac) =>
+      cells.some((c) => Math.abs(c.x - vac.x) + Math.abs(c.y - vac.y) === 1)
+    );
+    if (adjacentCleared || canBikeExit(probeState, bike.id)) {
+      bike.revealed = true;
+      revealedIds.push(bike.id);
+    }
+  }
+  return revealedIds;
+}
 
 export function getDirectionDelta(direction: Direction): { dx: number; dy: number } {
   switch (direction) {
@@ -107,9 +155,14 @@ export function findBlocker(state: GameState, bikeId: string): BlockerInfo {
     return { canExit: false, freeSteps: 0 };
   }
 
-  const occupied = new Map<string, { bikeId?: string }>();
+  const occupied = new Map<string, { bikeId?: string; isRedSignal?: boolean }>();
   for (const obs of state.level.obstacles ?? []) {
     occupied.set(`${obs.x},${obs.y}`, {});
+  }
+  for (const sig of state.level.signals ?? []) {
+    if (isSignalRed(sig, state.moves)) {
+      occupied.set(`${sig.x},${sig.y}`, { isRedSignal: true });
+    }
   }
   for (const garage of state.garages) {
     occupied.set(`${garage.x},${garage.y}`, {});
@@ -123,25 +176,32 @@ export function findBlocker(state: GameState, bikeId: string): BlockerInfo {
 
   const rows = state.level.rows;
   const cols = state.level.cols;
-  const start = { x: target.x, y: target.y };
+  const startCells = getBikeCells(target);
 
-  // 4-way BFS to any open cell on the bottom exit row (y === rows - 1),
-  // prioritizing downward movement first, then left/right, then up.
+  // 4-way BFS from every cell occupied by the bike (supports 1-cell and 2-cell Cargo bikes)
+  // to any open cell on the bottom exit row (y === rows - 1).
   const dirs: Array<[number, number]> = [
     [0, 1],
     [-1, 0],
     [1, 0],
     [0, -1],
   ];
-  const queue: Array<{ x: number; y: number }> = [start];
+  const queue: Array<{ x: number; y: number }> = [];
   const parent = new Map<string, string | null>();
-  const startKey = `${start.x},${start.y}`;
-  parent.set(startKey, null);
-
   let exitKey: string | null = null;
-  if (start.y === rows - 1) {
-    exitKey = startKey;
-  } else {
+
+  for (const cell of startCells) {
+    const key = `${cell.x},${cell.y}`;
+    if (!parent.has(key)) {
+      parent.set(key, null);
+      queue.push(cell);
+      if (cell.y === rows - 1 && !exitKey) {
+        exitKey = key;
+      }
+    }
+  }
+
+  if (!exitKey) {
     let head = 0;
     while (head < queue.length) {
       const cur = queue[head++];
@@ -178,30 +238,34 @@ export function findBlocker(state: GameState, bikeId: string): BlockerInfo {
     };
   }
 
-  // Blocked: report immediate obstacle/bike along facing direction or adjacent cell
+  // Blocked: report immediate obstacle/bike/red-signal along facing direction or adjacent cell
   const { dx, dy } = getDirectionDelta(target.direction);
-  const bx = start.x + dx;
-  const by = start.y + dy;
-  const directHit = occupied.get(`${bx},${by}`);
-  if (directHit) {
-    return {
-      canExit: false,
-      freeSteps: 0,
-      blockerCell: { x: bx, y: by },
-      blockerBikeId: directHit.bikeId,
-    };
-  }
-  for (const [ndx, ndy] of dirs) {
-    const nx = start.x + ndx;
-    const ny = start.y + ndy;
-    const hit = occupied.get(`${nx},${ny}`);
-    if (hit) {
+  for (const sc of startCells) {
+    const bx = sc.x + dx;
+    const by = sc.y + dy;
+    const directHit = occupied.get(`${bx},${by}`);
+    if (directHit) {
       return {
         canExit: false,
         freeSteps: 0,
-        blockerCell: { x: nx, y: ny },
-        blockerBikeId: hit.bikeId,
+        blockerCell: { x: bx, y: by },
+        blockerBikeId: directHit.bikeId,
       };
+    }
+  }
+  for (const sc of startCells) {
+    for (const [ndx, ndy] of dirs) {
+      const nx = sc.x + ndx;
+      const ny = sc.y + ndy;
+      const hit = occupied.get(`${nx},${ny}`);
+      if (hit) {
+        return {
+          canExit: false,
+          freeSteps: 0,
+          blockerCell: { x: nx, y: ny },
+          blockerBikeId: hit.bikeId,
+        };
+      }
     }
   }
   return { canExit: false, freeSteps: 0 };
@@ -229,9 +293,10 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
   }));
 
   const unlockedGarages: Array<{ id: string; x: number; y: number }> = [];
-  if (tapped.hasKey) {
+  const keyColor = getBikeKeyColor(tapped);
+  if (keyColor) {
     for (const g of nextGarages) {
-      if (g.lockedByKey) {
+      if (g.lockedByKey && getGarageLockColor(g) === keyColor) {
         g.lockedByKey = false;
         unlockedGarages.push({ id: g.id, x: g.x, y: g.y });
       }
@@ -242,6 +307,9 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
   const occupied = new Set<string>();
   for (const obs of state.level.obstacles ?? []) {
     occupied.add(`${obs.x},${obs.y}`);
+  }
+  for (const sig of state.level.signals ?? []) {
+    occupied.add(`${sig.x},${sig.y}`);
   }
   for (const g of nextGarages) {
     occupied.add(`${g.x},${g.y}`);
@@ -315,6 +383,17 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
 
   const currentReserve = [...(state.reserve ?? [])];
   const { level: nextLevel, extraSlotActive } = consumeTemporaryExtraSlot(state);
+  const probeForReveal: GameState = {
+    level: nextLevel,
+    bikes: nextBikes,
+    garages: nextGarages,
+    dock: resolvedDock,
+    reserve: currentReserve,
+    status: 'playing',
+    moves: state.moves + 1,
+  };
+  const revealedBikeIds = revealEligibleMysteryBikes(nextBikes, getBikeCells(tapped), probeForReveal);
+
   const allGaragesEmpty = nextGarages.every((g) => g.queue.length === 0);
   let status: GameState['status'] = 'playing';
   let lossReason: LossReason | undefined;
@@ -330,16 +409,7 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
     status = 'lost';
     lossReason = 'dock_full';
   } else if (nextBikes.length > 0) {
-    const probeState: GameState = {
-      level: nextLevel,
-      bikes: nextBikes,
-      garages: nextGarages,
-      dock: resolvedDock,
-      reserve: currentReserve,
-      status: 'playing',
-      moves: state.moves + 1,
-    };
-    const hasAnyExit = nextBikes.some((b) => canBikeExit(probeState, b.id));
+    const hasAnyExit = nextBikes.some((b) => canBikeExit(probeForReveal, b.id));
     if (!hasAnyExit && currentReserve.length === 0) {
       status = 'lost';
       lossReason = 'deadlock';
@@ -364,12 +434,13 @@ export function applyTap(state: GameState, bikeId: string): TapOutcome | null {
 
   return {
     nextState,
-    tappedBike: { ...tapped },
+    tappedBike: tapped.hiddenColor ? { ...tapped, revealed: true } : { ...tapped },
     insertIndex,
     dockBeforeMatch,
     exitPath: blocker.exitPath,
     matched,
     unlockedGarages: unlockedGarages.length > 0 ? unlockedGarages : undefined,
+    revealedBikeIds: revealedBikeIds.length > 0 ? revealedBikeIds : undefined,
     spawnedBikes,
   };
 }
@@ -503,11 +574,19 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
   const nextBikes = state.bikes.filter((b) => !removeIds.has(b.id)).map((b) => ({ ...b }));
   const nextGarages = state.garages.map((g) => ({ ...g, queue: [...g.queue] }));
 
-  // If Magnet removed a key-bearing bike from the board, unlock all key-locked garages!
-  if (removedBoardBikes.some((b) => b.hasKey)) {
+  // If Magnet removed key-bearing bikes from the board, unlock matching locked garages!
+  const unlockedGarages: Array<{ id: string; x: number; y: number }> = [];
+  const removedKeys = new Set<KeyColor>();
+  for (const b of removedBoardBikes) {
+    const kc = getBikeKeyColor(b);
+    if (kc) removedKeys.add(kc);
+  }
+  if (removedKeys.size > 0) {
     for (const g of nextGarages) {
-      if (g.lockedByKey) {
+      const lc = getGarageLockColor(g);
+      if (lc && removedKeys.has(lc)) {
         g.lockedByKey = false;
+        unlockedGarages.push({ id: g.id, x: g.x, y: g.y });
       }
     }
   }
@@ -530,6 +609,7 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
   // Spawn from garages if Magnet vacated any garage mouth cell
   const occupied = new Set<string>();
   for (const obs of state.level.obstacles ?? []) occupied.add(`${obs.x},${obs.y}`);
+  for (const sig of state.level.signals ?? []) occupied.add(`${sig.x},${sig.y}`);
   for (const g of nextGarages) occupied.add(`${g.x},${g.y}`);
   for (const b of nextBikes) {
     for (const c of getBikeCells(b)) occupied.add(`${c.x},${c.y}`);
@@ -567,6 +647,18 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
 
   const { level: nextLevel, extraSlotActive } = consumeTemporaryExtraSlot(state);
   const currentReserve = [...(state.reserve ?? [])];
+  const vacatedCells = removedBoardBikes.flatMap((b) => getBikeCells(b));
+  const probe: GameState = {
+    level: nextLevel,
+    bikes: nextBikes,
+    garages: nextGarages,
+    dock: nextDock,
+    reserve: currentReserve,
+    status: 'playing',
+    moves: state.moves + 1,
+  };
+  const revealedBikeIds = revealEligibleMysteryBikes(nextBikes, vacatedCells, probe);
+
   const allGaragesEmpty = nextGarages.every((g) => g.queue.length === 0);
   let status: GameState['status'] = 'playing';
   let lossReason: LossReason | undefined;
@@ -579,15 +671,6 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
   ) {
     status = 'won';
   } else if (nextBikes.length > 0) {
-    const probe: GameState = {
-      level: nextLevel,
-      bikes: nextBikes,
-      garages: nextGarages,
-      dock: nextDock,
-      reserve: currentReserve,
-      status: 'playing',
-      moves: state.moves + 1,
-    };
     if (!nextBikes.some((b) => canBikeExit(probe, b.id)) && currentReserve.length === 0) {
       status = 'lost';
       lossReason = 'deadlock';
@@ -610,6 +693,8 @@ export function applyMagnet(state: GameState): MagnetOutcome | null {
     clearedColor: targetColor,
     removedBoardBikes,
     spawnedBikes,
+    unlockedGarages: unlockedGarages.length > 0 ? unlockedGarages : undefined,
+    revealedBikeIds: revealedBikeIds.length > 0 ? revealedBikeIds : undefined,
   };
 }
 

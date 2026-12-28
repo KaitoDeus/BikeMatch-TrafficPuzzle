@@ -40,10 +40,10 @@ test.describe('Bike Match – Main Player Flow E2E', () => {
     const journeyScreen = page.locator('[data-screen="journey"]');
     await expect(journeyScreen).toHaveClass(/is-active/);
 
-    // Verify Level 1 unlocked and Levels 2-6 locked, NO Level Editor
+    // Verify Level 1 unlocked and Levels 2-10 locked, NO Level Editor
     await expect(page.locator('#btn-open-editor')).toHaveCount(0);
     const journeyCards = page.locator('#journey-list .journey-stop-card');
-    await expect(journeyCards).toHaveCount(6);
+    await expect(journeyCards).toHaveCount(10);
     await expect(journeyCards.nth(0).locator('button[data-play-stop]')).toBeEnabled();
     await expect(journeyCards.nth(1)).toHaveClass(/is-locked/);
 

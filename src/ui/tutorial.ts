@@ -122,7 +122,15 @@ export function initTutorialController(deps: TutorialDeps): TutorialController {
               </div>
               <div class="tutorial-info-card">
                 <div class="tutorial-info-icon"><img src="./assets/obstacles/garage.png" width="24" height="24" alt="" style="object-fit:contain;transform: rotate(180deg);" /></div>
-                <div class="tutorial-info-copy"><strong>Garage</strong><span>Spawns Bikes</span></div>
+                <div class="tutorial-info-copy"><strong>Colored Locks</strong><span>Match Key Color</span></div>
+              </div>
+              <div class="tutorial-info-card">
+                <div class="tutorial-info-icon">${renderIcon('flag', 18)}</div>
+                <div class="tutorial-info-copy"><strong>Signal</strong><span>Flips Every N Moves</span></div>
+              </div>
+              <div class="tutorial-info-card">
+                <div class="tutorial-info-icon">${renderIcon('hint', 18)}</div>
+                <div class="tutorial-info-copy"><strong>Mystery Tarp</strong><span>Clear Neighbor to Reveal</span></div>
               </div>
             </div>
           `
@@ -174,7 +182,10 @@ export function initTutorialController(deps: TutorialDeps): TutorialController {
       renderPopup();
       return;
     }
-    if ((levelId === 3 || levelId === 5) && !deps.profile.seenTips.includes(`obs_${levelId}`)) {
+    if (
+      (levelId === 3 || levelId === 5 || levelId === 7 || levelId === 8 || levelId === 9 || levelId === 10) &&
+      !deps.profile.seenTips.includes(`obs_${levelId}`)
+    ) {
       deps.profile.seenTips.push(`obs_${levelId}`);
       deps.persistProfile();
       activeTab = 'obstacles';

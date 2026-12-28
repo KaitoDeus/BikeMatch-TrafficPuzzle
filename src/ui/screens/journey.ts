@@ -9,6 +9,11 @@ export const VIETNAM_JOURNEY_STOPS = [
   { city: 'Hue', subtitle: 'Imperial Citadel · Countryside River', bgTheme: 'hue', bgLabel: 'Hue Countryside' },
   { city: 'Nha Trang', subtitle: 'Coastal Boulevard · Sea & Palms', bgTheme: 'nhatrang', bgLabel: 'Nha Trang Sea' },
   { city: 'Ho Chi Minh City', subtitle: 'Ben Nha Rong · Saigon River', bgTheme: 'hcmc', bgLabel: 'Ben Nha Rong' },
+  { city: 'Phu Quoc', subtitle: 'Pearl Island · Dual Tunnels', bgTheme: 'phuquoc', bgLabel: 'Phu Quoc Island' },
+  { city: 'Hoi An', subtitle: 'Lantern Town · Multi-Key Gates', bgTheme: 'hoian', bgLabel: 'Hoi An Lanterns' },
+  { city: 'Sa Pa', subtitle: 'Misty Pass · Traffic Signals', bgTheme: 'sapa', bgLabel: 'Sa Pa Terraces' },
+  { city: 'Ha Long', subtitle: 'Emerald Bay · Mystery Tarps', bgTheme: 'halong', bgLabel: 'Ha Long Bay' },
+  { city: 'Can Tho', subtitle: 'Floating Market · Cargo Haulers', bgTheme: 'cantho', bgLabel: 'Can Tho River' },
 ];
 
 export interface JourneyRenderDeps {

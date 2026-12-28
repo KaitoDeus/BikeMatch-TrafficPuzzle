@@ -1,0 +1,66 @@
+{
+  "id": 10,
+  "name": "Level 10 · Can Tho",
+  "city": "Can Tho",
+  "subtitle": "Floating Market · Cargo Finale",
+  "bgTheme": "cantho",
+  "bgLabel": "Can Tho River",
+  "newMechanic": "2-Cell Cargo Haulers",
+  "description": "Long 2-cell Cargo bikes return alongside alternating signals and Gold/Cyan locks!",
+  "cols": 6,
+  "rows": 6,
+  "dockCapacity": 7,
+  "obstacles": [
+    { "x": 0, "y": 0 },
+    { "x": 2, "y": 0 },
+    { "x": 3, "y": 0 },
+    { "x": 5, "y": 0 }
+  ],
+  "signals": [
+    { "id": "s1", "x": 1, "y": 3, "period": 2, "phaseOffset": 0 },
+    { "id": "s2", "x": 4, "y": 3, "period": 2, "phaseOffset": 2 }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 1,
+      "y": 0,
+      "direction": "down",
+      "lockedByKey": true,
+      "lockColor": "gold",
+      "queue": ["yellow", "yellow", "green"]
+    },
+    {
+      "id": "g2",
+      "x": 4,
+      "y": 0,
+      "direction": "down",
+      "lockedByKey": true,
+      "lockColor": "cyan",
+      "queue": ["purple", "purple", "orange"]
+    }
+  ],
+  "bikes": [
+    { "id": "c1", "color": "red", "x": 0, "y": 1, "length": 2, "direction": "down" },
+    { "id": "b1", "color": "blue", "x": 1, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b2", "color": "blue", "x": 2, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b3", "color": "green", "x": 3, "y": 1, "length": 1, "direction": "down" },
+    { "id": "b4", "color": "blue", "x": 4, "y": 1, "length": 1, "direction": "down" },
+    { "id": "c2", "color": "blue", "x": 5, "y": 1, "length": 2, "direction": "down" },
+    { "id": "b5", "color": "red", "x": 1, "y": 2, "length": 1, "direction": "down", "hasKey": true, "keyColor": "gold" },
+    { "id": "b6", "color": "orange", "x": 2, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b7", "color": "yellow", "x": 3, "y": 2, "length": 1, "direction": "down" },
+    { "id": "b8", "color": "blue", "x": 4, "y": 2, "length": 1, "direction": "down", "hasKey": true, "keyColor": "cyan" },
+    { "id": "c3", "color": "red", "x": 2, "y": 3, "length": 2, "direction": "right" },
+    { "id": "b9", "color": "red", "x": 0, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b10", "color": "red", "x": 5, "y": 3, "length": 1, "direction": "down" },
+    { "id": "b11", "color": "yellow", "x": 0, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b12", "color": "blue", "x": 1, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b13", "color": "red", "x": 2, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b14", "color": "green", "x": 3, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b15", "color": "yellow", "x": 4, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b16", "color": "purple", "x": 5, "y": 4, "length": 1, "direction": "down" },
+    { "id": "b17", "color": "yellow", "x": 2, "y": 5, "length": 1, "direction": "down" },
+    { "id": "b18", "color": "orange", "x": 3, "y": 5, "length": 1, "direction": "down" }
+  ]
+}

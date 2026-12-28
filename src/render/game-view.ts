@@ -5,7 +5,13 @@ import type {
   MagnetOutcome,
   TapOutcome,
 } from '../core/types.ts';
-import { canBikeExit, getDirectionDelta } from '../core/engine.ts';
+import {
+  canBikeExit,
+  getBikeKeyColor,
+  getDirectionDelta,
+  isBikeHidden,
+} from '../core/engine.ts';
+import { renderColoredKeyBadge, renderMysteryTarp, renderTrafficSignals } from './board-mechanics.ts';
 import { BIKE_PALETTE } from '../ui/design-tokens.ts';
 import type { SpriteSheetManager } from './spritesheet.ts';
 import type { SoundEffects } from '../audio/sfx.ts';
@@ -388,6 +394,36 @@ export class GameCanvasView {
       };
     }
 
+    if (outcome.revealedBikeIds && outcome.revealedBikeIds.length > 0) {
+      for (const rid of outcome.revealedBikeIds) {
+        const rb = outcome.nextState.bikes.find((b) => b.id === rid);
+        if (!rb) continue;
+        const { cx: rcx, cy: rcy } = this.getBikeWorldCenter(m, rb);
+        const pal = BIKE_PALETTE[rb.color];
+        for (let p = 0; p < 8; p++) {
+          const ang = (Math.PI * 2 * p) / 8;
+          this.particles.push({
+            x: rcx,
+            y: rcy,
+            vx: Math.cos(ang) * 0.08,
+            vy: Math.sin(ang) * 0.08 - 0.03,
+            size: 4,
+            color: p % 2 === 0 ? pal.fill : '#FDE047',
+            elapsedMs: 0,
+            lifeMs: 360,
+          });
+        }
+      }
+      this.labels.push({
+        x: this.viewW / 2,
+        y: m.boardY + 30,
+        text: 'REVEALED!',
+        color: '#FACC15',
+        elapsedMs: 0,
+        lifeMs: 600,
+      });
+    }
+
     this.state = outcome.nextState;
     this.hintBikeId = null;
     this.blockedBump = null;
@@ -624,6 +660,7 @@ export class GameCanvasView {
     drawThemeParkBackdrop(ctx, this.viewW, this.viewH, state, m, this.themeImages);
     renderBoardBase(ctx, state, m, this.roadCache);
     renderEmptyRoadCells(ctx, state, m);
+    renderTrafficSignals(ctx, state, m, this.clockMs);
     renderObstaclesAndGarages(ctx, this.sprites, state, m);
     this.renderBoardBikes(ctx, state, m);
     this.renderBlockerWarning(ctx, m);
@@ -688,20 +725,40 @@ export class GameCanvasView {
       const localH = bike.length === 2 ? m.cellSize * 2 + m.gap + 4 : m.cellSize * 1.15;
       const scale = isHovered && isExitable ? 1.05 : 1;
 
-      if (!dimForTutorial) {
+      if (!dimForTutorial && !isBikeHidden(bike)) {
         ctx.save();
         ctx.fillStyle = 'rgba(2, 6, 23, 0.44)';
         ctx.beginPath();
-        ctx.ellipse(cx + 1.5, cy + localH * 0.36, localW * 0.36, localH * 0.14, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + 1.5, cy + boxH * 0.36, boxW * 0.38, Math.max(8, boxH * 0.14), 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
+
+      const drawAngle =
+        bike.length === 2 && isHoriz
+          ? bike.direction === 'right'
+            ? -Math.PI / 2
+            : Math.PI / 2
+          : DIR_ANGLE[bike.direction];
 
       if (dimForTutorial) {
         ctx.save();
         ctx.globalAlpha = 0.42;
       }
-      drawBikeWithFallback(ctx, this.sprites, bike, cx, cy, localW * scale, localH * scale, DIR_ANGLE[bike.direction]);
+      if (isBikeHidden(bike)) {
+        renderMysteryTarp(ctx, cx, cy, boxW, boxH, pulse);
+      } else {
+        drawBikeWithFallback(
+          ctx,
+          this.sprites,
+          bike,
+          cx,
+          cy,
+          localW * scale,
+          localH * scale,
+          drawAngle
+        );
+      }
       if (dimForTutorial) ctx.restore();
 
       if (isTutorialTarget) {
@@ -712,42 +769,9 @@ export class GameCanvasView {
         ctx.stroke();
       }
 
-      if (bike.hasKey) {
-        const kx = tl.x + boxW - 14;
-        const ky = tl.y + 13 + pulse * 1.8;
-        ctx.save();
-        ctx.translate(kx, ky);
-        ctx.rotate(-0.45);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-        ctx.beginPath();
-        ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#78350F';
-        ctx.lineWidth = 5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(11, 0);
-        ctx.moveTo(7, 0);
-        ctx.lineTo(7, 4.5);
-        ctx.moveTo(11, 0);
-        ctx.lineTo(11, 4.5);
-        ctx.stroke();
-        ctx.strokeStyle = '#FACC15';
-        ctx.lineWidth = 2.8;
-        ctx.stroke();
-        ctx.fillStyle = '#FACC15';
-        ctx.strokeStyle = '#78350F';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(-4.5, 0, 6.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#0F172A';
-        ctx.beginPath();
-        ctx.arc(-4.5, 0, 2.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      const keyColor = getBikeKeyColor(bike);
+      if (keyColor) {
+        renderColoredKeyBadge(ctx, tl.x, tl.y, boxW, pulse, keyColor);
       }
 
       if (isHinted) {
