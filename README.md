@@ -5,7 +5,7 @@
 - **Live Demo (Vercel — Primary):** https://bikematch-trafficpuzzle.vercel.app/
 - **Live Demo (GitHub Pages — Mirror):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
 - **Source Code (GitHub):** https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle
-- **Docs:** [METRICS.md](./docs/METRICS.md) · [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) · [ROADMAP.md](./ROADMAP.md) · [HISTORY.md](./HISTORY.md) · [AI_LOG.md](./AI_LOG.md) · [AI_SKILLS.md](./AI_SKILLS.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [License (MIT)](./LICENSE)
+- **Docs:** [METRICS.md](./docs/METRICS.md) · [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) · [ROADMAP.md](./docs/ROADMAP.md) · [HISTORY.md](./docs/HISTORY.md) · [AI_LOG.md](./docs/AI_LOG.md) · [AI_SKILLS.md](./docs/AI_SKILLS.md) · [CONTRIBUTING.md](./docs/CONTRIBUTING.md) · [License (MIT)](./LICENSE)
 
 ---
 
@@ -122,7 +122,7 @@ npm run check:web    # Verify live Vercel + GitHub Pages health, win flow & mobi
 
 ## Future Roadmap
 
-See [ROADMAP.md](./ROADMAP.md) for upcoming plans (levels 7–25+, native Android/iOS builds via Capacitor, production AdMob & Google Play / App Store Billing SDK integration).
+See [docs/ROADMAP.md](./docs/ROADMAP.md) for upcoming plans (levels 11–25+, native Android/iOS builds via Capacitor, production AdMob & Google Play / App Store Billing SDK integration).
 
 ---
 

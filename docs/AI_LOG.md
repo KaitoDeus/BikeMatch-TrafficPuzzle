@@ -227,3 +227,7 @@
 - **Live post-`abda582` production verification (`npm run check:web`):** **`ok=true`** in `45.2s` — **Vercel** (`HTTP 200`, `711 ms` TTFB, `10/10` levels, L1 Win `PASS`, mobile HUD `PASS`, `0` errors) and **GitHub Pages** (`HTTP 200`, `396 ms` TTFB, `10/10` levels, L1 Win `PASS`, mobile HUD `PASS`, `0` errors).
 - **Mockups (`docs/mockups/*.webp`, `215 KB` total):** Exported 6 optimized real Playwright screenshots (`home-hue-3d`, `home-mobile-halong`, `garage-collection`, `gameplay-l7-hoian`, `gameplay-l9-halong`, `gameplay-l10-cantho`) embedded across `README.md` and `docs/DESIGN_SYSTEM.md`.
 - **Real Metrics & Mermaid Charts (`docs/METRICS.md`, `README.md`):** Added GitHub-native `xychart-beta` charts for random win rates & solver states across Levels 1–10, exact `vite build` chunk sizes (`index` `252.58 kB` / `75.87 kB` gz, `three` `600.51 kB` / `149.45 kB` gz), test suite timings, live health table, 6 CI/CD workflows, and exact `src/` line counts (`58` files, `16,000` lines).
+
+### 53. Organized Root Documentation Into `docs/`
+- Moved `AI_LOG.md`, `AI_SKILLS.md`, `CONTRIBUTING.md`, `HISTORY.md`, and `ROADMAP.md` into `docs/` via `git mv` (preserving history). Root now holds only standard GitHub/agent entrypoints (`README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`) and build/tool configs.
+- Updated every link and reference across `README.md`, `AGENTS.md`, `CLAUDE.md`, `.agents/rules/workflow-and-git.md`, `.agents/memory/MEMORY.md`, and `docs/CONTRIBUTING.md` (fixed `../LICENSE`).

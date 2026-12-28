@@ -37,7 +37,7 @@ Thank you for your interest in contributing! This project follows a clean modula
 We follow [Conventional Commits](https://www.conventionalcommits.org/):
 - `feat:` new gameplay mechanic, level, or UI feature
 - `fix:` bug fix in logic, rendering, or UI
-- `docs:` documentation updates (`README.md`, `AI_LOG.md`, etc.)
+- `docs:` documentation updates (`README.md`, `docs/AI_LOG.md`, etc.)
 - `ci:` GitHub Actions workflow or automation changes
 
 Before pushing or marking a PR ready for review, verify locally:
@@ -48,4 +48,4 @@ npm run solve   # Solver check for all levels + Undo & Booster invariants
 
 ## 5. License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](./LICENSE).
+By contributing, you agree that your contributions will be licensed under the [MIT License](../LICENSE).

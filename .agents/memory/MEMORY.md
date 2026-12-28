@@ -40,6 +40,6 @@
 ## 4. Current Status
 - [x] Phase 1: P0 security/logic fixes (Edge Function client split, XSS escaping, zero-heart gate, reserve deadlock, `supabase/.temp` cleanup), legacy cleanup (`pixi.js`, `gsap`, 12 unused files), and modular refactors.
 - [x] Phase 2: 4 new mechanics (Multi-Key Colored Locks, Traffic Signals, Mystery Bikes, 2-cell Cargo BFS upgrade), rebalanced Levels 2–6, and Levels 7–10 (*Hoi An*, *Sa Pa*, *Ha Long*, *Can Tho*).
-- [x] 9-screen UI, looping video Tutorial (`Obstacles` expanded for Phase 2 mechanics), **25 curated AI Skills** (`AI_SKILLS.md`), and `always_on` rules.
+- [x] 9-screen UI, looping video Tutorial (`Obstacles` expanded for Phase 2 mechanics), **25 curated AI Skills** (`docs/AI_SKILLS.md`), and `always_on` rules.
 - [x] Phase 3: Bespoke yellow `Aero Glide 160` sprite, painterly AI *Hue* backdrop, 4 new city WebPs + `9:16` portraits (`hoian`, `sapa`, `halong`, `cantho`), optional `.glb` loader (`bike-gltf-loader.ts` + `public/assets/models/manifest.json`), and Supabase migration `004_social_realtime.sql` (`clan-hub.ts`, live heart donations, quick-chat, Streak Rivals RPC).
 - [ ] Next: Author optional custom `.glb` showroom motorcycles, push migrations `001..004` to live Supabase when linked, and add native Capacitor Android/iOS builds + production AdMob/Billing SDKs.
