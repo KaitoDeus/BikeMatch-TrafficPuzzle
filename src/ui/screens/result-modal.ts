@@ -7,11 +7,17 @@ import {
 } from '../../services/backend-client.ts';
 import { getUtcDateKey } from '../../core/daily-challenge.ts';
 import {
+  computeLevelStars,
+  formatDailyShareText,
+  recordDailyQuestProgress,
+} from '../../state/progression.ts';
+import {
   formatHeartCooldown,
   getStreakMultiplier,
   SCOOTER_COLLECTION,
   type PlayerProfile,
 } from '../../state/player-profile.ts';
+import { t } from '../i18n.ts';
 import { renderIcon } from '../icons.ts';
 
 function computeTraceHash(levelFile: string, moves: number, wins: number): string {
@@ -38,7 +44,10 @@ export interface EndModalRenderDeps {
   isDailyChallenge?: boolean;
   dailyDateKey?: string;
   dailyDurationSec?: number;
+  heartsLeft?: number;
+  remainingSec?: number;
   skipWinSound?: boolean;
+  showToast?: (msg: string) => void;
   onNextLevelSelected: (nextIndex: number) => void;
   onWinFireworks?: () => void;
   persistAndSyncProfile: () => void;
@@ -70,6 +79,12 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
   const btnOverlaySecondary = document.getElementById('btn-overlay-secondary') as HTMLButtonElement;
 
   if (finalState.status === 'won') {
+    const earnedStars = computeLevelStars(deps.heartsLeft ?? 3, deps.remainingSec ?? 120);
+    const starsMarkup = `<span class="result-stars-row" aria-label="${earnedStars} of 3 stars">${[1, 2, 3]
+      .map((n) => renderIcon(n <= earnedStars ? 'star' : 'starEmpty', 22))
+      .join('')}</span>`;
+    recordDailyQuestProgress(profile, 'clearLevels', 1);
+
     if (deps.isDailyChallenge) {
       const todayKey = deps.dailyDateKey ?? getUtcDateKey();
       const prevDate = profile.dailyLastCompletedDate;
@@ -92,36 +107,64 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
       );
       void syncProfileToCloud(profile);
       if (!deps.skipWinSound) sfx.playWin();
+      sfx.playStarChime(earnedStars);
       onWinFireworks?.();
 
+      const shareText = formatDailyShareText(
+        todayKey,
+        finalState.moves,
+        earnedStars,
+        profile.dailyStreak ?? 1
+      );
       overlayBadge.style.display = '';
-      overlayBadge.innerHTML = renderIcon('trophy', 44);
+      overlayBadge.innerHTML = starsMarkup;
       overlayTitle.textContent = 'Daily Challenge Clear!';
       overlayMessage.style.display = '';
       overlayMessage.textContent = `UTC ${todayKey} cleared in ${finalState.moves} moves · Daily Streak: ${profile.dailyStreak}!`;
       overlayReward.innerHTML = `<span class="inline-icon-row">${renderIcon('coin', 16)}<span>+${coinGain} Coins</span></span>`;
       overlayReward.style.display = 'inline-block';
       btnOverlayPrimary.className = 'btn btn-success';
-      btnOverlayPrimary.textContent = 'Back to Home';
-      btnOverlaySecondary.textContent = 'Replay';
+      btnOverlayPrimary.textContent = t('result.backHome');
+      btnOverlaySecondary.className = 'btn btn-primary';
+      btnOverlaySecondary.innerHTML = `${renderIcon('share', 15)}<span>${t('result.share')}</span>`;
       btnOverlaySecondary.style.display = '';
+      btnOverlaySecondary.onclick = () => {
+        sfx.playUiClick();
+        if (navigator.share) {
+          void navigator.share({ title: 'Bike Match Daily', text: shareText }).catch(() => {});
+        } else if (navigator.clipboard?.writeText) {
+          void navigator.clipboard.writeText(shareText).then(() => {
+            deps.showToast?.(t('result.copied'));
+          });
+        } else {
+          deps.showToast?.(t('result.copied'));
+        }
+      };
       setScreensInert(true, false);
       overlay.classList.remove('hidden');
       btnOverlayPrimary.focus();
       return;
     }
 
+    btnOverlaySecondary.onclick = null;
     const currentFile = levelFiles[currentLevelIndex];
     const prevUnlockedCount = SCOOTER_COLLECTION.filter((c) =>
       isScooterUnlocked(c.unlockLevelIndex)
     ).length;
 
     profile.totalWins = (profile.totalWins ?? 0) + 1;
-    if (currentFile && !profile.clearedFiles.includes(currentFile)) {
-      if (!(profile.failedFiles ?? []).includes(currentFile)) {
-        profile.firstTryWins = (profile.firstTryWins ?? 0) + 1;
+    if (currentFile) {
+      if (!profile.clearedFiles.includes(currentFile)) {
+        if (!(profile.failedFiles ?? []).includes(currentFile)) {
+          profile.firstTryWins = (profile.firstTryWins ?? 0) + 1;
+        }
+        profile.clearedFiles.push(currentFile);
       }
-      profile.clearedFiles.push(currentFile);
+      const prevStars = profile.levelStars?.[currentFile] ?? 0;
+      profile.levelStars = {
+        ...(profile.levelStars ?? {}),
+        [currentFile]: Math.max(prevStars, earnedStars) as 1 | 2 | 3,
+      };
     }
     profile.streak += 1;
     profile.bestStreak = Math.max(profile.bestStreak, profile.streak);
@@ -157,11 +200,12 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
     if (!deps.skipWinSound) {
       sfx.playWin();
     }
+    sfx.playStarChime(earnedStars);
     onWinFireworks?.();
 
     const hasNext = currentLevelIndex + 1 < levelFiles.length;
     overlayBadge.style.display = '';
-    overlayBadge.innerHTML = renderIcon(hasNext ? 'trophy' : 'crown', 44);
+    overlayBadge.innerHTML = starsMarkup;
     overlayTitle.textContent = hasNext
       ? `Level ${currentLevelIndex + 1} Complete!`
       : `All ${levelFiles.length} Levels Cleared!`;
@@ -174,10 +218,12 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
     overlayReward.style.display = 'inline-block';
 
     btnOverlayPrimary.className = 'btn btn-success';
-    btnOverlayPrimary.textContent = hasNext ? 'Next Level' : 'Back to Home';
-    btnOverlaySecondary.textContent = 'Replay';
+    btnOverlayPrimary.textContent = hasNext ? t('result.nextLevel') : t('result.backHome');
+    btnOverlaySecondary.className = 'btn btn-secondary';
+    btnOverlaySecondary.textContent = t('result.replay');
     btnOverlaySecondary.style.display = '';
   } else {
+    btnOverlaySecondary.onclick = null;
     const failedFile = levelFiles[currentLevelIndex];
     if (
       failedFile &&

@@ -51,9 +51,9 @@
       "y": 0,
       "direction": "down",
       "queue": [
-        "purple",
+        "orange",
         "yellow",
-        "purple"
+        "orange"
       ],
       "lockedByKey": true,
       "lockColor": "gold"
@@ -65,8 +65,8 @@
       "direction": "down",
       "queue": [
         "orange",
-        "blue",
-        "orange"
+        "green",
+        "yellow"
       ]
     }
   ],
@@ -81,7 +81,7 @@
     },
     {
       "id": "b1",
-      "color": "purple",
+      "color": "blue",
       "x": 0,
       "y": 1,
       "length": 1,
@@ -89,7 +89,7 @@
     },
     {
       "id": "b2",
-      "color": "red",
+      "color": "green",
       "x": 1,
       "y": 1,
       "length": 1,
@@ -105,7 +105,7 @@
     },
     {
       "id": "b4",
-      "color": "yellow",
+      "color": "red",
       "x": 3,
       "y": 1,
       "length": 1,
@@ -113,7 +113,7 @@
     },
     {
       "id": "b5",
-      "color": "green",
+      "color": "yellow",
       "x": 4,
       "y": 1,
       "length": 1,
@@ -129,7 +129,7 @@
     },
     {
       "id": "b7",
-      "color": "orange",
+      "color": "red",
       "x": 0,
       "y": 2,
       "length": 1,
@@ -137,7 +137,7 @@
     },
     {
       "id": "b8",
-      "color": "orange",
+      "color": "green",
       "x": 1,
       "y": 2,
       "length": 1,
@@ -145,7 +145,7 @@
     },
     {
       "id": "b9",
-      "color": "green",
+      "color": "purple",
       "x": 2,
       "y": 2,
       "length": 1,
@@ -153,7 +153,7 @@
     },
     {
       "id": "b10",
-      "color": "green",
+      "color": "orange",
       "x": 3,
       "y": 2,
       "length": 1,
@@ -169,7 +169,7 @@
     },
     {
       "id": "b12",
-      "color": "orange",
+      "color": "purple",
       "x": 5,
       "y": 2,
       "length": 1,
@@ -177,7 +177,7 @@
     },
     {
       "id": "b13",
-      "color": "blue",
+      "color": "purple",
       "x": 0,
       "y": 3,
       "length": 1,
@@ -201,7 +201,7 @@
     },
     {
       "id": "b16",
-      "color": "yellow",
+      "color": "blue",
       "x": 1,
       "y": 4,
       "length": 1,
@@ -209,7 +209,7 @@
     },
     {
       "id": "b17",
-      "color": "red",
+      "color": "orange",
       "x": 2,
       "y": 4,
       "length": 1,

@@ -66,6 +66,12 @@ export function renderJourneyView(deps: JourneyRenderDeps): void {
     const unlocked = idx === 0 || cleared || profile.clearedFiles.includes(levelFiles[idx - 1]);
     const isCurrent = idx === homeSelectedLevelIndex;
     const isUsingBg = (profile.homeBackdrop || 'hanoi') === stop.bgTheme;
+    const stars = cleared ? (profile.levelStars?.[file] ?? 1) : 0;
+    const starsHtml = cleared
+      ? `<div class="journey-stars-row" aria-label="${stars} of 3 stars">${[1, 2, 3]
+          .map((n) => renderIcon(n <= stars ? 'star' : 'starEmpty', 11))
+          .join('')}</div>`
+      : '';
 
     const card = document.createElement('div');
     card.className = `journey-stop-card${cleared ? ' is-cleared' : !unlocked ? ' is-locked' : isCurrent ? ' is-current' : ''}`;
@@ -75,6 +81,7 @@ export function renderJourneyView(deps: JourneyRenderDeps): void {
         <div>
           <div class="journey-city-name">Level ${idx + 1} · ${stop.city}</div>
           <div class="journey-city-sub">${unlocked ? stop.subtitle : `Clear Level ${idx} to unlock`}</div>
+          ${starsHtml}
         </div>
       </div>
       <div class="journey-stop-actions">

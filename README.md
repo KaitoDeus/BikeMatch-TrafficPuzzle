@@ -13,13 +13,13 @@
 
 > Captured directly from running builds via Playwright Chromium (desktop `1280×720` and mobile `390×844`).
 
-| Home 3D Showroom (Hue Citadel AI Portrait) | Mobile Portrait (`390×844`, Ha Long Bay) | Bike Collection (Yellow Aero Glide 160) |
+| Home 3D Showroom (Da Lat Painterly + Daily & Rewards) | Mobile Portrait (`390×844`, Ninh Binh) | 7-Day Login & Daily Quests Modal |
 | :---: | :---: | :---: |
-| ![Home 3D Showroom - Hue](./docs/mockups/home-hue-3d.webp) | ![Mobile Home - Ha Long](./docs/mockups/home-mobile-halong.webp) | ![Bike Collection - Garage](./docs/mockups/garage-collection.webp) |
+| ![Home 3D Showroom - Da Lat](./docs/mockups/home-hue-3d.webp) | ![Mobile Home - Ninh Binh](./docs/mockups/home-mobile-halong.webp) | ![Daily Rewards & Quests](./docs/mockups/garage-collection.webp) |
 
-| Level 7 · Hoi An (Multi-Key Gold & Cyan) | Level 9 · Ha Long (Mystery Tarps & Ruby Lock) | Level 10 · Can Tho (2-Cell Cargo & Signals) |
+| Level 14 · Cat Ba (Horizontal Cargo & Quick Mute) | Daily Leaderboard (4-Tab Grid) | Home 3D Showroom (Can Tho Painterly) |
 | :---: | :---: | :---: |
-| ![Level 7 Hoi An](./docs/mockups/gameplay-l7-hoian.webp) | ![Level 9 Ha Long](./docs/mockups/gameplay-l9-halong.webp) | ![Level 10 Can Tho](./docs/mockups/gameplay-l10-cantho.webp) |
+| ![Level 14 Cat Ba](./docs/mockups/gameplay-l7-hoian.webp) | ![Daily Leaderboard](./docs/mockups/gameplay-l9-halong.webp) | ![Home Can Tho Painterly](./docs/mockups/gameplay-l10-cantho.webp) |
 
 ---
 
@@ -31,9 +31,9 @@ Full charts, bundle breakdowns, and per-module line counts live in [docs/METRICS
 | :--- | :--- | :--- |
 | **Vercel Live Check** | `HTTP 200` · `711 ms` TTFB · L1 Win `PASS` · Mobile HUD `PASS` · `0` errors | `npm run check:web` |
 | **GitHub Pages Live Check** | `HTTP 200` · `396 ms` TTFB · L1 Win `PASS` · Mobile HUD `PASS` · `0` errors | `npm run check:web` |
-| **Automated Tests** | `build` `PASS` (`1.21s`) · `solve` `25/25` · `unit` `20/20` · `backend` `13/13` · `e2e` `4/4` (`27.8s`) | Local & CI |
-| **Production Bundle** | `index` `177.38 kB` (`53.44 kB` gz) · lazy `home-bike-3d` `87.44 kB` · lazy `three` `600.51 kB` (`149.45 kB` gz) · audio `2.37 MB` (`-75%`) | `vite build` |
-| **Backend & Content** | `25` levels + UTC Daily Challenge · `16` Vietnam themes · `5` Supabase migrations (`001..005` live) · `1024×1024` PBR atlas (`bike-2h-*` Cargo) | Repo & Supabase |
+| **Automated Tests** | `build` `PASS` (`1.64s`) · `solve` `25/25` · `unit` `23/23` · `backend` `13/13` · `e2e` `4/4` (`29.1s`) | Local & CI |
+| **Production Bundle** | `index` `196.93 kB` (`59.71 kB` gz) · lazy `home-bike-3d` `87.44 kB` · lazy `three` `600.51 kB` (`149.45 kB` gz) · audio `2.43 MB` (`-75%`) | `vite build` |
+| **Backend & Content** | `25` levels (L11–20 tuned) + Daily Challenge (Share + best-score `UPDATE`) · `16` painterly city themes (`12` bespoke AI + `4` graded) · `6` Supabase migrations | Repo & Supabase |
 
 ---
 

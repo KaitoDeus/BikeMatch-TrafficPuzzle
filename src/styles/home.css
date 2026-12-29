@@ -78,6 +78,36 @@
   background-position: 50% 50%;
 }
 
+.screen-home[data-home-bg='dalat']::before {
+  background-image: url('../assets/bg-dalat-portrait.webp');
+  background-position: 50% 50%;
+}
+
+.screen-home[data-home-bg='ninhbinh']::before {
+  background-image: url('../assets/bg-ninhbinh-portrait.webp');
+  background-position: 50% 50%;
+}
+
+.screen-home[data-home-bg='quynhon']::before {
+  background-image: url('../assets/bg-quynhon-portrait.webp');
+  background-position: 50% 50%;
+}
+
+.screen-home[data-home-bg='catba']::before {
+  background-image: url('../assets/bg-catba-portrait.webp');
+  background-position: 50% 50%;
+}
+
+.screen-home[data-home-bg='condao']::before {
+  background-image: url('../assets/bg-condao-portrait.webp');
+  background-position: 50% 50%;
+}
+
+.screen-home[data-home-bg='phongnha']::before {
+  background-image: url('../assets/bg-phongnha-portrait.webp');
+  background-position: 50% 50%;
+}
+
 @media (max-aspect-ratio: 3 / 5) {
   .screen-home::before,
   .screen-home[data-home-bg='danang']::before,
@@ -177,6 +207,52 @@
   cursor: pointer;
 }
 
+.home-top-strip {
+  width: min(500px, 100%);
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.home-top-strip .streak-banner-btn {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.rewards-pill-btn {
+  position: relative;
+  align-self: center;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: 16px;
+  font-size: 12.5px;
+  font-weight: 800;
+  border: 1.5px solid rgba(254, 243, 199, 0.85);
+  flex-shrink: 0;
+  min-width: 68px;
+}
+
+.unclaimed-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #ffffff;
+}
+
+.unclaimed-dot.hidden {
+  display: none;
+}
+
 .streak-banner-btn {
   width: min(500px, 100%);
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.92) 100%);
@@ -201,8 +277,16 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 17px;
+  gap: 6px;
+  font-size: 14.5px;
+  line-height: 1.2;
   margin-bottom: 6px;
+}
+
+@media (max-width: 440px) {
+  .streak-banner-top {
+    font-size: 12.5px;
+  }
 }
 
 .streak-mult-pill {

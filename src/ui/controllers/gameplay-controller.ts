@@ -13,7 +13,9 @@ import {
   unlockExtraDockSlot,
 } from '../../core/engine.ts';
 import { generateDailyChallengeLevel, getUtcDateKey } from '../../core/daily-challenge.ts';
+import { isSignalRed } from '../../core/engine.ts';
 import { loadLevel } from '../../io/levels.ts';
+import { recordDailyQuestProgress } from '../../state/progression.ts';
 import type { GameCanvasView } from '../../render/game-view.ts';
 import type { BoosterKind, PlayerProfile } from '../../state/player-profile.ts';
 import { renderIcon } from '../icons.ts';
@@ -162,6 +164,9 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
           isDailyChallenge: isDailyMode,
           dailyDateKey,
           dailyDurationSec: Math.max(1, LEVEL_TIME_LIMIT_SEC - levelRemainingSec),
+          heartsLeft: levelHearts,
+          remainingSec: levelRemainingSec,
+          showToast: deps.showToast,
           skipWinSound,
           onNextLevelSelected: (nextIndex) => deps.setHomeSelectedLevelIndex(nextIndex),
           onWinFireworks: () => view.spawnWinFireworks(),
@@ -340,6 +345,8 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
 
     undoStack.push(prev);
     state = shuffled;
+    recordDailyQuestProgress(profile, 'useBoosters', 1);
+    deps.persistAndSyncProfile();
     view.animateShuffle(state);
     setStatusLine('Shuffled remaining bike colors on the board and tunnels!', 'hint');
     syncGameplayHud();
@@ -364,6 +371,8 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     undoStack.push(prev);
     btnUndo.classList.remove('pulse-attention');
     state = res.nextState;
+    recordDailyQuestProgress(profile, 'useBoosters', 1);
+    deps.persistAndSyncProfile();
     view.setState(state, true);
     sfx.playBooster();
     deps.showToast(`Stored ${res.stashedCount} bike(s) in Reserve row!`);
@@ -380,8 +389,12 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     undoStack = [];
     btnUndo.classList.remove('pulse-attention');
     profile.coins += 15;
+    recordDailyQuestProgress(profile, 'useBoosters', 1);
+    recordDailyQuestProgress(profile, 'matches', 1);
     deps.persistAndSyncProfile();
     view.animateMagnetOutcome(outcome);
+    if (outcome.unlockedGarages && outcome.unlockedGarages.length > 0) sfx.playKeyUnlock();
+    if (outcome.revealedBikeIds && outcome.revealedBikeIds.length > 0) sfx.playTarpReveal();
     state = outcome.nextState;
     setStatusLine('Magnet cleared a full color triplet (+15 Coins)!', 'hint');
     syncGameplayHud();
@@ -407,6 +420,7 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
       view.setState(state, true);
       if (res.matched) {
         profile.coins += 15;
+        recordDailyQuestProgress(profile, 'matches', 1);
         deps.persistAndSyncProfile();
         sfx.playMatch();
         deps.showToast('Matched 3 identical bikes (+15 Coins)!');
@@ -444,10 +458,24 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     undoStack.push(prevSnapshot);
     btnUndo.classList.remove('pulse-attention');
     view.animateTapOutcome(outcome);
+    const prevMoves = state.moves;
     state = outcome.nextState;
+
+    if (outcome.unlockedGarages && outcome.unlockedGarages.length > 0) {
+      sfx.playKeyUnlock();
+    }
+    if (outcome.revealedBikeIds && outcome.revealedBikeIds.length > 0) {
+      sfx.playTarpReveal();
+    }
+    const signals = state.level.signals ?? [];
+    if (signals.length > 0) {
+      const flipped = signals.some((s) => isSignalRed(s, prevMoves) !== isSignalRed(s, state!.moves));
+      if (flipped) sfx.playSignalFlip(isSignalRed(signals[0], state.moves));
+    }
 
     if (outcome.matched) {
       profile.coins += 15;
+      recordDailyQuestProgress(profile, 'matches', 1);
       deps.persistAndSyncProfile();
       setStatusLine('Matched 3 identical bikes (+15 Coins)!', 'hint');
     } else if (outcome.spawnedBikes.length > 0) {

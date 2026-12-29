@@ -20,7 +20,10 @@ import {
   type BoosterKind,
   type PlayerProfile,
 } from './state/player-profile.ts';
+import { applyStaticTranslations, t } from './ui/i18n.ts';
 import { hydrateStaticIcons, renderIcon } from './ui/icons.ts';
+import { initRewardsModal, type RewardsModalController } from './ui/screens/rewards-modal.ts';
+import { hasUnclaimedRewards } from './state/progression.ts';
 import {
   attachTabSwipeGesture,
   mountBottomNavBars,
@@ -59,6 +62,9 @@ const btnHomePlay = document.getElementById('btn-home-play') as HTMLButtonElemen
 const homePlayLabel = document.getElementById('home-play-label') as HTMLSpanElement;
 const btnHomeDaily = document.getElementById('btn-home-daily') as HTMLButtonElement;
 const homeDailyLabel = document.getElementById('home-daily-label') as HTMLSpanElement;
+const btnHomeRewards = document.getElementById('btn-home-rewards') as HTMLButtonElement | null;
+const rewardsUnclaimedDot = document.getElementById('rewards-unclaimed-dot') as HTMLSpanElement | null;
+const btnGameplayMute = document.getElementById('btn-gameplay-mute') as HTMLButtonElement | null;
 
 // Gameplay HUD Elements
 const gameplayLevelDisplay = document.getElementById('gameplay-level-display') as HTMLSpanElement;
@@ -130,6 +136,7 @@ let notificationsEnabled = getEffectiveNotificationState(
 );
 let settingsCtrl: SettingsController | null = null;
 let tutorialCtrl: TutorialController | null = null;
+let rewardsModal: RewardsModalController | null = null;
 let gameplay: GameplayController;
 let social: ReturnType<typeof createSocialController>;
 
@@ -209,22 +216,30 @@ function renderHomeScreen(): void {
   pendingHomeBike = { color: card.id, isCargo: card.id === 'purple' };
   homeBike3D?.setBikeSpec(pendingHomeBike.color, pendingHomeBike.isCargo);
   homeScooterName.textContent = card.name;
-  homeScooterTitle.textContent = card.id === profile.equippedScooter ? 'Equipped' : '';
+  homeScooterTitle.textContent = card.id === profile.equippedScooter ? t('home.equipped') : '';
   homeScooterTitle.style.display = homeScooterTitle.textContent ? '' : 'none';
 
   const homeAvatarBtn = document.getElementById('btn-open-profile');
   if (homeAvatarBtn) {
     homeAvatarBtn.innerHTML = renderAvatarMarkup(profile.avatarUrl, 42);
   }
-  homePlayLabel.textContent = `Level ${homeSelectedLevelIndex + 1}`;
+  homePlayLabel.textContent = t('home.level', { n: homeSelectedLevelIndex + 1 });
   const todayKey = getUtcDateKey();
   const dailyDone = profile.dailyLastCompletedDate === todayKey;
   btnHomeDaily.classList.toggle('is-done', dailyDone);
   homeDailyLabel.textContent = dailyDone
-    ? `Daily Cleared · Streak ${profile.dailyStreak}`
+    ? t('home.dailyCleared', { n: profile.dailyStreak })
     : profile.dailyStreak > 0
-      ? `Daily Challenge · ${profile.dailyStreak}d`
-      : 'Daily Challenge';
+      ? t('home.dailyStreak', { n: profile.dailyStreak })
+      : t('home.daily');
+  rewardsUnclaimedDot?.classList.toggle('hidden', !hasUnclaimedRewards(profile, todayKey));
+}
+
+function syncQuickMuteButton(): void {
+  if (!btnGameplayMute) return;
+  const muted = sfx.isMuted();
+  btnGameplayMute.setAttribute('aria-pressed', String(muted));
+  btnGameplayMute.innerHTML = `<span class="ui-icon">${renderIcon(muted ? 'soundOff' : 'soundOn', 18)}</span>`;
 }
 
 function persistAndSyncProfile(): void {
@@ -391,6 +406,17 @@ function bindEvents(): void {
     sfx.playUiClick();
     gameplay.startDailyChallenge();
   });
+  btnHomeRewards?.addEventListener('click', () => {
+    sfx.unlockFromGesture();
+    rewardsModal?.open();
+  });
+  btnGameplayMute?.addEventListener('click', () => {
+    sfx.unlockFromGesture();
+    const muted = sfx.toggleMute();
+    syncQuickMuteButton();
+    settingsCtrl?.updateButtons();
+    showToast(t(muted ? 'hud.muted' : 'hud.unmuted'));
+  });
 
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -473,6 +499,11 @@ function bindEvents(): void {
       tutorialCtrl?.resetForReplay();
       void gameplay.startLevelByIndex(0, true);
     },
+    onLanguageChanged: () => {
+      applyStaticTranslations();
+      mountBottomNavBars(sfx, switchScreen);
+      persistAndSyncProfile();
+    },
     onSaveProgress: persistAndSyncProfile,
   });
 
@@ -508,7 +539,12 @@ function bindEvents(): void {
     else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); gameplay.handleReserve(); }
     else if (e.key === 'g' || e.key === 'G') { e.preventDefault(); gameplay.handleMagnet(); }
     else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); gameplay.restartCurrentLevel(); }
-    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); sfx.toggleMute(); }
+    else if (e.key === 'm' || e.key === 'M') {
+      e.preventDefault();
+      const muted = sfx.toggleMute();
+      syncQuickMuteButton();
+      showToast(t(muted ? 'hud.muted' : 'hud.unmuted'));
+    }
   });
 
   attachTabSwipeGesture({
@@ -584,7 +620,9 @@ async function init(): Promise<void> {
   });
 
   hydrateStaticIcons();
+  applyStaticTranslations();
   mountBottomNavBars(sfx, switchScreen);
+  syncQuickMuteButton();
 
   const loadPromise = Promise.all([sprites.load(), loadManifest()]).then(async ([, files]) => {
     levelFiles = files;
@@ -615,6 +653,13 @@ async function init(): Promise<void> {
     sfx,
     sprites,
     persistProfile: () => saveProfile(profile),
+  });
+  rewardsModal = initRewardsModal({
+    profile,
+    sfx,
+    persistAndSyncProfile,
+    setScreensInert,
+    showToast,
   });
 
   await captureOAuthSessionFromUrl(profile);

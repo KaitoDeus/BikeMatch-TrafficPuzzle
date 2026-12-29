@@ -1,6 +1,7 @@
 import type { SoundEffects } from '../audio/sfx.ts';
 import type { SpriteSheetManager } from '../render/spritesheet.ts';
 import type { PlayerProfile } from '../state/player-profile.ts';
+import { t } from './i18n.ts';
 import { renderIcon } from './icons.ts';
 import { DEMO_H, DEMO_W, TutorialDemoPlayer, type TutorialTab } from './tutorial-demos.ts';
 
@@ -118,19 +119,19 @@ export function initTutorialController(deps: TutorialDeps): TutorialController {
             <div class="tutorial-info-grid">
               <div class="tutorial-info-card">
                 <div class="tutorial-info-icon"><img src="./assets/obstacles/barrier.png" width="24" height="24" alt="" style="object-fit:contain;" /></div>
-                <div class="tutorial-info-copy"><strong>Barrier</strong><span>Route Around</span></div>
+                <div class="tutorial-info-copy"><strong>${t('tut.barrier')}</strong><span>${t('tut.barrierSub')}</span></div>
               </div>
               <div class="tutorial-info-card">
-                <div class="tutorial-info-icon"><img src="./assets/obstacles/garage.png" width="24" height="24" alt="" style="object-fit:contain;transform: rotate(180deg);" /></div>
-                <div class="tutorial-info-copy"><strong>Colored Locks</strong><span>Match Key Color</span></div>
+                <div class="tutorial-info-icon">${renderIcon('padlock', 20)}</div>
+                <div class="tutorial-info-copy"><strong>${t('tut.locks')}</strong><span>${t('tut.locksSub')}</span></div>
               </div>
               <div class="tutorial-info-card">
-                <div class="tutorial-info-icon">${renderIcon('flag', 18)}</div>
-                <div class="tutorial-info-copy"><strong>Signal</strong><span>Flips Every N Moves</span></div>
+                <div class="tutorial-info-icon">${renderIcon('signal', 20)}</div>
+                <div class="tutorial-info-copy"><strong>${t('tut.signal')}</strong><span>${t('tut.signalSub')}</span></div>
               </div>
               <div class="tutorial-info-card">
-                <div class="tutorial-info-icon">${renderIcon('hint', 18)}</div>
-                <div class="tutorial-info-copy"><strong>Mystery Tarp</strong><span>Clear Neighbor to Reveal</span></div>
+                <div class="tutorial-info-icon">${renderIcon('tarp', 20)}</div>
+                <div class="tutorial-info-copy"><strong>${t('tut.tarp')}</strong><span>${t('tut.tarpSub')}</span></div>
               </div>
             </div>
           `
@@ -140,13 +141,13 @@ export function initTutorialController(deps: TutorialDeps): TutorialController {
     layer.innerHTML = `
       <div class="tutorial-video-card" role="dialog" aria-modal="true" aria-label="How to Play">
         <div class="tutorial-video-header">
-          <h2 class="tutorial-video-title">How to Play</h2>
+          <h2 class="tutorial-video-title">${t('tut.title')}</h2>
         </div>
         <div class="tutorial-tabs">
-          <button class="tutorial-tab-btn ${activeTab === 'basics' ? 'is-active' : ''}" data-tut-tab="basics" type="button">Basics</button>
-          <button class="tutorial-tab-btn ${activeTab === 'rules' ? 'is-active' : ''}" data-tut-tab="rules" type="button">Rules</button>
-          <button class="tutorial-tab-btn ${activeTab === 'boosters' ? 'is-active' : ''}" data-tut-tab="boosters" type="button">Boosters</button>
-          <button class="tutorial-tab-btn ${activeTab === 'obstacles' ? 'is-active' : ''}" data-tut-tab="obstacles" type="button">Obstacles</button>
+          <button class="tutorial-tab-btn ${activeTab === 'basics' ? 'is-active' : ''}" data-tut-tab="basics" type="button">${t('tut.basics')}</button>
+          <button class="tutorial-tab-btn ${activeTab === 'rules' ? 'is-active' : ''}" data-tut-tab="rules" type="button">${t('tut.rules')}</button>
+          <button class="tutorial-tab-btn ${activeTab === 'boosters' ? 'is-active' : ''}" data-tut-tab="boosters" type="button">${t('tut.boosters')}</button>
+          <button class="tutorial-tab-btn ${activeTab === 'obstacles' ? 'is-active' : ''}" data-tut-tab="obstacles" type="button">${t('tut.obstacles')}</button>
         </div>
         <div class="tutorial-canvas-wrap">
           <canvas id="tutorial-demo-canvas" class="tutorial-demo-canvas"></canvas>
@@ -154,7 +155,7 @@ export function initTutorialController(deps: TutorialDeps): TutorialController {
         ${cardsHtml}
         ${TAB_LEGENDS[activeTab] ? `<div class="tutorial-visual-legend">${TAB_LEGENDS[activeTab]}</div>` : ''}
         <div class="tutorial-footer-row">
-          <button id="btn-tutorial-play" class="btn btn-success tutorial-play-btn" type="button">Got It · Play!</button>
+          <button id="btn-tutorial-play" class="btn btn-success tutorial-play-btn" type="button">${t('tut.gotIt')}</button>
         </div>
       </div>
     `;

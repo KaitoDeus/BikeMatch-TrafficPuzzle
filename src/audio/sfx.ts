@@ -343,12 +343,40 @@ export class SoundEffects {
   }
 
   playExit(): void {
-    this.playTone(250, 510, 0.11, 'triangle', 0.11);
+    const jitter = 0.96 + Math.random() * 0.08;
+    this.playTone(250 * jitter, 510 * jitter, 0.11, 'triangle', 0.11);
     this.vibrate(10);
   }
 
   playLand(): void {
-    this.playTone(340, 185, 0.055, 'sine', 0.1);
+    const jitter = 0.96 + Math.random() * 0.08;
+    this.playTone(340 * jitter, 185 * jitter, 0.055, 'sine', 0.1);
+  }
+
+  playKeyUnlock(): void {
+    this.playTone(659.25, 880.0, 0.11, 'triangle', 0.14, 0);
+    this.playTone(987.77, 1318.5, 0.16, 'sine', 0.14, 0.08);
+    this.vibrate(24);
+  }
+
+  playSignalFlip(isRed: boolean): void {
+    if (isRed) {
+      this.playTone(420, 310, 0.06, 'sine', 0.075);
+    } else {
+      this.playTone(480, 660, 0.065, 'sine', 0.08);
+    }
+  }
+
+  playTarpReveal(): void {
+    this.playTone(320, 640, 0.09, 'triangle', 0.10, 0);
+    this.playTone(740, 920, 0.11, 'sine', 0.09, 0.055);
+  }
+
+  playStarChime(stars: number): void {
+    const pitches = [587.33, 739.99, 880.0];
+    for (let i = 0; i < Math.min(3, Math.max(1, stars)); i++) {
+      this.playTone(pitches[i], pitches[i], 0.14, 'triangle', 0.11, i * 0.09);
+    }
   }
 
   playBlocked(): void {

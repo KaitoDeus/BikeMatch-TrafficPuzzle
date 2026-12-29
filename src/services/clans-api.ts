@@ -107,10 +107,54 @@ export async function submitDailyChallengeScore(
 ): Promise<boolean> {
   const cfg = getCloudConfig();
   if (!cfg.enabled) return false;
+  const cleanMoves = Math.max(1, Math.round(moves));
+  const cleanDur = Math.max(1, Math.round(durationSec));
   try {
     const token = await ensureSupabaseSession(profile);
     if (!token) return false;
     await syncProfileToCloud(profile);
+
+    // Check existing score so replays only overwrite when strictly better (fewer moves, or faster tiebreak)
+    const getRes = await fetch(
+      `${cfg.supabaseUrl}/rest/v1/daily_challenge_scores?challenge_date=eq.${encodeURIComponent(dateKey)}&user_id=eq.${encodeURIComponent(profile.userId)}&select=id,moves,duration_sec`,
+      {
+        headers: {
+          apikey: cfg.supabaseAnonKey,
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    if (getRes.ok) {
+      const existing = (await getRes.json()) as Array<{
+        id: string;
+        moves: number;
+        duration_sec: number;
+      }>;
+      if (existing.length > 0) {
+        const cur = existing[0];
+        const isBetter =
+          cleanMoves < cur.moves || (cleanMoves === cur.moves && cleanDur < cur.duration_sec);
+        if (!isBetter) return true;
+        const patchRes = await fetch(
+          `${cfg.supabaseUrl}/rest/v1/daily_challenge_scores?id=eq.${encodeURIComponent(cur.id)}`,
+          {
+            method: 'PATCH',
+            headers: {
+              apikey: cfg.supabaseAnonKey,
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              player_name: profile.playerName.slice(0, 32) || 'Rider',
+              moves: cleanMoves,
+              duration_sec: cleanDur,
+            }),
+          }
+        );
+        return patchRes.ok;
+      }
+    }
+
     const res = await fetch(`${cfg.supabaseUrl}/rest/v1/daily_challenge_scores`, {
       method: 'POST',
       headers: {
@@ -123,8 +167,8 @@ export async function submitDailyChallengeScore(
         user_id: profile.userId,
         challenge_date: dateKey,
         player_name: profile.playerName.slice(0, 32) || 'Rider',
-        moves: Math.max(1, Math.round(moves)),
-        duration_sec: Math.max(1, Math.round(durationSec)),
+        moves: cleanMoves,
+        duration_sec: cleanDur,
       }),
     });
     return res.ok;

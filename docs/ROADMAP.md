@@ -21,8 +21,7 @@
 - [ ] **Configure Live IAP Provider Keys** (`STRIPE_SECRET_KEY`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, or `APP_STORE_PRIVATE_KEY`) in Supabase Edge Function secrets for live receipt verification.
 
 ### Priority 2 — Optional Art & 3D Enhancements
-- [ ] **Regenerate Remaining Painterly Backdrops (When `image-generator` Capacity Allows):** *Hoi An*, *Sa Pa* (returned HTTP 503 on `2026-12-29`), *Ha Long*, *Can Tho*, plus bespoke backdrops for the 6 newer cities (*Da Lat, Ninh Binh, Quy Nhon, Cat Ba, Con Dao, Phong Nha* currently reusing matching scenic palettes).
-- [ ] **Sync `How to Play → Obstacles` Legend Icons:** Replace placeholder icons (flag/lightbulb/gate) in `Obstacles` tab with mini traffic-signal, `?` tarp, and colored padlock graphics matching live gameplay.
+- [ ] **Optional Bespoke Regeneration for 4 Derived Backdrops (After Image Quota Resets):** *Quy Nhon*, *Cat Ba*, *Con Dao*, and *Phong Nha* currently ship distinct mirrored, color-graded painterly variants derived from our 12 bespoke AI vistas (`asset-manifest.json` `v2.2.0`).
 - [ ] **Optional Custom `.glb` Showroom Motorcycles:** Author/optimize Meshopt + WebP (≤1024px) `.glb` bikes under `public/assets/models/` (`blender` not installed locally; `loadOptionalBikeGlb` adapter is ready).
 
 ### Priority 3 — Native Mobile Packaging, Monetization & Launch Readiness

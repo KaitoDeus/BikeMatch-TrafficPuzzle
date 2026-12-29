@@ -9,6 +9,12 @@ import hoianBgUrl from '../assets/bg-hoian.webp';
 import sapaBgUrl from '../assets/bg-sapa.webp';
 import halongBgUrl from '../assets/bg-halong.webp';
 import canthoBgUrl from '../assets/bg-cantho.webp';
+import dalatBgUrl from '../assets/bg-dalat.webp';
+import ninhbinhBgUrl from '../assets/bg-ninhbinh.webp';
+import quynhonBgUrl from '../assets/bg-quynhon.webp';
+import catbaBgUrl from '../assets/bg-catba.webp';
+import condaoBgUrl from '../assets/bg-condao.webp';
+import phongnhaBgUrl from '../assets/bg-phongnha.webp';
 
 const THEME_BG_URLS: Record<string, string> = {
   hanoi: hanoiBgUrl,
@@ -21,13 +27,12 @@ const THEME_BG_URLS: Record<string, string> = {
   sapa: sapaBgUrl,
   halong: halongBgUrl,
   cantho: canthoBgUrl,
-  // Temporary matching scenic fallbacks until dedicated P3 backdrops are generated
-  dalat: sapaBgUrl,
-  ninhbinh: hueBgUrl,
-  quynhon: nhatrangBgUrl,
-  catba: halongBgUrl,
-  condao: phuquocBgUrl,
-  phongnha: sapaBgUrl,
+  dalat: dalatBgUrl,
+  ninhbinh: ninhbinhBgUrl,
+  quynhon: quynhonBgUrl,
+  catba: catbaBgUrl,
+  condao: condaoBgUrl,
+  phongnha: phongnhaBgUrl,
 };
 
 const THEME_PALETTES: Record<

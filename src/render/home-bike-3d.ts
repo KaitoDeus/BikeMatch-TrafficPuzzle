@@ -453,16 +453,16 @@ export class HomeBike3DStage {
     const aspect = w / h;
     this.camera.aspect = aspect;
     // Frame the bike with headroom below Streak Race banner AND clearance above Equipped + Daily dock
-    const camZ = aspect < 0.56 ? 6.55 : aspect < 0.68 ? 6.45 : 6.3;
-    const camY = aspect < 0.56 ? 1.54 : 1.56;
+    const camZ = aspect < 0.56 ? 6.65 : aspect < 0.68 ? 6.55 : 6.4;
+    const camY = aspect < 0.56 ? 1.56 : 1.58;
     this.camera.position.set(0, camY, camZ);
-    this.camera.lookAt(0, 0.44, 0);
+    this.camera.lookAt(0, 0.36, 0);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
 
     // Seat tires squarely in the open center band with visible contact AO shadow
-    const s = aspect < 0.56 ? 0.57 : aspect < 0.68 ? 0.58 : 0.57;
-    const baseY = aspect < 0.56 ? 0.14 : 0.16;
+    const s = aspect < 0.56 ? 0.55 : aspect < 0.68 ? 0.56 : 0.55;
+    const baseY = aspect < 0.56 ? 0.20 : 0.22;
     this.rootGroup.scale.setScalar(s);
     this.rootGroup.position.y = baseY;
     this.shadowCatcher.position.y = baseY;

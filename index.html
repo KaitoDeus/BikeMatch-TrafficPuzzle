@@ -165,19 +165,26 @@
         </header>
 
         <div class="home-body">
-          <!-- Interactive Streak Event Strip -->
-          <button id="btn-open-streak" class="streak-banner-btn" type="button">
-            <div class="streak-banner-top">
-              <span class="inline-icon-row">
-                <span class="ui-icon" data-icon="flag" data-icon-size="17"></span>
-                <span><strong>Streak Race</strong> · Win streaks multiply coins!</span>
-              </span>
-              <span id="home-streak-badge" class="streak-mult-pill">x1</span>
-            </div>
-            <div class="streak-progress-track">
-              <div id="home-streak-fill" class="streak-progress-fill"></div>
-            </div>
-          </button>
+          <!-- Interactive Streak Event Strip + Daily Rewards & Quests -->
+          <div class="home-top-strip">
+            <button id="btn-open-streak" class="streak-banner-btn" type="button">
+              <div class="streak-banner-top">
+                <span class="inline-icon-row">
+                  <span class="ui-icon" data-icon="flag" data-icon-size="17"></span>
+                  <span><strong data-i18n="home.streakTitle">Streak Race</strong> · <span data-i18n="home.streakSub">Multiply coin rewards!</span></span>
+                </span>
+                <span id="home-streak-badge" class="streak-mult-pill">x1</span>
+              </div>
+              <div class="streak-progress-track">
+                <div id="home-streak-fill" class="streak-progress-fill"></div>
+              </div>
+            </button>
+            <button id="btn-home-rewards" class="btn btn-primary rewards-pill-btn" type="button" aria-label="Daily Rewards and Quests" title="Daily Rewards & Quests">
+              <span class="ui-icon" data-icon="calendar" data-icon-size="18"></span>
+              <span data-i18n="home.rewards">Rewards</span>
+              <span id="rewards-unclaimed-dot" class="unclaimed-dot hidden" aria-hidden="true"></span>
+            </button>
+          </div>
 
           <!-- Spacer so 3D city & scooter remain unobstructed in the center -->
           <div class="home-stage-spacer" aria-hidden="true"></div>
@@ -245,6 +252,16 @@
               <strong>03:00</strong>
             </span>
             <button
+              id="btn-gameplay-mute"
+              class="btn btn-secondary btn-icon"
+              type="button"
+              aria-label="Toggle Sound"
+              aria-pressed="false"
+              title="Toggle SFX (M)"
+            >
+              <span class="ui-icon" data-icon="soundOn" data-icon-size="18"></span>
+            </button>
+            <button
               class="btn btn-secondary btn-icon"
               data-open-settings
               type="button"
@@ -299,10 +316,10 @@
 
         <div class="subpage-scroll">
           <div class="seg-tabs" id="lb-tabs">
-            <button class="btn btn-primary" data-lb-tab="weekly" type="button">Weekly</button>
-            <button class="btn btn-secondary" data-lb-tab="players" type="button">Players</button>
-            <button class="btn btn-secondary" data-lb-tab="teams" type="button">Teams</button>
-            <button class="btn btn-secondary" data-lb-tab="daily" type="button">Daily</button>
+            <button class="btn btn-primary" data-lb-tab="weekly" data-i18n="lb.weekly" type="button">Weekly</button>
+            <button class="btn btn-secondary" data-lb-tab="players" data-i18n="lb.players" type="button">Players</button>
+            <button class="btn btn-secondary" data-lb-tab="teams" data-i18n="lb.teams" type="button">Teams</button>
+            <button class="btn btn-secondary" data-lb-tab="daily" data-i18n="lb.daily" type="button">Daily</button>
           </div>
 
           <div id="lb-podium" class="podium-stage"></div>
@@ -480,7 +497,11 @@
             </button>
             <button id="btn-replay-tutorial" class="btn btn-secondary settings-progress-btn" type="button">
               <span class="ui-icon" data-icon="hint" data-icon-size="16"></span>
-              <span>Replay Tutorial</span>
+              <span data-i18n="settings.replayTutorial">Replay Tutorial</span>
+            </button>
+            <button id="btn-lang-toggle" class="btn btn-secondary settings-progress-btn" type="button">
+              <span class="ui-icon" data-icon="globe" data-icon-size="16"></span>
+              <span>Language: EN</span>
             </button>
           </div>
 
@@ -545,18 +566,22 @@
           </div>
 
           <div class="gameplay-settings-actions">
+            <button id="btn-gp-lang-toggle" class="btn btn-secondary" type="button">
+              <span class="ui-icon" data-icon="globe" data-icon-size="16"></span>
+              <span>Language: EN</span>
+            </button>
             <button id="btn-gp-resume" class="btn btn-success btn-jumbo" type="button">
               <span class="ui-icon" data-icon="play" data-icon-size="16"></span>
-              <span>Resume</span>
+              <span data-i18n="settings.resume">Resume</span>
             </button>
             <div class="settings-actions">
               <button id="btn-settings-restart" class="btn btn-primary" type="button">
                 <span class="ui-icon" data-icon="restart" data-icon-size="16"></span>
-                <span>Restart</span>
+                <span data-i18n="settings.restart">Restart</span>
               </button>
               <button id="btn-settings-home" class="btn btn-danger" type="button">
                 <span class="ui-icon" data-icon="home" data-icon-size="16"></span>
-                <span>Quit</span>
+                <span data-i18n="settings.quit">Quit</span>
               </button>
             </div>
           </div>

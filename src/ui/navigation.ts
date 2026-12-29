@@ -1,4 +1,5 @@
 import type { SoundEffects } from '../audio/sfx.ts';
+import { t } from './i18n.ts';
 import { renderIcon, type UiIconName } from './icons.ts';
 
 export type ScreenId =
@@ -14,12 +15,12 @@ export type ScreenId =
 
 export const TAB_SCREEN_ORDER: ScreenId[] = ['shop', 'leaderboard', 'home', 'teams', 'collection'];
 
-const BOTTOM_NAV_ITEMS: Array<{ id: ScreenId; icon: UiIconName; label: string }> = [
-  { id: 'shop', icon: 'shop', label: 'Shop' },
-  { id: 'leaderboard', icon: 'trophy', label: 'Ranks' },
-  { id: 'home', icon: 'home', label: 'Home' },
-  { id: 'teams', icon: 'team', label: 'Teams' },
-  { id: 'collection', icon: 'collection', label: 'Garage' },
+const BOTTOM_NAV_ITEMS: Array<{ id: ScreenId; icon: UiIconName; labelKey: string }> = [
+  { id: 'shop', icon: 'shop', labelKey: 'nav.shop' },
+  { id: 'leaderboard', icon: 'trophy', labelKey: 'nav.ranks' },
+  { id: 'home', icon: 'home', labelKey: 'nav.home' },
+  { id: 'teams', icon: 'team', labelKey: 'nav.teams' },
+  { id: 'collection', icon: 'collection', labelKey: 'nav.garage' },
 ];
 
 export function mountBottomNavBars(
@@ -33,7 +34,7 @@ export function mountBottomNavBars(
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `bottom-tab-btn${item.id === activeId ? ' is-active' : ''}`;
-      btn.innerHTML = `<span class="tab-icon">${renderIcon(item.icon, item.id === activeId ? 28 : 25)}</span><span class="tab-label">${item.label}</span>`;
+      btn.innerHTML = `<span class="tab-icon">${renderIcon(item.icon, item.id === activeId ? 28 : 25)}</span><span class="tab-label">${t(item.labelKey)}</span>`;
       btn.addEventListener('click', () => {
         sfx.unlockFromGesture();
         sfx.playUiClick();

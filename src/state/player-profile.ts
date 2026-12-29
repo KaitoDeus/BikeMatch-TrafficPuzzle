@@ -135,6 +135,12 @@ export interface PlayerProfile {
   dailyStreak: number;
   dailyBestStreak: number;
   dailyLastCompletedDate: string | null;
+  levelStars: Record<string, 1 | 2 | 3>;
+  loginStreakDay: number;
+  loginLastClaimDate: string | null;
+  dailyQuestsDate: string | null;
+  dailyQuestsProgress: { clearLevels: number; matches: number; useBoosters: number };
+  dailyQuestsClaimed: string[];
   equippedScooter: BikeColor;
   homeBackdrop: string;
   teamId: string | null;
@@ -179,6 +185,12 @@ function createDefaultProfile(): PlayerProfile {
     dailyStreak: 0,
     dailyBestStreak: 0,
     dailyLastCompletedDate: null,
+    levelStars: {},
+    loginStreakDay: 0,
+    loginLastClaimDate: null,
+    dailyQuestsDate: null,
+    dailyQuestsProgress: { clearLevels: 0, matches: 0, useBoosters: 0 },
+    dailyQuestsClaimed: [],
     equippedScooter: 'blue',
     homeBackdrop: 'hanoi',
     teamId: null,
@@ -225,6 +237,21 @@ export function loadProfile(): PlayerProfile {
       dailyBestStreak: typeof parsed.dailyBestStreak === 'number' ? parsed.dailyBestStreak : 0,
       dailyLastCompletedDate:
         typeof parsed.dailyLastCompletedDate === 'string' ? parsed.dailyLastCompletedDate : null,
+      levelStars:
+        parsed.levelStars && typeof parsed.levelStars === 'object' ? parsed.levelStars : {},
+      loginStreakDay: typeof parsed.loginStreakDay === 'number' ? parsed.loginStreakDay : 0,
+      loginLastClaimDate:
+        typeof parsed.loginLastClaimDate === 'string' ? parsed.loginLastClaimDate : null,
+      dailyQuestsDate:
+        typeof parsed.dailyQuestsDate === 'string' ? parsed.dailyQuestsDate : null,
+      dailyQuestsProgress: {
+        clearLevels: parsed.dailyQuestsProgress?.clearLevels ?? 0,
+        matches: parsed.dailyQuestsProgress?.matches ?? 0,
+        useBoosters: parsed.dailyQuestsProgress?.useBoosters ?? 0,
+      },
+      dailyQuestsClaimed: Array.isArray(parsed.dailyQuestsClaimed)
+        ? parsed.dailyQuestsClaimed
+        : [],
       tutorialCompleted: Boolean(parsed.tutorialCompleted),
       seenTips: Array.isArray(parsed.seenTips) ? parsed.seenTips : [],
       claimedStreakTiers: Array.isArray(parsed.claimedStreakTiers)

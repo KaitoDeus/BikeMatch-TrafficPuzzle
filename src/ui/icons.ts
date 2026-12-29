@@ -44,7 +44,16 @@ export type UiIconName =
   | 'crown'
   | 'edit'
   | 'check'
-  | 'close';
+  | 'close'
+  | 'signal'
+  | 'tarp'
+  | 'padlock'
+  | 'star'
+  | 'starEmpty'
+  | 'share'
+  | 'globe'
+  | 'calendar'
+  | 'quest';
 
 const INK = '#231F3E';
 
@@ -130,12 +139,12 @@ const ICON_PATHS: Record<UiIconName, string> = {
     <path d="M17 3.5V7.5H13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   `,
   soundOn: `
-    <path d="M4 9.5H8L13.5 5.5V18.5L8 14.5H4V9.5Z" fill="#FFFFFF" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M16.5 9C17.6 10.4 17.6 13.6 16.5 15M19 6.8C21 9.5 21 14.5 19 17.2" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M4 9.5H8L13.5 5.5V18.5L8 14.5H4V9.5Z" fill="#0EA5E9" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M16.2 9.2C17.4 10.6 17.4 13.4 16.2 14.8M18.9 6.8C21 9.6 21 14.4 18.9 17.2" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round"/>
   `,
   soundOff: `
     <path d="M4 9.5H8L13.5 5.5V18.5L8 14.5H4V9.5Z" fill="#CBD5E1" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M16.5 9.5L20.5 14.5M20.5 9.5L16.5 14.5" stroke="#E63946" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M16 9L21 15M21 9L16 15" stroke="#DC2626" stroke-width="2.7" stroke-linecap="round"/>
   `,
   musicOn: `
     <path d="M9 17.5V6.5L18.5 4.5V15.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -179,6 +188,50 @@ const ICON_PATHS: Record<UiIconName, string> = {
   `,
   close: `
     <path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+  `,
+  signal: `
+    <rect x="7" y="2.5" width="10" height="19" rx="3.2" fill="#0F172A" stroke="#CBD5E1" stroke-width="1.8"/>
+    <circle cx="12" cy="7.5" r="2.7" fill="#EF4444"/>
+    <circle cx="12" cy="12" r="2.3" fill="#FACC15" opacity="0.45"/>
+    <circle cx="12" cy="16.5" r="2.7" fill="#10B981"/>
+  `,
+  tarp: `
+    <path d="M5.5 8.5Q12 4.5 18.5 8.5L20 17.5Q16 19.5 12 18.5Q8 19.5 4 17.5Z" fill="#64748B" stroke="#CBD5E1" stroke-width="1.8" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="4.8" fill="#0F172A" stroke="#FACC15" stroke-width="1.7"/>
+    <text x="12" y="14.6" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FDE047" font-family="Fredoka, system-ui, sans-serif">?</text>
+  `,
+  padlock: `
+    <path d="M8.5 11V7.8C8.5 5.4 10 3.8 12 3.8C14 3.8 15.5 5.4 15.5 7.8V11" stroke="#78350F" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    <rect x="5" y="10.5" width="14" height="10" rx="2.8" fill="#FACC15" stroke="#78350F" stroke-width="2"/>
+    <circle cx="12" cy="15.2" r="1.9" fill="#78350F"/>
+    <path d="M12 16.5V18.4" stroke="#78350F" stroke-width="1.8" stroke-linecap="round"/>
+  `,
+  star: `
+    <path d="M12 3L14.8 8.7L21 9.6L16.5 14L17.6 20.2L12 17.2L6.4 20.2L7.5 14L3 9.6L9.2 8.7L12 3Z" fill="#FFD43B" stroke="#78350F" stroke-width="1.8" stroke-linejoin="round"/>
+  `,
+  starEmpty: `
+    <path d="M12 3L14.8 8.7L21 9.6L16.5 14L17.6 20.2L12 17.2L6.4 20.2L7.5 14L3 9.6L9.2 8.7L12 3Z" fill="#475569" stroke="#94A3B8" stroke-width="1.6" stroke-linejoin="round"/>
+  `,
+  share: `
+    <circle cx="18" cy="5.5" r="2.6" fill="#38BDF8" stroke="${INK}" stroke-width="1.6"/>
+    <circle cx="6" cy="12" r="2.6" fill="#38BDF8" stroke="${INK}" stroke-width="1.6"/>
+    <circle cx="18" cy="18.5" r="2.6" fill="#38BDF8" stroke="${INK}" stroke-width="1.6"/>
+    <path d="M8.3 10.7L15.7 6.8M8.3 13.3L15.7 17.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+  `,
+  globe: `
+    <circle cx="12" cy="12" r="9" fill="#38BDF8" stroke="${INK}" stroke-width="1.8"/>
+    <ellipse cx="12" cy="12" rx="4.2" ry="9" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+    <path d="M3.5 12H20.5M4.8 8H19.2M4.8 16H19.2" stroke="#FFFFFF" stroke-width="1.4"/>
+  `,
+  calendar: `
+    <rect x="3.5" y="5.5" width="17" height="15" rx="2.5" fill="#FFFBEB" stroke="${INK}" stroke-width="1.9"/>
+    <path d="M3.5 9.5H20.5" stroke="#EF4444" stroke-width="4"/>
+    <path d="M8 3.5V7M16 3.5V7" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M12 12.2L13.1 14.3L15.4 14.7L13.7 16.3L14.1 18.6L12 17.5L9.9 18.6L10.3 16.3L8.6 14.7L10.9 14.3Z" fill="#F59E0B"/>
+  `,
+  quest: `
+    <rect x="4.5" y="3.5" width="15" height="17" rx="2.4" fill="#ECFDF5" stroke="${INK}" stroke-width="1.9"/>
+    <path d="M8 9L9.8 10.8L13.2 7.4M8 15H16" stroke="#059669" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
   `,
 };
 

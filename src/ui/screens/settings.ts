@@ -6,6 +6,7 @@ import {
 } from '../../io/notifications.ts';
 import { syncProfileToCloud } from '../../services/backend-client.ts';
 import type { PlayerProfile } from '../../state/player-profile.ts';
+import { getLocale, t, toggleLocale } from '../i18n.ts';
 import { renderIcon } from '../icons.ts';
 
 export interface SettingsControllerDeps {
@@ -21,6 +22,7 @@ export interface SettingsControllerDeps {
   onQuitToHome: () => void;
   onSaveProgress?: () => void;
   onReplayTutorial?: () => void;
+  onLanguageChanged?: () => void;
 }
 
 export interface SettingsController {
@@ -43,6 +45,8 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
   const btnSettingsPrivacy = document.getElementById('btn-settings-privacy') as HTMLButtonElement;
   const btnSettingsProgress = document.getElementById('btn-settings-progress') as HTMLButtonElement;
   const btnReplayTutorial = document.getElementById('btn-replay-tutorial') as HTMLButtonElement | null;
+  const btnLangToggle = document.getElementById('btn-lang-toggle') as HTMLButtonElement | null;
+  const btnGpLangToggle = document.getElementById('btn-gp-lang-toggle') as HTMLButtonElement | null;
   const sliderSfxVolume = document.getElementById('slider-sfx-volume') as HTMLInputElement;
   const labelSfxVolume = document.getElementById('label-sfx-volume') as HTMLSpanElement;
   const sliderMusicVolume = document.getElementById('slider-music-volume') as HTMLInputElement;
@@ -102,8 +106,13 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
     labelGpMusicVolume.textContent = `${musPct}%`;
 
     const isGoogle = deps.profile.authProvider === 'google';
-    const progressText = isGoogle ? 'Google Cloud · Sync Now' : 'Sync Cloud Save';
+    const progressText = isGoogle ? 'Google Cloud · Sync Now' : t('settings.syncCloud');
     btnSettingsProgress.innerHTML = `${renderIcon('check', 18)}<span>${progressText}</span>`;
+
+    const langLabel = `${t('settings.language')}: ${getLocale().toUpperCase()}`;
+    [btnLangToggle, btnGpLangToggle].forEach((b) => {
+      if (b) b.innerHTML = `${renderIcon('globe', 16)}<span>${langLabel}</span>`;
+    });
   };
 
   const open = (): void => {
@@ -225,6 +234,15 @@ export function createSettingsController(deps: SettingsControllerDeps): Settings
     deps.sfx.playUiClick();
     close();
     deps.onReplayTutorial?.();
+  });
+
+  [btnLangToggle, btnGpLangToggle].forEach((btn) => {
+    btn?.addEventListener('click', () => {
+      deps.sfx.playUiClick();
+      toggleLocale();
+      updateButtons();
+      deps.onLanguageChanged?.();
+    });
   });
 
   [sliderSfxVolume, sliderGpSfxVolume].forEach((slider) => {
