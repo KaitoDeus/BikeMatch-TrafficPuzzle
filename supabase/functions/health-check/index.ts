@@ -1,15 +1,42 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-};
+const ALLOWED_ORIGINS = new Set([
+  'https://bikematch-trafficpuzzle.vercel.app',
+  'https://kaitodeus.github.io',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+]);
+
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('Origin') ?? '';
+  const allowOrigin = ALLOWED_ORIGINS.has(origin)
+    ? origin
+    : 'https://bikematch-trafficpuzzle.vercel.app';
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    Vary: 'Origin',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-ops-cron-secret',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  };
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i += 1) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff === 0;
+}
 
 interface ProbeTarget {
   service_name: string;
   target_url: string;
-  expectJsonKey?: string;
 }
 
 interface ProbeResult {
@@ -32,7 +59,7 @@ async function runProbe(target: ProbeTarget): Promise<ProbeResult> {
       method: 'GET',
       redirect: 'follow',
       signal: ctrl.signal,
-      headers: { 'User-Agent': 'BikeMatch-HealthCheck/1.0' },
+      headers: { 'User-Agent': 'BikeMatch-HealthCheck/2.0' },
     });
     const latency_ms = Date.now() - started;
     const ok = res.status >= 200 && res.status < 400;
@@ -45,13 +72,14 @@ async function runProbe(target: ProbeTarget): Promise<ProbeResult> {
       error_message: ok ? null : `HTTP ${res.status}`,
     };
   } catch (err) {
+    console.error('Probe failure', target.service_name, err instanceof Error ? err.message : err);
     return {
       service_name: target.service_name,
       target_url: target.target_url,
       status_code: null,
       latency_ms: Date.now() - started,
       ok: false,
-      error_message: err instanceof Error ? err.message.slice(0, 180) : 'Network error',
+      error_message: 'Network error',
     };
   } finally {
     clearTimeout(timer);
@@ -73,7 +101,7 @@ async function sendAlertsIfConfigured(failures: ProbeResult[]): Promise<void> {
         body: JSON.stringify({ content: summary }),
       });
     } catch {
-      // Non-fatal alert error
+      console.error('Discord webhook failed');
     }
   }
 
@@ -87,28 +115,92 @@ async function sendAlertsIfConfigured(failures: ProbeResult[]): Promise<void> {
         body: JSON.stringify({ chat_id: tgChat, text: summary }),
       });
     } catch {
-      // Non-fatal alert error
+      console.error('Telegram alert failed');
     }
   }
 }
 
+async function audit(
+  admin: ReturnType<typeof createClient>,
+  actorId: string | null,
+  actorRole: string,
+  outcome: 'allowed' | 'denied' | 'error',
+  metadata: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await admin.from('ops_audit_logs').insert({
+      actor_id: actorId,
+      actor_role: actorRole,
+      action: 'health_probe',
+      target: 'live_services',
+      outcome,
+      metadata,
+    });
+  } catch {
+    console.error('Audit log insert failed');
+  }
+}
+
 Deno.serve(async (req: Request) => {
+  const headers = corsHeaders(req);
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: CORS_HEADERS });
+    return new Response('ok', { headers });
+  }
+  if (req.method !== 'POST') {
+    return Response.json({ ok: false, error: 'Method not allowed' }, { status: 405, headers });
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   if (!supabaseUrl || !serviceKey) {
-    return new Response(JSON.stringify({ ok: false, error: 'Missing Supabase env' }), {
-      status: 500,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-    });
+    return Response.json({ ok: false, error: 'Service misconfigured' }, { status: 500, headers });
   }
 
   const admin = createClient(supabaseUrl, serviceKey);
 
-  // Unconditional 30s rate-limit guard so public triggers/crons cannot flood health logs
+  // Dual-mode auth: (A) constant-time cron secret header OR (B) non-anonymous operator/owner JWT
+  let actorId: string | null = null;
+  let actorRole: string | null = null;
+
+  const cronSecret = Deno.env.get('OPS_CRON_SECRET')?.trim() ?? '';
+  const providedCron = req.headers.get('x-ops-cron-secret')?.trim() ?? '';
+  if (cronSecret.length >= 24 && providedCron.length > 0 && timingSafeEqual(providedCron, cronSecret)) {
+    actorRole = 'cron';
+  } else {
+    const authHeader = req.headers.get('Authorization') ?? '';
+    if (!authHeader.startsWith('Bearer ')) {
+      await audit(admin, null, 'anonymous', 'denied', { reason: 'missing_credentials' });
+      return Response.json({ ok: false, error: 'Unauthorized' }, { status: 401, headers });
+    }
+    const authClient = createClient(supabaseUrl, anonKey || serviceKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData, error: authErr } = await authClient.auth.getUser();
+    if (authErr || !userData?.user) {
+      await audit(admin, null, 'invalid_jwt', 'denied', { reason: 'invalid_token' });
+      return Response.json({ ok: false, error: 'Unauthorized' }, { status: 401, headers });
+    }
+    if (userData.user.is_anonymous) {
+      await audit(admin, userData.user.id, 'anonymous_user', 'denied', { reason: 'anonymous_forbidden' });
+      return Response.json({ ok: false, error: 'Forbidden' }, { status: 403, headers });
+    }
+
+    const { data: roleRow } = await admin
+      .from('ops_user_roles')
+      .select('role')
+      .eq('user_id', userData.user.id)
+      .maybeSingle();
+
+    if (!roleRow || !['operator', 'owner'].includes(roleRow.role)) {
+      await audit(admin, userData.user.id, roleRow?.role ?? 'none', 'denied', { reason: 'insufficient_role' });
+      return Response.json({ ok: false, error: 'Forbidden: operator or owner role required' }, { status: 403, headers });
+    }
+    actorId = userData.user.id;
+    actorRole = roleRow.role;
+  }
+
+  // Unconditional 30s rate-limit guard so triggers cannot flood health logs or webhooks
   const { data: recent } = await admin
     .from('service_health_logs')
     .select('checked_at')
@@ -117,13 +209,14 @@ Deno.serve(async (req: Request) => {
   if (recent && recent[0]?.checked_at) {
     const ageMs = Date.now() - new Date(recent[0].checked_at).getTime();
     if (ageMs < 30_000) {
-      return new Response(
-        JSON.stringify({ ok: true, skipped: true, reason: 'Checked < 30s ago' }),
-        { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+      return Response.json(
+        { ok: true, skipped: true, reason: 'Checked less than 30s ago' },
+        { status: 200, headers },
       );
     }
   }
 
+  // Strict server-controlled target allowlist (prevents SSRF)
   const targets: ProbeTarget[] = [
     { service_name: 'vercel_web', target_url: 'https://bikematch-trafficpuzzle.vercel.app/' },
     { service_name: 'github_pages', target_url: 'https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/' },
@@ -132,7 +225,6 @@ Deno.serve(async (req: Request) => {
   ];
 
   const results = await Promise.all(targets.map(runProbe));
-  // supabase_api returns 401/404 without apikey header, so treat any reachable HTTP response (<500) as alive
   for (const r of results) {
     if (r.service_name === 'supabase_api' && r.status_code !== null && r.status_code < 500) {
       r.ok = true;
@@ -145,22 +237,22 @@ Deno.serve(async (req: Request) => {
     console.error('Failed to insert health logs:', insertErr.message);
   }
 
-  // Keep table lean: retain most recent 7 days of checks
   const cutoff = new Date(Date.now() - 7 * 86_400_000).toISOString();
   await admin.from('service_health_logs').delete().lt('checked_at', cutoff);
 
   const failures = results.filter((r) => !r.ok);
   await sendAlertsIfConfigured(failures);
+  await audit(admin, actorId, actorRole, 'allowed', {
+    total: results.length,
+    failed: failures.map((f) => f.service_name),
+  });
 
-  return new Response(
-    JSON.stringify({
+  return Response.json(
+    {
       ok: failures.length === 0,
       checked_at: new Date().toISOString(),
       results,
-    }),
-    {
-      status: 200,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-    }
+    },
+    { status: 200, headers },
   );
 });

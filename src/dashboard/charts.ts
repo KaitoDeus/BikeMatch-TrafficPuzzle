@@ -263,7 +263,9 @@ export function renderFunnelList(rows: LevelFunnelRow[], lang: Lang): string {
             <div class="funnel-row">
               <span class="funnel-lvl mono">${label}</span>
               <div class="funnel-track" aria-hidden="true">
-                <span class="funnel-fill" style="width:${pct}%"></span>
+                <svg class="funnel-svg" viewBox="0 0 100 8" preserveAspectRatio="none">
+                  <rect x="0" y="0" width="${pct}" height="8" rx="1" fill="#E8A331"/>
+                </svg>
               </div>
               <span class="funnel-val mono">${r.clears} ${clearsLabel}</span>
             </div>

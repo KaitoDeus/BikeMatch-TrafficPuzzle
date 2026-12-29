@@ -20,14 +20,32 @@ const PRODUCT_GRANTS: Record<string, { coins?: number; noAds?: boolean; tourPass
   'com.bikematch.tour_pass': { tourPass: true, coins: 1200 },
 };
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+const ALLOWED_ORIGINS = new Set([
+  'https://bikematch-trafficpuzzle.vercel.app',
+  'https://kaitodeus.github.io',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:4173',
+  'http://127.0.0.1:4173',
+]);
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return Response.json(body, { status, headers: CORS_HEADERS });
+function corsHeadersFor(req: Request): Record<string, string> {
+  const origin = req.headers.get('Origin') ?? '';
+  return {
+    'Access-Control-Allow-Origin': ALLOWED_ORIGINS.has(origin)
+      ? origin
+      : 'https://bikematch-trafficpuzzle.vercel.app',
+    Vary: 'Origin',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  };
+}
+
+function jsonResponse(body: unknown, status = 200, req?: Request): Response {
+  const headers = req
+    ? corsHeadersFor(req)
+    : { 'Access-Control-Allow-Origin': 'https://bikematch-trafficpuzzle.vercel.app' };
+  return Response.json(body, { status, headers });
 }
 
 function isProviderConfigured(platform: VerifyReceiptPayload['platform']): boolean {
@@ -213,7 +231,7 @@ async function verifyAppleReceipt(
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: CORS_HEADERS });
+    return new Response('ok', { headers: corsHeadersFor(req) });
   }
 
   try {
@@ -290,6 +308,7 @@ Deno.serve(async (req: Request) => {
 
     return jsonResponse({ verified: isVerified, grant });
   } catch (err) {
-    return jsonResponse({ error: String(err) }, 500);
+    console.error('verify-receipt error:', err instanceof Error ? err.message : err);
+    return jsonResponse({ error: 'Internal server error' }, 500, req);
   }
 });

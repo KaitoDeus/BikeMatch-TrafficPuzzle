@@ -19,9 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Trigger Supabase health-check probe
+      - name: Trigger authenticated Supabase health-check probe
+        env:
+          OPS_CRON_SECRET: ${{ secrets.OPS_CRON_SECRET }}
         run: |
-          RESPONSE=$(curl -sS -w "\n%{http_code}" -m 20 "https://llzkusczctwnraxnjiej.supabase.co/functions/v1/health-check")
+          set -euo pipefail
+          if [ -z "${OPS_CRON_SECRET:-}" ]; then
+            echo "::error::OPS_CRON_SECRET GitHub Secret is required to authenticate the health-check probe."
+            exit 1
+          fi
+          RESPONSE=$(curl -sS -w "\n%{http_code}" -m 20 -X POST \
+            -H "x-ops-cron-secret: $OPS_CRON_SECRET" \
+            "https://llzkusczctwnraxnjiej.supabase.co/functions/v1/health-check")
           BODY=$(echo "$RESPONSE" | head -n -1)
           CODE=$(echo "$RESPONSE" | tail -n 1)
           echo "HTTP $CODE: $BODY"

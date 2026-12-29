@@ -758,3 +758,182 @@ td a:hover {
     max-width: none;
   }
 }
+
+/* Auth gate & RBAC admin panel */
+.auth-gate {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--bg-canvas);
+}
+
+.auth-card {
+  width: min(400px, 100%);
+  background: var(--surface-panel);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-panel);
+  padding: 28px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-brand > div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.auth-heading {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.auth-desc {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.auth-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.auth-label input,
+.role-form input,
+.role-form select {
+  height: 38px;
+  padding: 0 12px;
+  background: var(--surface-rail);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-control);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+.auth-label input:focus,
+.role-form input:focus,
+.role-form select:focus {
+  border-color: var(--accent);
+}
+
+.auth-error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--r-tag);
+  background: var(--err-tint);
+  border: 1px solid rgba(229, 83, 75, 0.35);
+  color: var(--err);
+  font-size: 0.75rem;
+}
+
+.auth-btn {
+  width: 100%;
+  justify-content: center;
+  height: 40px;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hairline);
+}
+
+.auth-email-chip {
+  margin: 16px 0;
+  padding: 8px 12px;
+  border-radius: var(--r-tag);
+  background: var(--surface-rail);
+  border: 1px solid var(--hairline);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
+.auth-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.75rem;
+}
+
+.funnel-svg {
+  display: block;
+  width: 100%;
+  height: 8px;
+}
+
+.access-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.admin-role-block,
+.audit-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-role-block h3,
+.audit-block h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.role-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.role-form input {
+  flex: 1 1 240px;
+  min-width: 200px;
+  font-size: 0.8125rem;
+}
+
+.role-form select {
+  font-size: 0.8125rem;
+}
+
+#access {
+  scroll-margin-top: 84px;
+}

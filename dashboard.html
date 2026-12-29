@@ -15,7 +15,51 @@
     <link rel="stylesheet" href="/src/dashboard/dashboard.css" />
   </head>
   <body>
-    <div id="dash-app" class="app-shell">
+    <!-- Fail-closed RBAC Authentication Gate (shown until Supabase Auth + ops_user_roles verified) -->
+    <div id="auth-gate" class="auth-gate">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <span id="auth-brand-slot"></span>
+          <div>
+            <span class="brand-name">Bike Match</span>
+            <span class="brand-sub" id="auth-brand-sub">Ops console</span>
+          </div>
+        </div>
+
+        <div id="auth-signin-view">
+          <h1 id="auth-title" class="auth-heading">Sign in to ops console</h1>
+          <p id="auth-subtitle" class="auth-desc">Restricted to authorized Bike Match operators (viewer, operator, owner)</p>
+          <form id="auth-form" class="auth-form" autocomplete="on">
+            <label class="auth-label">
+              <span id="auth-email-label">Email</span>
+              <input type="email" id="auth-email" name="email" autocomplete="email" required />
+            </label>
+            <label class="auth-label">
+              <span id="auth-password-label">Password</span>
+              <input type="password" id="auth-password" name="password" autocomplete="current-password" required />
+            </label>
+            <p id="auth-error" class="auth-error hidden" role="alert"></p>
+            <button type="submit" id="btn-auth-submit" class="btn btn-primary auth-btn">Sign in</button>
+          </form>
+          <div class="auth-divider"><span id="auth-or">or</span></div>
+          <button type="button" id="btn-auth-google" class="btn btn-quiet auth-btn">Continue with Google</button>
+        </div>
+
+        <div id="auth-denied-view" class="hidden">
+          <h1 id="auth-denied-title" class="auth-heading">Access denied</h1>
+          <p id="auth-denied-body" class="auth-desc">This account does not have an ops console role.</p>
+          <p id="auth-denied-email" class="auth-email-chip mono"></p>
+          <button type="button" id="btn-auth-denied-logout" class="btn btn-quiet auth-btn">Sign out</button>
+        </div>
+
+        <div class="auth-foot">
+          <a href="./index.html" class="footer-link" id="auth-back-game">Play game</a>
+          <button type="button" id="btn-auth-lang" class="btn-inline mono" aria-label="Switch language">VI</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="dash-app" class="app-shell hidden">
       <aside class="sidebar" aria-label="Dashboard navigation">
         <a href="#overview" class="brand">
           <span id="brand-mark-slot"></span>
@@ -50,6 +94,10 @@
             <span class="nav-icon" data-dicon="telemetry"></span>
             <span id="nav-telemetry">Telemetry</span>
           </a>
+          <a href="#access" class="nav-link hidden" data-nav="access" id="nav-link-access">
+            <span class="nav-icon" data-dicon="shield"></span>
+            <span id="nav-access">Access</span>
+          </a>
 
           <div id="nav-group-links" class="nav-group-label nav-group-spacer">Project</div>
           <a href="./index.html" class="nav-link nav-link-ext" id="link-play">
@@ -83,6 +131,10 @@
           </div>
           <div class="refresh-track" aria-hidden="true">
             <span id="refresh-progress" class="refresh-fill"></span>
+          </div>
+          <div class="sidebar-meta">
+            <span id="ops-role-badge" class="status-tag is-pending mono">—</span>
+            <button type="button" id="btn-sign-out" class="btn-inline">Sign out</button>
           </div>
           <div class="sidebar-meta">
             <span id="countdown-label" class="mono">60s</span>
@@ -194,6 +246,15 @@
             </div>
             <div id="player-stats-grid" class="telemetry-strip"></div>
             <div id="funnel-chart-wrap" class="funnel-body"></div>
+          </section>
+
+          <!-- Operator/Owner-only Access Control & Audit Log -->
+          <section id="access" class="panel hidden" aria-labelledby="sec-access">
+            <div class="panel-head">
+              <h2 id="sec-access">Access control and audit log</h2>
+              <span id="access-role-meta" class="meta-text mono">—</span>
+            </div>
+            <div id="access-panel-body" class="access-panel-body"></div>
           </section>
         </main>
 

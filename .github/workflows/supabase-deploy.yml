@@ -13,6 +13,9 @@ concurrency:
   group: supabase-deploy-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   backend-tests:
     name: Backend & Schema Verification
@@ -73,3 +76,4 @@ jobs:
           echo "Deploying Edge Functions..."
           supabase functions deploy verify-win --no-verify-jwt=false
           supabase functions deploy verify-receipt --no-verify-jwt=false
+          supabase functions deploy health-check --no-verify-jwt=true

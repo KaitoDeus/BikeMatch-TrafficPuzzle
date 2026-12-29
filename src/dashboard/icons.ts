@@ -16,7 +16,8 @@ export type DashIconName =
   | 'issue'
   | 'pr'
   | 'globe'
-  | 'arrowUpDown';
+  | 'arrowUpDown'
+  | 'shield';
 
 const SVG_OPEN =
   '<svg class="d-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
@@ -58,6 +59,8 @@ const PATHS: Record<DashIconName, string> = {
     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>',
   arrowUpDown:
     '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+  shield:
+    '<path d="M12 3 5 6v6c0 4.5 3 8 7 9 4-1 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
 };
 
 export function icon(name: DashIconName, className = ''): string {
