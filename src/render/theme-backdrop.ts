@@ -178,13 +178,23 @@ export interface BackdropMetrics {
 }
 
 export function preloadThemeImages(): Map<string, HTMLImageElement> {
-  const images = new Map<string, HTMLImageElement>();
-  for (const [themeId, url] of Object.entries(THEME_BG_URLS)) {
-    const img = new Image();
-    img.src = url;
-    images.set(themeId, img);
-  }
-  return images;
+  // Lazy per-theme loading avoids firing 16 competing WebP downloads during initial Splash boot.
+  return new Map<string, HTMLImageElement>();
+}
+
+function getOrLoadThemeImage(
+  theme: string,
+  themeImages: Map<string, HTMLImageElement>
+): HTMLImageElement | undefined {
+  const existing = themeImages.get(theme);
+  if (existing) return existing;
+  const url = THEME_BG_URLS[theme];
+  if (!url) return undefined;
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = url;
+  themeImages.set(theme, img);
+  return img;
 }
 
 export function drawThemeParkBackdrop(
@@ -213,8 +223,8 @@ export function drawThemeParkBackdrop(
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, viewW, viewH);
 
-  // Full-bleed cover-fit painterly backdrop (zero seams, zero distortion)
-  const bgImg = themeImages.get(theme);
+  // Full-bleed cover-fit painterly backdrop (loaded lazily per active level theme)
+  const bgImg = getOrLoadThemeImage(theme, themeImages);
   if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
     const iw = bgImg.naturalWidth;
     const ih = bgImg.naturalHeight;

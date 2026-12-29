@@ -179,15 +179,15 @@ async function checkTargetBrowser(browser, baseUrl, expectedLevels, targetReport
       throw new Error(`#game-canvas bounding box invalid: ${JSON.stringify(box)}`);
     }
 
-    const cols = [0.20, 0.39, 0.59, 0.79];
-    const rows = [0.49, 0.37, 0.25];
+    const cols = [0.24, 0.41, 0.59, 0.76];
+    const rows = [0.48, 0.31, 0.15];
     for (const r of rows) {
       for (const c of cols) {
         if (await page.locator('#win-celebration-overlay').isVisible().catch(() => false)) break;
         if (await page.locator('#overlay').isVisible().catch(() => false)) break;
         await dismissTutorial();
         await page.mouse.click(box.x + box.width * c, box.y + box.height * r);
-        await page.waitForTimeout(280);
+        await page.waitForTimeout(300);
       }
     }
     // Safety tap for top-row center bike (col 2, row 0) if rendering timing shifted slightly
@@ -195,7 +195,7 @@ async function checkTargetBrowser(browser, baseUrl, expectedLevels, targetReport
       !(await page.locator('#win-celebration-overlay').isVisible().catch(() => false)) &&
       !(await page.locator('#overlay').isVisible().catch(() => false))
     ) {
-      for (const ry of [0.23, 0.27, 0.21]) {
+      for (const ry of [0.14, 0.17, 0.12]) {
         if (await page.locator('#win-celebration-overlay').isVisible().catch(() => false)) break;
         await page.mouse.click(box.x + box.width * 0.59, box.y + box.height * ry);
         await page.waitForTimeout(300);

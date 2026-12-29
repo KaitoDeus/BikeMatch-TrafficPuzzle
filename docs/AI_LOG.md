@@ -293,3 +293,17 @@
   - Built modular UI under `src/dashboard/` (`dashboard.css`, `data-sources.ts`, `charts.ts`, `main.ts`) with pure-SVG uptime bars, latency sparkline, 25-level difficulty chart, funnel bars, EN/VI toggle, 60s auto-refresh, and live probe button.
   - Added schema/Edge Function assertions in `tests/backend/supabase-schema.test.ts` (`14/14 PASS`) and linked the dashboard in `README.md`.
 - **Verification:** `npm run build` **`PASS` (`1.30s`)**, `npm run test:backend` **`14/14 PASS`**, `npm run test:unit` **`23/23 PASS`**, live `health-check` probe verified (`vercel_web` `200/481ms`, `github_pages` `200/232ms`, `supabase_api` `401/13ms`, `levels_bucket` correctly flagged `400` pending JSON upload), Playwright desktop (`1280×800`) & mobile (`390×844`) **`DASH_ERRORS: []`**, `DASH_MOBILE_OVERFLOW_X: false`, EN→VI verified (`Dịch vụ Live 24/7 & Uptime`).
+
+### Entry 60 — Playtest Fixes: 56→3 Request Boot Stall, Toast Click Block & Mobile Landscape Layout (`2026-12-29`)
+- **Problem / Goal:** `/webapp-testing` + `/web-game-playtest` caught 3 real bugs across live deployed sites and multi-viewport local playtests:
+  1. **Critical live Splash freeze (`Loading... 88%`, >35s timeout on both Vercel & GH Pages):** `preloadThemeImages()` eagerly downloaded all 16 `bg-*.webp` (~1.8 MB), `sprites.load()` preloaded all 14 SVG fallbacks before `atlas.json`, and `main.ts` blocked Splash on all 25 `level-*.json` files (~56 simultaneous requests jamming browser connections).
+  2. **Toast swallowing clicks:** `.toast` sat at `bottom: 78px` (`z-index: 80`) without `pointer-events: none;`, covering and intercepting clicks on `#btn-tutorial-play` (`Got It · Play!`) right after claiming a Daily Reward.
+  3. **Mobile landscape `844×390` clipping:** `.home-stage-spacer { min-height: 200px; }` pushed `#btn-home-play` off the bottom edge (`y=432.95 > 390`).
+- **Fixes:**
+  - `src/render/theme-backdrop.ts`: switched to lazy per-theme image loading (`getOrLoadThemeImage`).
+  - `src/render/spritesheet.ts`: load `atlas.json` + `vehicles.png` first; warm only missing SVG keys (`bike-2-*`) in the background.
+  - `src/main.ts`: block Splash only on `sprites.load()` + `loadManifest()`; warm 25 `level-*.json` files in the background after entering Home.
+  - `src/styles/settings.css`: moved `.toast` to `top: 72px` with `pointer-events: none;`.
+  - `src/styles/home.css`: added `@media (max-height: 520px)` compact row layout for `Play` + `Daily Challenge` and `min-height: 28px` spacer.
+  - `scripts/check-live-web.mjs`: aligned Level 1 tap coordinates to current board grid (`cols=[0.24,0.41,0.59,0.76]`, `rows=[0.48,0.31,0.15]`).
+- **Verification:** `npm run build` **`PASS` (`1.60s`)**, deep interactive playtest **14/14 checks `PASS`** (`errors: []`, `failedRequests: []`: EN↔VI, 7-day login `450→510`, quick Mute, non-blank canvas, Level 1 win `3/3` stars, Level 2 Shuffle/Restart, Journey star+unlock, `1024×600`, `844×390`, 24/7 dashboard desktop + mobile 2-col), `npm run test:e2e` **`4/4 PASS` (`29.4s`)**.

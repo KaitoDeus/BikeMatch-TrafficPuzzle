@@ -624,9 +624,13 @@ async function init(): Promise<void> {
   mountBottomNavBars(sfx, switchScreen);
   syncQuickMuteButton();
 
-  const loadPromise = Promise.all([sprites.load(), loadManifest()]).then(async ([, files]) => {
+  // Block Splash only on sprites atlas + manifest; warm 25 level JSONs in the background!
+  const loadPromise = Promise.all([sprites.load(), loadManifest()]).then(([, files]) => {
     levelFiles = files;
-    levelMetas = await Promise.all(files.map((f) => loadLevel(f)));
+    void Promise.all(files.map((f) => loadLevel(f))).then((metas) => {
+      levelMetas = metas;
+      if (activeScreen === 'journey') social.renderJourney();
+    });
   });
   await runRealtimeLoadingBar(loadPromise, splashBarFill, splashPercent, splashStatus);
 

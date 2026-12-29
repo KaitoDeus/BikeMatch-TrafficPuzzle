@@ -620,4 +620,58 @@
   display: block;
 }
 
+@media (max-height: 500px) {
+  .home-body {
+    padding: 4px 12px 14px;
+    gap: 4px;
+  }
+  .home-stage-spacer {
+    min-height: 8px;
+  }
+  .home-bottom-controls {
+    gap: 4px;
+  }
+  .home-play-dock {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(470px, 96%);
+    gap: 8px;
+  }
+  .btn-play-hero,
+  .btn-daily-pill {
+    padding: 8px 10px;
+    font-size: 16px;
+    min-height: 42px;
+    white-space: nowrap;
+  }
+  .btn-daily-pill {
+    font-size: 13px;
+  }
+  .hero-caption {
+    padding: 3px 12px;
+    font-size: 14px;
+  }
+  .hero-caption span {
+    font-size: 12.5px;
+  }
+  .main-bottom-nav {
+    padding: 2px 6px 4px;
+  }
+  .bottom-tab-btn {
+    padding: 4px 2px;
+    font-size: 12px;
+  }
+  .bottom-tab-btn.is-active {
+    transform: translateY(-4px) scale(1.02);
+    padding: 4px 4px;
+  }
+  .screen-home .top-hud {
+    padding: 4px 10px;
+  }
+  .profile-avatar-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
+
 }

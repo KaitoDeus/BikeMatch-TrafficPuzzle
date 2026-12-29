@@ -31,8 +31,6 @@ export class SpriteSheetManager {
   private ready = false;
 
   async load(atlasUrl = './assets/spritesheet/atlas.json'): Promise<void> {
-    await this.preloadSvgFallbacks();
-
     try {
       const res = await fetch(atlasUrl);
       if (res.ok) {
@@ -44,7 +42,15 @@ export class SpriteSheetManager {
         }
       }
     } catch {
-      // External PNG spritesheet is optional; internal SVG sprites are already loaded
+      // External PNG spritesheet is optional; SVG fallbacks load below
+    }
+
+    // Only block on SVG fallbacks if atlas failed; otherwise warm missing keys in background
+    const fallbackPromise = this.preloadSvgFallbacks(Boolean(this.sheetImage));
+    if (!this.sheetImage) {
+      await fallbackPromise;
+    } else {
+      void fallbackPromise;
     }
 
     this.ready = true;
@@ -146,14 +152,16 @@ export class SpriteSheetManager {
     return frames;
   }
 
-  private async preloadSvgFallbacks(): Promise<void> {
+  private async preloadSvgFallbacks(onlyMissingFromAtlas = false): Promise<void> {
     const colors: BikeColor[] = ['red', 'blue', 'green', 'yellow', 'purple', 'orange'];
-    const entries: Array<[string, string]> = [
-      ...colors.map((c): [string, string] => [`bike-1-${c}`, `./assets/bikes/bike-1cell-${c}.svg`]),
-      ...colors.map((c): [string, string] => [`bike-2-${c}`, `./assets/bikes/bike-2cell-${c}.svg`]),
-      ['barrier', './assets/obstacles/barrier.svg'],
-      ['garage', './assets/obstacles/garage.svg'],
-    ];
+    const entries: Array<[string, string]> = (
+      [
+        ...colors.map((c): [string, string] => [`bike-1-${c}`, `./assets/bikes/bike-1cell-${c}.svg`]),
+        ...colors.map((c): [string, string] => [`bike-2-${c}`, `./assets/bikes/bike-2cell-${c}.svg`]),
+        ['barrier', './assets/obstacles/barrier.svg'],
+        ['garage', './assets/obstacles/garage.svg'],
+      ] as Array<[string, string]>
+    ).filter(([key]) => !onlyMissingFromAtlas || !this.frames[key]);
 
     await Promise.all(
       entries.map(async ([key, url]) => {
