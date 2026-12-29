@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bike Match – 24/7 Ops &amp; Progress Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/dashboard/dashboard.css" />
+  </head>
+  <body>
+    <div id="dash-app" class="dash-shell">
+      <header class="dash-header">
+        <div class="dash-brand">
+          <div class="dash-pulse-dot" id="global-status-dot" aria-hidden="true"></div>
+          <div>
+            <h1>Bike Match · 24/7 Ops Dashboard</h1>
+            <p id="dash-subtitle" class="dash-subtitle">Live health, CI/CD workflows, 25-level solver metrics &amp; Supabase analytics</p>
+          </div>
+        </div>
+        <div class="dash-actions">
+          <a href="./index.html" class="dash-btn dash-btn-ghost" id="btn-open-game">Play Game</a>
+          <button type="button" class="dash-btn dash-btn-ghost" id="btn-dash-lang">EN / VI</button>
+          <button type="button" class="dash-btn dash-btn-ghost" id="btn-auto-toggle" aria-pressed="true">Auto 60s: ON</button>
+          <button type="button" class="dash-btn dash-btn-primary" id="btn-run-probe">Run Live Probe</button>
+          <button type="button" class="dash-btn dash-btn-ghost" id="btn-refresh">Refresh</button>
+        </div>
+      </header>
+
+      <div id="dash-toast" class="dash-toast hidden" role="status" aria-live="polite"></div>
+
+      <main class="dash-grid">
+        <!-- Row 1: KPI Strip -->
+        <section class="dash-kpi-strip" id="kpi-strip" aria-label="Key live metrics"></section>
+
+        <!-- Row 2: Live Services Status & Uptime -->
+        <section class="dash-card dash-col-7" aria-labelledby="sec-services">
+          <div class="dash-card-head">
+            <h2 id="sec-services">24/7 Live Services &amp; Uptime</h2>
+            <span id="last-probe-label" class="dash-meta">Loading…</span>
+          </div>
+          <div id="services-list" class="services-list"></div>
+          <div id="latency-chart-wrap" class="chart-wrap"></div>
+        </section>
+
+        <!-- Row 2 Right: Player & Progression Summary -->
+        <section class="dash-card dash-col-5" aria-labelledby="sec-analytics">
+          <div class="dash-card-head">
+            <h2 id="sec-analytics">Live Player Telemetry (Supabase)</h2>
+            <span id="supabase-mode-badge" class="dash-badge">Checking…</span>
+          </div>
+          <div id="player-stats-grid" class="mini-kpi-grid"></div>
+          <div id="funnel-chart-wrap" class="chart-wrap"></div>
+        </section>
+
+        <!-- Row 3 Left: GitHub Actions CI/CD Workflows -->
+        <section class="dash-card dash-col-7" aria-labelledby="sec-workflows">
+          <div class="dash-card-head">
+            <h2 id="sec-workflows">CI/CD &amp; Automation Workflows</h2>
+            <span id="gh-meta" class="dash-meta">GitHub Actions</span>
+          </div>
+          <div id="workflows-list" class="table-wrap"></div>
+        </section>
+
+        <!-- Row 3 Right: Open Issues & Auto-Fix PRs -->
+        <section class="dash-card dash-col-5" aria-labelledby="sec-issues">
+          <div class="dash-card-head">
+            <h2 id="sec-issues">Open Issues &amp; Pull Requests</h2>
+            <a
+              href="https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle/actions"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="dash-link"
+            >GitHub ↗</a>
+          </div>
+          <div id="issues-list" class="issues-list"></div>
+        </section>
+
+        <!-- Row 4: Full-Width 25-Level Solver & Difficulty Matrix -->
+        <section class="dash-card dash-col-12" aria-labelledby="sec-levels">
+          <div class="dash-card-head">
+            <h2 id="sec-levels">25-Level Solver Health &amp; Difficulty Curve</h2>
+            <span id="levels-meta" class="dash-meta">SOLVABLE status</span>
+          </div>
+          <div id="levels-chart-wrap" class="chart-wrap"></div>
+          <div id="levels-table-wrap" class="table-wrap levels-table-scroll"></div>
+        </section>
+      </main>
+
+      <footer class="dash-footer">
+        <span id="footer-note">Bike Match – Traffic Puzzle · Zero-cost 24/7 monitoring via Vercel, GitHub Actions &amp; Supabase Edge Functions.</span>
+        <span id="countdown-label" class="tabular">Next refresh: 60s</span>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/dashboard/main.ts"></script>
+  </body>
+</html>

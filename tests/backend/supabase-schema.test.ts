@@ -19,9 +19,17 @@ describe('Supabase Schema, RLS & Edge Functions', () => {
     resolve(root, 'supabase/migrations/005_security_and_daily_challenge.sql'),
     'utf8'
   );
+  const sql007 = readFileSync(
+    resolve(root, 'supabase/migrations/007_ops_dashboard.sql'),
+    'utf8'
+  );
   const verifyWinFn = readFileSync(resolve(root, 'supabase/functions/verify-win/index.ts'), 'utf8');
   const verifyReceiptFn = readFileSync(
     resolve(root, 'supabase/functions/verify-receipt/index.ts'),
+    'utf8'
+  );
+  const healthCheckFn = readFileSync(
+    resolve(root, 'supabase/functions/health-check/index.ts'),
     'utf8'
   );
 
@@ -94,5 +102,15 @@ describe('Supabase Schema, RLS & Edge Functions', () => {
     assert.match(verifyReceiptFn, /verifyStripeReceipt/);
     assert.match(verifyReceiptFn, /verifyGooglePlayReceipt/);
     assert.match(verifyReceiptFn, /verifyAppleReceipt/);
+  });
+
+  it('007_ops_dashboard defines service_health_logs, aggregate RPCs, and health-check Edge Function', () => {
+    assert.match(sql007, /create table if not exists public\.service_health_logs/);
+    assert.match(sql007, /enable row level security/);
+    assert.match(sql007, /create or replace function public\.get_ops_summary/);
+    assert.match(sql007, /create or replace function public\.get_level_funnel/);
+    assert.match(healthCheckFn, /service_health_logs/);
+    assert.match(healthCheckFn, /DISCORD_WEBHOOK_URL/);
+    assert.match(healthCheckFn, /TELEGRAM_BOT_TOKEN/);
   });
 });
