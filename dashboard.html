@@ -3,100 +3,209 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bike Match – 24/7 Ops &amp; Progress Dashboard</title>
+    <meta name="theme-color" content="#111214" />
+    <title>Bike Match — Operations console</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/dashboard/dashboard.css" />
   </head>
   <body>
-    <div id="dash-app" class="dash-shell">
-      <header class="dash-header">
-        <div class="dash-brand">
-          <div class="dash-pulse-dot" id="global-status-dot" aria-hidden="true"></div>
-          <div>
-            <h1>Bike Match · 24/7 Ops Dashboard</h1>
-            <p id="dash-subtitle" class="dash-subtitle">Live health, CI/CD workflows, 25-level solver metrics &amp; Supabase analytics</p>
+    <div id="dash-app" class="app-shell">
+      <aside class="sidebar" aria-label="Dashboard navigation">
+        <a href="#overview" class="brand">
+          <span id="brand-mark-slot"></span>
+          <span class="brand-text">
+            <span class="brand-name">Bike Match</span>
+            <span id="brand-sub" class="brand-sub">Ops console</span>
+          </span>
+        </a>
+
+        <nav class="side-nav" aria-label="Sections">
+          <div id="nav-group-sections" class="nav-group-label">Sections</div>
+          <a href="#overview" class="nav-link is-active" data-nav="overview">
+            <span class="nav-icon" data-dicon="overview"></span>
+            <span id="nav-overview">Overview</span>
+          </a>
+          <a href="#services" class="nav-link" data-nav="services">
+            <span class="nav-icon" data-dicon="services"></span>
+            <span id="nav-services">Services</span>
+            <span id="nav-count-services" class="nav-count mono">4</span>
+          </a>
+          <a href="#levels" class="nav-link" data-nav="levels">
+            <span class="nav-icon" data-dicon="levels"></span>
+            <span id="nav-levels">Levels</span>
+            <span id="nav-count-levels" class="nav-count mono">25</span>
+          </a>
+          <a href="#workflows" class="nav-link" data-nav="workflows">
+            <span class="nav-icon" data-dicon="workflows"></span>
+            <span id="nav-workflows">Workflows</span>
+            <span id="nav-count-workflows" class="nav-count mono">—</span>
+          </a>
+          <a href="#telemetry" class="nav-link" data-nav="telemetry">
+            <span class="nav-icon" data-dicon="telemetry"></span>
+            <span id="nav-telemetry">Telemetry</span>
+          </a>
+
+          <div id="nav-group-links" class="nav-group-label nav-group-spacer">Project</div>
+          <a href="./index.html" class="nav-link nav-link-ext" id="link-play">
+            <span class="nav-icon" data-dicon="play"></span>
+            <span id="label-link-play">Play game</span>
+          </a>
+          <a
+            href="https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-link nav-link-ext"
+          >
+            <span class="nav-icon" data-dicon="external"></span>
+            <span id="label-link-repo">Repository</span>
+          </a>
+          <a
+            href="https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle/actions"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="nav-link nav-link-ext"
+          >
+            <span class="nav-icon" data-dicon="external"></span>
+            <span id="label-link-actions">Actions</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="status-line">
+            <span id="global-status-dot" class="status-dot is-pending" aria-hidden="true"></span>
+            <span id="global-status-text" class="status-text">Loading telemetry</span>
+          </div>
+          <div class="refresh-track" aria-hidden="true">
+            <span id="refresh-progress" class="refresh-fill"></span>
+          </div>
+          <div class="sidebar-meta">
+            <span id="countdown-label" class="mono">60s</span>
+            <button type="button" id="btn-dash-lang" class="btn-inline mono" aria-label="Switch language">VI</button>
           </div>
         </div>
-        <div class="dash-actions">
-          <a href="./index.html" class="dash-btn dash-btn-ghost" id="btn-open-game">Play Game</a>
-          <button type="button" class="dash-btn dash-btn-ghost" id="btn-dash-lang">EN / VI</button>
-          <button type="button" class="dash-btn dash-btn-ghost" id="btn-auto-toggle" aria-pressed="true">Auto 60s: ON</button>
-          <button type="button" class="dash-btn dash-btn-primary" id="btn-run-probe">Run Live Probe</button>
-          <button type="button" class="dash-btn dash-btn-ghost" id="btn-refresh">Refresh</button>
-        </div>
-      </header>
+      </aside>
 
-      <div id="dash-toast" class="dash-toast hidden" role="status" aria-live="polite"></div>
-
-      <main class="dash-grid">
-        <!-- Row 1: KPI Strip -->
-        <section class="dash-kpi-strip" id="kpi-strip" aria-label="Key live metrics"></section>
-
-        <!-- Row 2: Live Services Status & Uptime -->
-        <section class="dash-card dash-col-7" aria-labelledby="sec-services">
-          <div class="dash-card-head">
-            <h2 id="sec-services">24/7 Live Services &amp; Uptime</h2>
-            <span id="last-probe-label" class="dash-meta">Loading…</span>
+      <div class="main-wrap">
+        <header class="topbar" id="overview">
+          <div class="topbar-title-group">
+            <h1 id="page-title">Operations overview</h1>
+            <p id="page-subtitle" class="topbar-sub">Checking live endpoints</p>
           </div>
-          <div id="services-list" class="services-list"></div>
-          <div id="latency-chart-wrap" class="chart-wrap"></div>
-        </section>
-
-        <!-- Row 2 Right: Player & Progression Summary -->
-        <section class="dash-card dash-col-5" aria-labelledby="sec-analytics">
-          <div class="dash-card-head">
-            <h2 id="sec-analytics">Live Player Telemetry (Supabase)</h2>
-            <span id="supabase-mode-badge" class="dash-badge">Checking…</span>
+          <div class="toolbar">
+            <button type="button" class="btn btn-quiet" id="btn-auto-toggle" aria-pressed="true">
+              <span data-dicon="clock"></span>
+              <span id="label-auto">Live 60s</span>
+            </button>
+            <button type="button" class="btn btn-quiet" id="btn-refresh">
+              <span data-dicon="refresh"></span>
+              <span id="label-refresh">Refresh</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-run-probe">
+              <span data-dicon="probe"></span>
+              <span id="label-probe">Run probe</span>
+            </button>
           </div>
-          <div id="player-stats-grid" class="mini-kpi-grid"></div>
-          <div id="funnel-chart-wrap" class="chart-wrap"></div>
-        </section>
+        </header>
 
-        <!-- Row 3 Left: GitHub Actions CI/CD Workflows -->
-        <section class="dash-card dash-col-7" aria-labelledby="sec-workflows">
-          <div class="dash-card-head">
-            <h2 id="sec-workflows">CI/CD &amp; Automation Workflows</h2>
-            <span id="gh-meta" class="dash-meta">GitHub Actions</span>
-          </div>
-          <div id="workflows-list" class="table-wrap"></div>
-        </section>
+        <main class="content">
+          <!-- Single hairline-divided metric band (no orphan cards) -->
+          <section id="kpi-strip" class="metric-band" aria-label="Key metrics"></section>
 
-        <!-- Row 3 Right: Open Issues & Auto-Fix PRs -->
-        <section class="dash-card dash-col-5" aria-labelledby="sec-issues">
-          <div class="dash-card-head">
-            <h2 id="sec-issues">Open Issues &amp; Pull Requests</h2>
-            <a
-              href="https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle/actions"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="dash-link"
-            >GitHub ↗</a>
-          </div>
-          <div id="issues-list" class="issues-list"></div>
-        </section>
+          <!-- Actionable incident banner rendered only when degraded -->
+          <section id="incident-banner" class="incident-banner hidden" role="alert" aria-live="polite"></section>
 
-        <!-- Row 4: Full-Width 25-Level Solver & Difficulty Matrix -->
-        <section class="dash-card dash-col-12" aria-labelledby="sec-levels">
-          <div class="dash-card-head">
-            <h2 id="sec-levels">25-Level Solver Health &amp; Difficulty Curve</h2>
-            <span id="levels-meta" class="dash-meta">SOLVABLE status</span>
-          </div>
-          <div id="levels-chart-wrap" class="chart-wrap"></div>
-          <div id="levels-table-wrap" class="table-wrap levels-table-scroll"></div>
-        </section>
-      </main>
+          <!-- Services ledger + gridded latency plot -->
+          <section id="services" class="split-row">
+            <div class="panel panel-main" aria-labelledby="sec-services">
+              <div class="panel-head">
+                <h2 id="sec-services">Live services</h2>
+                <span id="last-probe-label" class="meta-text mono">Loading</span>
+              </div>
+              <div id="services-list" class="ledger-list"></div>
+            </div>
+            <div class="panel panel-side" aria-labelledby="sec-latency">
+              <div class="panel-head">
+                <h2 id="sec-latency">Response latency</h2>
+                <span id="latency-unit" class="meta-text mono">ms</span>
+              </div>
+              <div id="latency-chart-wrap" class="chart-body"></div>
+            </div>
+          </section>
 
-      <footer class="dash-footer">
-        <span id="footer-note">Bike Match – Traffic Puzzle · Zero-cost 24/7 monitoring via Vercel, GitHub Actions &amp; Supabase Edge Functions.</span>
-        <span id="countdown-label" class="tabular">Next refresh: 60s</span>
-      </footer>
+          <!-- Centerpiece: 25-level solver telemetry + searchable ledger -->
+          <section id="levels" class="panel" aria-labelledby="sec-levels">
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <h2 id="sec-levels">25-level solver curve</h2>
+                <span id="levels-meta" class="meta-text mono">25/25 solvable</span>
+              </div>
+              <div class="segmented" role="group" aria-label="Chart metric">
+                <button type="button" class="seg-btn is-active" data-chart-mode="winRate" aria-pressed="true" id="mode-winRate">Win rate</button>
+                <button type="button" class="seg-btn" data-chart-mode="minMoves" aria-pressed="false" id="mode-minMoves">Min moves</button>
+                <button type="button" class="seg-btn" data-chart-mode="states" aria-pressed="false" id="mode-states">States</button>
+              </div>
+            </div>
+            <div id="levels-chart-wrap" class="chart-body chart-levels"></div>
+            <div class="filter-bar">
+              <label class="search-field">
+                <span class="search-icon" data-dicon="search"></span>
+                <input type="search" id="level-search" placeholder="Search city or mechanic" autocomplete="off" />
+              </label>
+              <div class="chip-row" role="group" aria-label="Level chapter filter">
+                <button type="button" class="chip is-active" data-chapter="all" aria-pressed="true" id="chip-all">All 25</button>
+                <button type="button" class="chip" data-chapter="classic" aria-pressed="false" id="chip-classic">Classic 1–6</button>
+                <button type="button" class="chip" data-chapter="mechanics" aria-pressed="false" id="chip-mechanics">Mechanics 7–10</button>
+                <button type="button" class="chip" data-chapter="grand" aria-pressed="false" id="chip-grand">Grand tour 11–25</button>
+                <button type="button" class="chip" data-chapter="hard" aria-pressed="false" id="chip-hard">Hard &lt; 1%</button>
+              </div>
+            </div>
+            <div id="levels-table-wrap" class="table-scroll levels-scroll"></div>
+          </section>
+
+          <!-- Workflows + Open issues -->
+          <section id="workflows" class="split-row">
+            <div class="panel panel-main" aria-labelledby="sec-workflows">
+              <div class="panel-head">
+                <h2 id="sec-workflows">Workflow runs</h2>
+                <span id="gh-meta" class="meta-text mono">GitHub Actions</span>
+              </div>
+              <div id="workflows-list" class="table-scroll"></div>
+            </div>
+            <div class="panel panel-side" aria-labelledby="sec-issues">
+              <div class="panel-head">
+                <h2 id="sec-issues">Issues and pull requests</h2>
+                <span id="issues-count-meta" class="meta-text mono">0</span>
+              </div>
+              <div id="issues-list" class="ledger-list"></div>
+            </div>
+          </section>
+
+          <!-- Player telemetry -->
+          <section id="telemetry" class="panel" aria-labelledby="sec-telemetry">
+            <div class="panel-head">
+              <h2 id="sec-telemetry">Player telemetry</h2>
+              <span id="supabase-mode-badge" class="status-tag is-pending">Checking</span>
+            </div>
+            <div id="player-stats-grid" class="telemetry-strip"></div>
+            <div id="funnel-chart-wrap" class="funnel-body"></div>
+          </section>
+        </main>
+
+        <footer class="dash-footer">
+          <span id="footer-note">Bike Match ops console running on Vercel, GitHub Actions, and Supabase Edge Functions</span>
+          <a href="./index.html" class="footer-link" id="footer-play">Play game</a>
+        </footer>
+      </div>
     </div>
+
+    <div id="dash-tooltip" class="dash-tooltip hidden" role="tooltip"></div>
+    <div id="dash-toast" class="dash-toast hidden" role="status" aria-live="polite"></div>
 
     <script type="module" src="/src/dashboard/main.ts"></script>
   </body>

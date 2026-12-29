@@ -1,0 +1,115 @@
+:root {
+  color-scheme: dark;
+
+  /* Neutral tarmac-graphite ramp (warm stone whisper matching #F3F1EC paper ink) */
+  --bg-canvas: #0f1012;
+  --surface-rail: #121316;
+  --surface-panel: #17181c;
+  --surface-raised: #1f2126;
+  --surface-hover: #24262c;
+
+  --hairline: rgba(241, 240, 236, 0.08);
+  --hairline-strong: rgba(241, 240, 236, 0.16);
+
+  /* Three disciplined text roles (WCAG AA >= 4.5:1 on #17181c & #1f2126) */
+  --text-primary: #f1f0ec;
+  --text-secondary: #a8a69e;
+  --text-muted: #8d8b84;
+
+  /* Single product accent: Hanoi lane-marking / Aero Glide amber */
+  --accent: #e8a331;
+  --accent-hover: #f0b148;
+  --accent-ink: #111214;
+  --accent-tint: rgba(232, 163, 49, 0.12);
+
+  /* Toned semantic status colors */
+  --ok: #4cc38a;
+  --ok-tint: rgba(76, 195, 138, 0.12);
+  --warn: #e8a331;
+  --warn-tint: rgba(232, 163, 49, 0.12);
+  --err: #e5534b;
+  --err-tint: rgba(229, 83, 75, 0.12);
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Radii */
+  --r-panel: 12px;
+  --r-control: 8px;
+  --r-tag: 6px;
+  --r-tick: 2px;
+
+  /* Layout */
+  --rail-w: 224px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(232, 163, 49, 0.28);
+  color: var(--text-primary);
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #2e3138 var(--bg-canvas);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--accent);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button,
+input,
+a {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex='0']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
