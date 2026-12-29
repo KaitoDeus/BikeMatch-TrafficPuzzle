@@ -132,6 +132,9 @@ export interface PlayerProfile {
   failedFiles: string[];
   totalWins: number;
   firstTryWins: number;
+  dailyStreak: number;
+  dailyBestStreak: number;
+  dailyLastCompletedDate: string | null;
   equippedScooter: BikeColor;
   homeBackdrop: string;
   teamId: string | null;
@@ -173,6 +176,9 @@ function createDefaultProfile(): PlayerProfile {
     failedFiles: [],
     totalWins: 0,
     firstTryWins: 0,
+    dailyStreak: 0,
+    dailyBestStreak: 0,
+    dailyLastCompletedDate: null,
     equippedScooter: 'blue',
     homeBackdrop: 'hanoi',
     teamId: null,
@@ -215,6 +221,10 @@ export function loadProfile(): PlayerProfile {
       failedFiles: Array.isArray(parsed.failedFiles) ? parsed.failedFiles : [],
       totalWins: typeof parsed.totalWins === 'number' ? parsed.totalWins : 0,
       firstTryWins: typeof parsed.firstTryWins === 'number' ? parsed.firstTryWins : 0,
+      dailyStreak: typeof parsed.dailyStreak === 'number' ? parsed.dailyStreak : 0,
+      dailyBestStreak: typeof parsed.dailyBestStreak === 'number' ? parsed.dailyBestStreak : 0,
+      dailyLastCompletedDate:
+        typeof parsed.dailyLastCompletedDate === 'string' ? parsed.dailyLastCompletedDate : null,
       tutorialCompleted: Boolean(parsed.tutorialCompleted),
       seenTips: Array.isArray(parsed.seenTips) ? parsed.seenTips : [],
       claimedStreakTiers: Array.isArray(parsed.claimedStreakTiers)

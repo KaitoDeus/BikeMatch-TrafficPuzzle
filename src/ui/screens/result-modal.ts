@@ -1,6 +1,11 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
 import type { GameState } from '../../core/types.ts';
-import { syncProfileToCloud, verifyLevelWinWithServer } from '../../services/backend-client.ts';
+import {
+  submitDailyChallengeScore,
+  syncProfileToCloud,
+  verifyLevelWinWithServer,
+} from '../../services/backend-client.ts';
+import { getUtcDateKey } from '../../core/daily-challenge.ts';
 import {
   formatHeartCooldown,
   getStreakMultiplier,
@@ -30,6 +35,9 @@ export interface EndModalRenderDeps {
   extraSlotCoinCost: number;
   sfx: SoundEffects;
   isScooterUnlocked: (unlockLevelIndex: number) => boolean;
+  isDailyChallenge?: boolean;
+  dailyDateKey?: string;
+  dailyDurationSec?: number;
   skipWinSound?: boolean;
   onNextLevelSelected: (nextIndex: number) => void;
   onWinFireworks?: () => void;
@@ -62,6 +70,47 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
   const btnOverlaySecondary = document.getElementById('btn-overlay-secondary') as HTMLButtonElement;
 
   if (finalState.status === 'won') {
+    if (deps.isDailyChallenge) {
+      const todayKey = deps.dailyDateKey ?? getUtcDateKey();
+      const prevDate = profile.dailyLastCompletedDate;
+      const yesterdayKey = getUtcDateKey(new Date(Date.now() - 86_400_000));
+      if (prevDate !== todayKey) {
+        profile.dailyStreak = prevDate === yesterdayKey ? (profile.dailyStreak ?? 0) + 1 : 1;
+        profile.dailyBestStreak = Math.max(profile.dailyBestStreak ?? 0, profile.dailyStreak);
+        profile.dailyLastCompletedDate = todayKey;
+      }
+      const coinGain = 140 + Math.min(100, (profile.dailyStreak ?? 1) * 15);
+      profile.coins += coinGain;
+      profile.score += 5;
+      profile.totalWins = (profile.totalWins ?? 0) + 1;
+      persistAndSyncProfile();
+      void submitDailyChallengeScore(
+        profile,
+        todayKey,
+        finalState.moves,
+        deps.dailyDurationSec ?? Math.max(5, finalState.moves * 3)
+      );
+      void syncProfileToCloud(profile);
+      if (!deps.skipWinSound) sfx.playWin();
+      onWinFireworks?.();
+
+      overlayBadge.style.display = '';
+      overlayBadge.innerHTML = renderIcon('trophy', 44);
+      overlayTitle.textContent = 'Daily Challenge Clear!';
+      overlayMessage.style.display = '';
+      overlayMessage.textContent = `UTC ${todayKey} cleared in ${finalState.moves} moves · Daily Streak: ${profile.dailyStreak}!`;
+      overlayReward.innerHTML = `<span class="inline-icon-row">${renderIcon('coin', 16)}<span>+${coinGain} Coins</span></span>`;
+      overlayReward.style.display = 'inline-block';
+      btnOverlayPrimary.className = 'btn btn-success';
+      btnOverlayPrimary.textContent = 'Back to Home';
+      btnOverlaySecondary.textContent = 'Replay';
+      btnOverlaySecondary.style.display = '';
+      setScreensInert(true, false);
+      overlay.classList.remove('hidden');
+      btnOverlayPrimary.focus();
+      return;
+    }
+
     const currentFile = levelFiles[currentLevelIndex];
     const prevUnlockedCount = SCOOTER_COLLECTION.filter((c) =>
       isScooterUnlocked(c.unlockLevelIndex)

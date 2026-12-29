@@ -1,0 +1,216 @@
+{
+  "id": 14,
+  "name": "Level 14 \u00b7 Cat Ba",
+  "city": "Cat Ba",
+  "subtitle": "Lan Ha Lagoon \u00b7 Cargo Dock",
+  "bgTheme": "catba",
+  "bgLabel": "Lan Ha Lagoon",
+  "newMechanic": "Horizontal Cargo Haulers",
+  "description": "Sideways 2-cell cargo haulers block cross-lanes near the lagoon!",
+  "cols": 6,
+  "rows": 6,
+  "dockCapacity": 7,
+  "obstacles": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "x": 1,
+      "y": 3,
+      "period": 2,
+      "phaseOffset": 0
+    }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 1,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "red",
+        "blue",
+        "yellow"
+      ],
+      "lockedByKey": true,
+      "lockColor": "ruby"
+    },
+    {
+      "id": "g2",
+      "x": 4,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "green",
+        "blue",
+        "green"
+      ]
+    }
+  ],
+  "bikes": [
+    {
+      "id": "ch1",
+      "color": "green",
+      "x": 2,
+      "y": 3,
+      "length": 2,
+      "direction": "right"
+    },
+    {
+      "id": "ch2",
+      "color": "purple",
+      "x": 2,
+      "y": 2,
+      "length": 2,
+      "direction": "left"
+    },
+    {
+      "id": "cv1",
+      "color": "blue",
+      "x": 0,
+      "y": 1,
+      "length": 2,
+      "direction": "down"
+    },
+    {
+      "id": "b1",
+      "color": "yellow",
+      "x": 1,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b2",
+      "color": "purple",
+      "x": 2,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b3",
+      "color": "green",
+      "x": 3,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b4",
+      "color": "yellow",
+      "x": 4,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b5",
+      "color": "purple",
+      "x": 5,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b6",
+      "color": "orange",
+      "x": 1,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b7",
+      "color": "blue",
+      "x": 4,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b8",
+      "color": "orange",
+      "x": 5,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b9",
+      "color": "blue",
+      "x": 0,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b10",
+      "color": "blue",
+      "x": 4,
+      "y": 3,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "ruby"
+    },
+    {
+      "id": "b11",
+      "color": "red",
+      "x": 5,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b12",
+      "color": "red",
+      "x": 0,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b13",
+      "color": "green",
+      "x": 1,
+      "y": 4,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b14",
+      "color": "green",
+      "x": 2,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b15",
+      "color": "orange",
+      "x": 3,
+      "y": 4,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    }
+  ]
+}

@@ -21,6 +21,13 @@ const THEME_BG_URLS: Record<string, string> = {
   sapa: sapaBgUrl,
   halong: halongBgUrl,
   cantho: canthoBgUrl,
+  // Temporary matching scenic fallbacks until dedicated P3 backdrops are generated
+  dalat: sapaBgUrl,
+  ninhbinh: hueBgUrl,
+  quynhon: nhatrangBgUrl,
+  catba: halongBgUrl,
+  condao: phuquocBgUrl,
+  phongnha: sapaBgUrl,
 };
 
 const THEME_PALETTES: Record<
@@ -106,6 +113,54 @@ const THEME_PALETTES: Record<
     groundBot: '#365314',
     scrimTop: 'rgba(15, 23, 42, 0.14)',
     scrimBot: 'rgba(54, 83, 20, 0.28)',
+  },
+  dalat: {
+    skyTop: '#0284C7',
+    skyBot: '#E0F2FE',
+    groundTop: '#10B981',
+    groundBot: '#064E3B',
+    scrimTop: 'rgba(15, 23, 42, 0.15)',
+    scrimBot: 'rgba(6, 78, 59, 0.30)',
+  },
+  ninhbinh: {
+    skyTop: '#0EA5E9',
+    skyBot: '#F0FDF4',
+    groundTop: '#22C55E',
+    groundBot: '#14532D',
+    scrimTop: 'rgba(15, 23, 42, 0.12)',
+    scrimBot: 'rgba(20, 83, 45, 0.28)',
+  },
+  quynhon: {
+    skyTop: '#0284C7',
+    skyBot: '#BAE6FD',
+    groundTop: '#38BDF8',
+    groundBot: '#0369A1',
+    scrimTop: 'rgba(15, 23, 42, 0.12)',
+    scrimBot: 'rgba(3, 105, 161, 0.26)',
+  },
+  catba: {
+    skyTop: '#0369A1',
+    skyBot: '#CCFBF1',
+    groundTop: '#0D9488',
+    groundBot: '#134E4A',
+    scrimTop: 'rgba(8, 51, 68, 0.16)',
+    scrimBot: 'rgba(19, 78, 74, 0.30)',
+  },
+  condao: {
+    skyTop: '#0284C7',
+    skyBot: '#FDE68A',
+    groundTop: '#14B8A6',
+    groundBot: '#0F766E',
+    scrimTop: 'rgba(15, 23, 42, 0.12)',
+    scrimBot: 'rgba(15, 118, 110, 0.28)',
+  },
+  phongnha: {
+    skyTop: '#0369A1',
+    skyBot: '#DCFCE7',
+    groundTop: '#16A34A',
+    groundBot: '#14532D',
+    scrimTop: 'rgba(15, 23, 42, 0.16)',
+    scrimBot: 'rgba(20, 83, 45, 0.32)',
   },
 };
 

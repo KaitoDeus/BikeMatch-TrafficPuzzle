@@ -1,0 +1,249 @@
+{
+  "id": 16,
+  "name": "Level 16 \u00b7 Phong Nha",
+  "city": "Phong Nha",
+  "subtitle": "Karst Gorge \u00b7 Grand Mix",
+  "bgTheme": "phongnha",
+  "bgLabel": "Phong Nha Gorge",
+  "newMechanic": "Signal & Mystery Combo",
+  "description": "Signals flip every 2 moves while mystery bikes wait in shadow.",
+  "cols": 6,
+  "rows": 6,
+  "dockCapacity": 7,
+  "obstacles": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "x": 1,
+      "y": 3,
+      "period": 2,
+      "phaseOffset": 0
+    },
+    {
+      "id": "s2",
+      "x": 4,
+      "y": 3,
+      "period": 2,
+      "phaseOffset": 2
+    }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 1,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "blue",
+        "orange",
+        "red"
+      ],
+      "lockedByKey": true,
+      "lockColor": "ruby"
+    },
+    {
+      "id": "g2",
+      "x": 4,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "green",
+        "purple",
+        "purple"
+      ]
+    }
+  ],
+  "bikes": [
+    {
+      "id": "ch1",
+      "color": "green",
+      "x": 2,
+      "y": 3,
+      "length": 2,
+      "direction": "right"
+    },
+    {
+      "id": "cv1",
+      "color": "yellow",
+      "x": 0,
+      "y": 1,
+      "length": 2,
+      "direction": "down"
+    },
+    {
+      "id": "b1",
+      "color": "blue",
+      "x": 1,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b2",
+      "color": "red",
+      "x": 2,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b3",
+      "color": "purple",
+      "x": 3,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b4",
+      "color": "orange",
+      "x": 4,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b5",
+      "color": "purple",
+      "x": 5,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b6",
+      "color": "blue",
+      "x": 1,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b7",
+      "color": "red",
+      "x": 2,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b8",
+      "color": "red",
+      "x": 3,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b9",
+      "color": "green",
+      "x": 4,
+      "y": 2,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b10",
+      "color": "red",
+      "x": 5,
+      "y": 2,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "ruby"
+    },
+    {
+      "id": "b11",
+      "color": "orange",
+      "x": 0,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b12",
+      "color": "purple",
+      "x": 5,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b13",
+      "color": "orange",
+      "x": 0,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b14",
+      "color": "yellow",
+      "x": 1,
+      "y": 4,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b15",
+      "color": "yellow",
+      "x": 2,
+      "y": 4,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b16",
+      "color": "orange",
+      "x": 3,
+      "y": 4,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b17",
+      "color": "orange",
+      "x": 4,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b18",
+      "color": "purple",
+      "x": 5,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b19",
+      "color": "red",
+      "x": 0,
+      "y": 5,
+      "length": 1,
+      "direction": "down"
+    }
+  ]
+}

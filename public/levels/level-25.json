@@ -1,0 +1,327 @@
+{
+  "id": 25,
+  "name": "Level 25 \u00b7 Ho Chi Minh City",
+  "city": "Ho Chi Minh City",
+  "subtitle": "Saigon Finale \u00b7 Grand Tour",
+  "bgTheme": "hcmc",
+  "bgLabel": "Ben Nha Rong",
+  "newMechanic": "Grand Tour Finale",
+  "description": "Every mechanic unites in the ultimate Vietnam traffic puzzle!",
+  "cols": 6,
+  "rows": 7,
+  "dockCapacity": 7,
+  "obstacles": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "x": 1,
+      "y": 4,
+      "period": 2,
+      "phaseOffset": 0
+    },
+    {
+      "id": "s2",
+      "x": 4,
+      "y": 4,
+      "period": 2,
+      "phaseOffset": 2
+    }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 1,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "purple",
+        "red",
+        "blue"
+      ],
+      "lockedByKey": true,
+      "lockColor": "gold"
+    },
+    {
+      "id": "g2",
+      "x": 4,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "lockedByKey": true,
+      "lockColor": "cyan"
+    }
+  ],
+  "bikes": [
+    {
+      "id": "ch1",
+      "color": "orange",
+      "x": 2,
+      "y": 3,
+      "length": 2,
+      "direction": "right"
+    },
+    {
+      "id": "ch2",
+      "color": "green",
+      "x": 2,
+      "y": 4,
+      "length": 2,
+      "direction": "left"
+    },
+    {
+      "id": "cv1",
+      "color": "purple",
+      "x": 0,
+      "y": 1,
+      "length": 2,
+      "direction": "down"
+    },
+    {
+      "id": "cv2",
+      "color": "yellow",
+      "x": 5,
+      "y": 1,
+      "length": 2,
+      "direction": "down"
+    },
+    {
+      "id": "b1",
+      "color": "purple",
+      "x": 1,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b2",
+      "color": "orange",
+      "x": 2,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b3",
+      "color": "red",
+      "x": 3,
+      "y": 1,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b4",
+      "color": "purple",
+      "x": 4,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b5",
+      "color": "orange",
+      "x": 1,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b6",
+      "color": "orange",
+      "x": 2,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b7",
+      "color": "green",
+      "x": 3,
+      "y": 2,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b8",
+      "color": "red",
+      "x": 4,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b9",
+      "color": "purple",
+      "x": 0,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b10",
+      "color": "green",
+      "x": 1,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b11",
+      "color": "green",
+      "x": 4,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b12",
+      "color": "red",
+      "x": 5,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b13",
+      "color": "yellow",
+      "x": 0,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b14",
+      "color": "green",
+      "x": 5,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b15",
+      "color": "orange",
+      "x": 0,
+      "y": 5,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b16",
+      "color": "blue",
+      "x": 1,
+      "y": 5,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "gold"
+    },
+    {
+      "id": "b17",
+      "color": "yellow",
+      "x": 2,
+      "y": 5,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b18",
+      "color": "blue",
+      "x": 3,
+      "y": 5,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b19",
+      "color": "yellow",
+      "x": 4,
+      "y": 5,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "cyan"
+    },
+    {
+      "id": "b20",
+      "color": "blue",
+      "x": 5,
+      "y": 5,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b21",
+      "color": "red",
+      "x": 0,
+      "y": 6,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b22",
+      "color": "blue",
+      "x": 1,
+      "y": 6,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b23",
+      "color": "orange",
+      "x": 2,
+      "y": 6,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b24",
+      "color": "purple",
+      "x": 3,
+      "y": 6,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b25",
+      "color": "blue",
+      "x": 4,
+      "y": 6,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b26",
+      "color": "yellow",
+      "x": 5,
+      "y": 6,
+      "length": 1,
+      "direction": "down"
+    }
+  ]
+}

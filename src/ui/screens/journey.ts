@@ -14,6 +14,12 @@ export const VIETNAM_JOURNEY_STOPS = [
   { city: 'Sa Pa', subtitle: 'Misty Pass · Traffic Signals', bgTheme: 'sapa', bgLabel: 'Sa Pa Terraces' },
   { city: 'Ha Long', subtitle: 'Emerald Bay · Mystery Tarps', bgTheme: 'halong', bgLabel: 'Ha Long Bay' },
   { city: 'Can Tho', subtitle: 'Floating Market · Cargo Haulers', bgTheme: 'cantho', bgLabel: 'Can Tho River' },
+  { city: 'Da Lat', subtitle: 'Pine Hills · Signal Crossing', bgTheme: 'dalat', bgLabel: 'Da Lat Pines' },
+  { city: 'Ninh Binh', subtitle: 'Trang An River · Twin Locks', bgTheme: 'ninhbinh', bgLabel: 'Trang An River' },
+  { city: 'Quy Nhon', subtitle: 'Ky Co Bay · Mystery Line', bgTheme: 'quynhon', bgLabel: 'Ky Co Bay' },
+  { city: 'Cat Ba', subtitle: 'Lan Ha Lagoon · Cargo Dock', bgTheme: 'catba', bgLabel: 'Lan Ha Lagoon' },
+  { city: 'Con Dao', subtitle: 'Island Road · Ruby Vault', bgTheme: 'condao', bgLabel: 'Con Dao Island' },
+  { city: 'Phong Nha', subtitle: 'Karst Gorge · Grand Mix', bgTheme: 'phongnha', bgLabel: 'Phong Nha Gorge' },
 ];
 
 export interface JourneyRenderDeps {

@@ -5,8 +5,11 @@ let remoteLevelsUnavailable = false;
 const levelCache = new Map<string, LevelData>();
 
 function getRemoteLevelsBaseUrl(): string {
-  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
-  return (env.VITE_REMOTE_LEVELS_URL ?? '').trim().replace(/\/$/, '');
+  const metaEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env;
+  const fromImportMeta = metaEnv?.VITE_REMOTE_LEVELS_URL;
+  const fromProcess =
+    typeof process !== 'undefined' ? process.env?.VITE_REMOTE_LEVELS_URL : undefined;
+  return (fromImportMeta ?? fromProcess ?? '').trim().replace(/\/$/, '');
 }
 
 async function fetchRemoteWithTimeout(url: string): Promise<Response> {

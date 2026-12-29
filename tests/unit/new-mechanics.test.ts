@@ -186,11 +186,11 @@ describe('New Puzzle Mechanics (Phase 2)', () => {
     expect(out?.exitPath?.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('validates and solves every shipped level 1..10 in manifest.json', () => {
+  it('validates and solves every shipped level in manifest.json', () => {
     const manifest = JSON.parse(
       readFileSync(resolve('public/levels/manifest.json'), 'utf-8')
     ) as { levels: string[] };
-    expect(manifest.levels.length).toBe(10);
+    expect(manifest.levels.length).toBeGreaterThanOrEqual(25);
 
     for (const file of manifest.levels) {
       const level = JSON.parse(

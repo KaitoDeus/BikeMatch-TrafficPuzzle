@@ -12,6 +12,7 @@ import {
   stashDockToReserve,
   unlockExtraDockSlot,
 } from '../../core/engine.ts';
+import { generateDailyChallengeLevel, getUtcDateKey } from '../../core/daily-challenge.ts';
 import { loadLevel } from '../../io/levels.ts';
 import type { GameCanvasView } from '../../render/game-view.ts';
 import type { BoosterKind, PlayerProfile } from '../../state/player-profile.ts';
@@ -53,6 +54,7 @@ export interface GameplayControllerDeps {
 
 export interface GameplayController {
   startLevelByIndex: (index: number, openGameplay?: boolean) => Promise<void>;
+  startDailyChallenge: () => void;
   restartCurrentLevel: () => void;
   handleUndo: () => void;
   handleShuffle: () => void;
@@ -84,6 +86,8 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
 
   let currentLevelIndex = 0;
   let currentLevelData: LevelData | null = null;
+  let isDailyMode = false;
+  let dailyDateKey = getUtcDateKey();
   let state: GameState | null = null;
   let undoStack: GameState[] = [];
   let modalTimeoutId: number | null = null;
@@ -109,8 +113,12 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
 
   const syncGameplayHud = (): void => {
     if (!state || !currentLevelData) return;
-    const cityLabel = currentLevelData.city ? ` · ${currentLevelData.city}` : '';
-    gameplayLevelDisplay.textContent = `Level ${currentLevelIndex + 1}${cityLabel}`;
+    if (isDailyMode) {
+      gameplayLevelDisplay.textContent = `Daily · ${dailyDateKey.slice(5)}`;
+    } else {
+      const cityLabel = currentLevelData.city ? ` · ${currentLevelData.city}` : '';
+      gameplayLevelDisplay.textContent = `Level ${currentLevelIndex + 1}${cityLabel}`;
+    }
 
     gameplayHeartsEl.innerHTML = `${renderIcon('heart', 14)}<strong>${levelHearts}/${MAX_LEVEL_HEARTS}</strong>`;
     gameplayHeartsEl.classList.toggle('is-danger-pill', levelHearts <= 1);
@@ -151,6 +159,9 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
           extraSlotCoinCost: EXTRA_SLOT_COIN_COST,
           sfx,
           isScooterUnlocked: deps.isScooterUnlocked,
+          isDailyChallenge: isDailyMode,
+          dailyDateKey,
+          dailyDurationSec: Math.max(1, LEVEL_TIME_LIMIT_SEC - levelRemainingSec),
           skipWinSound,
           onNextLevelSelected: (nextIndex) => deps.setHomeSelectedLevelIndex(nextIndex),
           onWinFireworks: () => view.spawnWinFireworks(),
@@ -218,6 +229,7 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     btnUndo.classList.remove('pulse-attention');
 
     currentLevelIndex = index;
+    isDailyMode = false;
     deps.setHomeSelectedLevelIndex(index);
     const metaCity = deps.getLevelMetas()[index]?.city;
     gameplayLevelDisplay.textContent = `Level ${index + 1}${metaCity ? ` · ${metaCity}` : ''}`;
@@ -241,6 +253,33 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
 
     setStatusLine(
       currentLevelData.description ?? 'Tap a bike with a clear exit lane to match 3 of the same color.'
+    );
+    syncGameplayHud();
+  };
+
+  const startDailyChallenge = (): void => {
+    if (profile.hearts <= 0) {
+      sfx.playBlocked();
+      deps.showToast('Out of hearts! Refill in Shop or wait for regeneration.');
+      deps.switchScreen('shop');
+      return;
+    }
+    clearPendingModal();
+    btnUndo.classList.remove('pulse-attention');
+    isDailyMode = true;
+    dailyDateKey = getUtcDateKey();
+    currentLevelData = generateDailyChallengeLevel(dailyDateKey);
+    state = createInitialState(currentLevelData);
+    undoStack = [];
+    levelHearts = MAX_LEVEL_HEARTS;
+    levelRemainingSec = LEVEL_TIME_LIMIT_SEC;
+    sfx.setMusicTrack('gameplay');
+    startLevelTimer();
+    deps.switchScreen('gameplay');
+    view.setState(state, true);
+    requestAnimationFrame(() => view.refreshSize());
+    setStatusLine(
+      currentLevelData.description ?? `UTC Daily Challenge ${dailyDateKey}!`
     );
     syncGameplayHud();
   };
@@ -423,7 +462,10 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
   const handleOverlayPrimary = (): void => {
     sfx.playUiClick();
     if (state?.status === 'won') {
-      if (currentLevelIndex + 1 < deps.getLevelFiles().length) {
+      if (isDailyMode) {
+        clearPendingModal();
+        deps.switchScreen('home');
+      } else if (currentLevelIndex + 1 < deps.getLevelFiles().length) {
         void startLevelByIndex(currentLevelIndex + 1, true);
       } else {
         clearPendingModal();
@@ -460,6 +502,7 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
 
   return {
     startLevelByIndex,
+    startDailyChallenge,
     restartCurrentLevel,
     handleUndo,
     handleShuffle,

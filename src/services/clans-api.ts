@@ -50,6 +50,89 @@ export interface StreakRivalEntry {
   isMe: boolean;
 }
 
+export interface DailyLeaderboardEntry {
+  userId: string;
+  name: string;
+  moves: number;
+  durationSec: number;
+  isMe: boolean;
+}
+
+export async function fetchDailyLeaderboard(
+  profile: PlayerProfile,
+  dateKey: string,
+  limit = 50
+): Promise<{ entries: DailyLeaderboardEntry[]; isLive: boolean }> {
+  const cfg = getCloudConfig();
+  if (cfg.enabled) {
+    try {
+      const res = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/get_daily_leaderboard`, {
+        method: 'POST',
+        headers: {
+          apikey: cfg.supabaseAnonKey,
+          Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ p_challenge_date: dateKey, p_limit: limit }),
+      });
+      if (res.ok) {
+        const rows = (await res.json()) as Array<{
+          user_id: string;
+          player_name: string;
+          moves: number;
+          duration_sec: number;
+        }>;
+        const entries: DailyLeaderboardEntry[] = rows.map((r) => ({
+          userId: r.user_id,
+          name: r.player_name || 'Rider',
+          moves: Number(r.moves ?? 0),
+          durationSec: Number(r.duration_sec ?? 0),
+          isMe: r.user_id === profile.userId,
+        }));
+        entries.sort((a, b) => a.moves - b.moves || a.durationSec - b.durationSec);
+        return { entries, isLive: true };
+      }
+    } catch {
+      // Offline fallback below
+    }
+  }
+  return { entries: [], isLive: false };
+}
+
+export async function submitDailyChallengeScore(
+  profile: PlayerProfile,
+  dateKey: string,
+  moves: number,
+  durationSec: number
+): Promise<boolean> {
+  const cfg = getCloudConfig();
+  if (!cfg.enabled) return false;
+  try {
+    const token = await ensureSupabaseSession(profile);
+    if (!token) return false;
+    await syncProfileToCloud(profile);
+    const res = await fetch(`${cfg.supabaseUrl}/rest/v1/daily_challenge_scores`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=ignore-duplicates',
+      },
+      body: JSON.stringify({
+        user_id: profile.userId,
+        challenge_date: dateKey,
+        player_name: profile.playerName.slice(0, 32) || 'Rider',
+        moves: Math.max(1, Math.round(moves)),
+        duration_sec: Math.max(1, Math.round(durationSec)),
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchGlobalLeaderboard(
   profile: PlayerProfile,
   limit = 50
@@ -271,7 +354,7 @@ export async function joinClanInDatabase(profile: PlayerProfile, clanId: string)
         apikey: cfg.supabaseAnonKey,
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
-        Prefer: 'resolution=merge-duplicates',
+        Prefer: 'resolution=ignore-duplicates',
       },
       body: JSON.stringify({
         clan_id: clanId,

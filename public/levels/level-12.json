@@ -1,0 +1,218 @@
+{
+  "id": 12,
+  "name": "Level 12 \u00b7 Ninh Binh",
+  "city": "Ninh Binh",
+  "subtitle": "Trang An River \u00b7 Twin Locks",
+  "bgTheme": "ninhbinh",
+  "bgLabel": "Trang An River",
+  "newMechanic": "Gold & Cyan Locks",
+  "description": "Collect both Gold and Cyan keys along the karst riverbanks.",
+  "cols": 6,
+  "rows": 6,
+  "dockCapacity": 7,
+  "obstacles": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "x": 1,
+      "y": 3,
+      "period": 2,
+      "phaseOffset": 0
+    }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 1,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "red",
+        "blue",
+        "purple"
+      ],
+      "lockedByKey": true,
+      "lockColor": "gold"
+    },
+    {
+      "id": "g2",
+      "x": 4,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "purple",
+        "yellow",
+        "purple"
+      ],
+      "lockedByKey": true,
+      "lockColor": "cyan"
+    }
+  ],
+  "bikes": [
+    {
+      "id": "ch1",
+      "color": "green",
+      "x": 2,
+      "y": 3,
+      "length": 2,
+      "direction": "right"
+    },
+    {
+      "id": "cv1",
+      "color": "orange",
+      "x": 0,
+      "y": 1,
+      "length": 2,
+      "direction": "down"
+    },
+    {
+      "id": "b1",
+      "color": "orange",
+      "x": 1,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b2",
+      "color": "red",
+      "x": 2,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b3",
+      "color": "blue",
+      "x": 3,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b4",
+      "color": "blue",
+      "x": 4,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b5",
+      "color": "orange",
+      "x": 5,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b6",
+      "color": "green",
+      "x": 1,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b7",
+      "color": "blue",
+      "x": 2,
+      "y": 2,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "gold"
+    },
+    {
+      "id": "b8",
+      "color": "yellow",
+      "x": 3,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b9",
+      "color": "purple",
+      "x": 4,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b10",
+      "color": "blue",
+      "x": 5,
+      "y": 2,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "cyan"
+    },
+    {
+      "id": "b11",
+      "color": "red",
+      "x": 0,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b12",
+      "color": "purple",
+      "x": 4,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b13",
+      "color": "green",
+      "x": 5,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b14",
+      "color": "purple",
+      "x": 0,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b15",
+      "color": "blue",
+      "x": 1,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b16",
+      "color": "yellow",
+      "x": 2,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    }
+  ]
+}

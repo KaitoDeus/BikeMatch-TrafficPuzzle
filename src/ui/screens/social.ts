@@ -1,14 +1,17 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
 import {
   fetchClansFromDatabase,
+  fetchDailyLeaderboard,
   fetchGlobalLeaderboard,
   fetchStreakRivals,
   getAllClans,
   joinClanInDatabase,
+  type DailyLeaderboardEntry,
   type LeaderboardEntry,
   type LiveClanRecord,
   type StreakRivalEntry,
 } from '../../services/backend-client.ts';
+import { getUtcDateKey } from '../../core/daily-challenge.ts';
 import {
   getStreakMultiplier,
   SCOOTER_COLLECTION,
@@ -18,7 +21,7 @@ import { escapeHtml } from '../escape-html.ts';
 import { renderIcon, renderScooterSkinIcon } from '../icons.ts';
 import { buildClanHubCard } from './clan-hub.ts';
 
-export type LeaderboardTab = 'weekly' | 'players' | 'teams';
+export type LeaderboardTab = 'weekly' | 'players' | 'teams' | 'daily';
 export const LEVEL6_UNLOCK_CLEARED = 5;
 
 export function isLevel6FeatureUnlocked(profile: PlayerProfile): boolean {
@@ -31,6 +34,48 @@ export function isScooterUnlocked(profile: PlayerProfile, unlockLevelIndex: numb
 
 let cachedLiveLeaderboard: LeaderboardEntry[] | null = null;
 let cachedLiveClans: LiveClanRecord[] | null = null;
+let cachedDailyLeaderboard: { dateKey: string; entries: DailyLeaderboardEntry[] } | null = null;
+
+function paintDailyLeaderboard(
+  entries: DailyLeaderboardEntry[],
+  dateKey: string,
+  profile: PlayerProfile,
+  lbPodium: HTMLDivElement,
+  lbList: HTMLDivElement
+): void {
+  const streakLine = `Daily Streak: ${profile.dailyStreak ?? 0} (Best: ${profile.dailyBestStreak ?? 0}) · UTC ${dateKey}`;
+  lbPodium.innerHTML = `
+    <div class="podium-pillar is-second" style="height:88px;">
+      <span class="podium-rank">#2</span>
+      <span class="podium-name">${escapeHtml(entries[1]?.name ?? 'Open')}</span>
+      <span class="podium-pts">${entries[1] ? `${entries[1].moves} moves` : ''}</span>
+    </div>
+    <div class="podium-pillar is-first" style="height:114px;">
+      ${renderIcon('crown', 20)}
+      <span class="podium-rank">#1</span>
+      <span class="podium-name">${escapeHtml(entries[0]?.name ?? 'Open')}</span>
+      <span class="podium-pts">${entries[0] ? `${entries[0].moves} moves` : ''}</span>
+    </div>
+    <div class="podium-pillar is-third" style="height:76px;">
+      <span class="podium-rank">#3</span>
+      <span class="podium-name">${escapeHtml(entries[2]?.name ?? 'Open')}</span>
+      <span class="podium-pts">${entries[2] ? `${entries[2].moves} moves` : ''}</span>
+    </div>
+  `;
+  const rows =
+    entries.length > 0
+      ? entries
+          .map(
+            (e, idx) => `
+        <div class="rank-item${e.isMe ? ' is-player' : ''}">
+          <span>#${idx + 1} · ${escapeHtml(e.name)}${e.isMe ? ' (You)' : ''}</span>
+          <span>${e.moves} moves · ${e.durationSec}s</span>
+        </div>`
+          )
+          .join('')
+      : `<div class="rank-item"><span>No Daily Challenge runs submitted yet today. Be the first rider!</span></div>`;
+  lbList.innerHTML = `<div class="rank-item is-player"><span>${escapeHtml(streakLine)}</span><span>${profile.dailyLastCompletedDate === dateKey ? 'Cleared' : 'Open'}</span></div>${rows}`;
+}
 
 function paintPlayerLeaderboard(
   combined: LeaderboardEntry[],
@@ -123,6 +168,20 @@ export function renderLeaderboardView(
   });
 
   const playerScore = profile.score + profile.clearedFiles.length * 3;
+
+  if (activeLbTab === 'daily') {
+    const todayKey = getUtcDateKey();
+    const initial =
+      cachedDailyLeaderboard?.dateKey === todayKey ? cachedDailyLeaderboard.entries : [];
+    paintDailyLeaderboard(initial, todayKey, profile, lbPodium, lbList);
+    void fetchDailyLeaderboard(profile, todayKey, 50).then(({ entries }) => {
+      cachedDailyLeaderboard = { dateKey: todayKey, entries };
+      if (activeLbTab === 'daily') {
+        paintDailyLeaderboard(entries, todayKey, profile, lbPodium, lbList);
+      }
+    });
+    return;
+  }
 
   if (activeLbTab === 'teams') {
     const fallbackClans: LiveClanRecord[] =

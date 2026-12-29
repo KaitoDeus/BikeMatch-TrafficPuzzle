@@ -66,7 +66,13 @@ export type VietnamThemeId =
   | 'hoian'
   | 'sapa'
   | 'halong'
-  | 'cantho';
+  | 'cantho'
+  | 'dalat'
+  | 'ninhbinh'
+  | 'quynhon'
+  | 'catba'
+  | 'condao'
+  | 'phongnha';
 
 export interface LevelData {
   id: number;

@@ -1,0 +1,245 @@
+{
+  "id": 15,
+  "name": "Level 15 \u00b7 Con Dao",
+  "city": "Con Dao",
+  "subtitle": "Island Road \u00b7 Ruby Vault",
+  "bgTheme": "condao",
+  "bgLabel": "Con Dao Island",
+  "newMechanic": "Triple-Lock Island",
+  "description": "Unlock Gold, Cyan, and Ruby garages to clear the island road.",
+  "cols": 6,
+  "rows": 6,
+  "dockCapacity": 7,
+  "obstacles": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "x": 1,
+      "y": 3,
+      "period": 2,
+      "phaseOffset": 0
+    }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 1,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "blue",
+        "red",
+        "orange"
+      ],
+      "lockedByKey": true,
+      "lockColor": "gold"
+    },
+    {
+      "id": "g2",
+      "x": 4,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "red",
+        "yellow",
+        "purple"
+      ],
+      "lockedByKey": true,
+      "lockColor": "cyan"
+    }
+  ],
+  "bikes": [
+    {
+      "id": "ch1",
+      "color": "green",
+      "x": 2,
+      "y": 3,
+      "length": 2,
+      "direction": "right"
+    },
+    {
+      "id": "cv1",
+      "color": "red",
+      "x": 0,
+      "y": 1,
+      "length": 2,
+      "direction": "down"
+    },
+    {
+      "id": "b1",
+      "color": "orange",
+      "x": 1,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b2",
+      "color": "yellow",
+      "x": 2,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b3",
+      "color": "yellow",
+      "x": 3,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b4",
+      "color": "blue",
+      "x": 4,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b5",
+      "color": "yellow",
+      "x": 5,
+      "y": 1,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b6",
+      "color": "blue",
+      "x": 1,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b7",
+      "color": "purple",
+      "x": 2,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b8",
+      "color": "yellow",
+      "x": 3,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b9",
+      "color": "purple",
+      "x": 4,
+      "y": 2,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "gold"
+    },
+    {
+      "id": "b10",
+      "color": "red",
+      "x": 5,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b11",
+      "color": "red",
+      "x": 0,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b12",
+      "color": "blue",
+      "x": 4,
+      "y": 3,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "cyan"
+    },
+    {
+      "id": "b13",
+      "color": "blue",
+      "x": 5,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b14",
+      "color": "yellow",
+      "x": 0,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b15",
+      "color": "green",
+      "x": 1,
+      "y": 4,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b16",
+      "color": "green",
+      "x": 2,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b17",
+      "color": "orange",
+      "x": 3,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b18",
+      "color": "red",
+      "x": 4,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b19",
+      "color": "blue",
+      "x": 5,
+      "y": 4,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    }
+  ]
+}

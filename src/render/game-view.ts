@@ -5,13 +5,9 @@ import type {
   MagnetOutcome,
   TapOutcome,
 } from '../core/types.ts';
-import {
-  canBikeExit,
-  getBikeKeyColor,
-  getDirectionDelta,
-  isBikeHidden,
-} from '../core/engine.ts';
-import { renderColoredKeyBadge, renderMysteryTarp, renderTrafficSignals } from './board-mechanics.ts';
+import { getDirectionDelta } from '../core/engine.ts';
+import { renderTrafficSignals } from './board-mechanics.ts';
+import { renderBlockerWarning, renderBoardBikes } from './game-view-bikes.ts';
 import { BIKE_PALETTE } from '../ui/design-tokens.ts';
 import type { SpriteSheetManager } from './spritesheet.ts';
 import type { SoundEffects } from '../audio/sfx.ts';
@@ -20,8 +16,6 @@ import {
   DEFAULT_HEIGHT,
   DEFAULT_WIDTH,
   DIR_ANGLE,
-  drawRoundedRect,
-  easeOutCubic,
   getCellTopLeft,
   getDockSlotCenter,
   type BlockedBumpAnim,
@@ -662,8 +656,20 @@ export class GameCanvasView {
     renderEmptyRoadCells(ctx, state, m);
     renderTrafficSignals(ctx, state, m, this.clockMs);
     renderObstaclesAndGarages(ctx, this.sprites, state, m);
-    this.renderBoardBikes(ctx, state, m);
-    this.renderBlockerWarning(ctx, m);
+    renderBoardBikes({
+      ctx,
+      sprites: this.sprites,
+      state,
+      m,
+      clockMs: this.clockMs,
+      hoveredBikeId: this.hoveredBikeId,
+      hintBikeId: this.hintBikeId,
+      tutorialTargetBikeId: this.tutorialTargetBikeId,
+      spawnSlides: this.spawnSlides,
+      blockedBump: this.blockedBump,
+      getBikeWorldCenter: (metrics, bike) => this.getBikeWorldCenter(metrics, bike),
+    });
+    renderBlockerWarning(ctx, m, this.blockedBump);
     renderReserveRow(ctx, this.sprites, state, m);
     renderDockTray(ctx, this.sprites, state, m, this.matchSeq, this.flyingBikes, this.slotBounces);
     for (const fb of this.flyingBikes) {
@@ -673,127 +679,5 @@ export class GameCanvasView {
     }
     renderParticlesAndLabels(ctx, this.particles, this.labels);
     ctx.restore();
-  }
-
-  private renderBoardBikes(ctx: CanvasRenderingContext2D, state: GameState, m: BoardMetrics): void {
-    const pulse = 0.5 + 0.5 * Math.sin(this.clockMs * 0.006);
-
-    for (const bike of state.bikes) {
-      const tl = getCellTopLeft(m, bike.x, bike.y);
-      const isHoriz = bike.direction === 'left' || bike.direction === 'right';
-      const boxW = isHoriz ? bike.length * m.cellSize + (bike.length - 1) * m.gap : m.cellSize;
-      const boxH = isHoriz ? m.cellSize : bike.length * m.cellSize + (bike.length - 1) * m.gap;
-
-      if (bike.length > 1) {
-        drawRoundedRect(ctx, tl.x + 2, tl.y + 2, boxW - 4, boxH - 4, 10);
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-        ctx.fill();
-      }
-
-      let { cx, cy } = this.getBikeWorldCenter(m, bike);
-      const slide = this.spawnSlides.find((s) => s.bikeId === bike.id);
-      if (slide) {
-        const fromTl = getCellTopLeft(m, slide.fromX, slide.fromY);
-        const fromCx = fromTl.x + m.cellSize / 2;
-        const fromCy = fromTl.y + m.cellSize / 2;
-        const k = easeOutCubic(slide.elapsedMs / slide.durationMs);
-        cx = fromCx + (cx - fromCx) * k;
-        cy = fromCy + (cy - fromCy) * k;
-      }
-
-      if (this.blockedBump && this.blockedBump.bikeId === bike.id) {
-        const t = this.blockedBump.elapsedMs / this.blockedBump.durationMs;
-        const lunge = Math.sin(t * Math.PI * 2) * (1 - t) * 9;
-        cx += this.blockedBump.dx * lunge;
-        cy += this.blockedBump.dy * lunge;
-      }
-
-      const isExitable = state.status === 'playing' && canBikeExit(state, bike.id);
-      const isHovered = this.hoveredBikeId === bike.id;
-      const isHinted = this.hintBikeId === bike.id;
-      const isTutorialTarget = this.tutorialTargetBikeId === bike.id;
-      const dimForTutorial = this.tutorialTargetBikeId !== null && !isTutorialTarget;
-
-      if (isHovered || isHinted) {
-        drawRoundedRect(ctx, tl.x - 1, tl.y - 1, boxW + 2, boxH + 2, 11);
-        ctx.lineWidth = isHinted ? 3 : 2;
-        ctx.strokeStyle = isHinted ? '#FACC15' : isExitable ? '#93C5FD' : '#FCA5A5';
-        ctx.stroke();
-      }
-
-      const localW = m.cellSize * 1.15;
-      const localH = bike.length === 2 ? m.cellSize * 2 + m.gap + 4 : m.cellSize * 1.15;
-      const scale = isHovered && isExitable ? 1.05 : 1;
-
-      if (!dimForTutorial && !isBikeHidden(bike)) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.44)';
-        ctx.beginPath();
-        ctx.ellipse(cx + 1.5, cy + boxH * 0.36, boxW * 0.38, Math.max(8, boxH * 0.14), 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      const drawAngle =
-        bike.length === 2 && isHoriz
-          ? bike.direction === 'right'
-            ? -Math.PI / 2
-            : Math.PI / 2
-          : DIR_ANGLE[bike.direction];
-
-      if (dimForTutorial) {
-        ctx.save();
-        ctx.globalAlpha = 0.42;
-      }
-      if (isBikeHidden(bike)) {
-        renderMysteryTarp(ctx, cx, cy, boxW, boxH, pulse);
-      } else {
-        drawBikeWithFallback(
-          ctx,
-          this.sprites,
-          bike,
-          cx,
-          cy,
-          localW * scale,
-          localH * scale,
-          drawAngle
-        );
-      }
-      if (dimForTutorial) ctx.restore();
-
-      if (isTutorialTarget) {
-        const ringPad = 4 + pulse * 3.5;
-        drawRoundedRect(ctx, tl.x - ringPad, tl.y - ringPad, boxW + ringPad * 2, boxH + ringPad * 2, 13);
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#38BDF8';
-        ctx.stroke();
-      }
-
-      const keyColor = getBikeKeyColor(bike);
-      if (keyColor) {
-        renderColoredKeyBadge(ctx, tl.x, tl.y, boxW, pulse, keyColor);
-      }
-
-      if (isHinted) {
-        const ringPad = 4 + pulse * 3;
-        drawRoundedRect(ctx, tl.x - ringPad, tl.y - ringPad, boxW + ringPad * 2, boxH + ringPad * 2, 13);
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#FACC15';
-        ctx.stroke();
-      }
-    }
-  }
-
-  private renderBlockerWarning(ctx: CanvasRenderingContext2D, m: BoardMetrics): void {
-    if (!this.blockedBump || !this.blockedBump.blockerCell) return;
-    const { x, y } = this.blockedBump.blockerCell;
-    const tl = getCellTopLeft(m, x, y);
-    const alpha = 1 - this.blockedBump.elapsedMs / this.blockedBump.durationMs;
-    drawRoundedRect(ctx, tl.x + 1, tl.y + 1, m.cellSize - 2, m.cellSize - 2, 9);
-    ctx.fillStyle = `rgba(230, 57, 70, ${0.28 * alpha})`;
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = `rgba(254, 202, 202, ${0.95 * alpha})`;
-    ctx.stroke();
   }
 }

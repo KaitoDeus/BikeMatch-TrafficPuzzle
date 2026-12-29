@@ -1,7 +1,7 @@
-import type { LevelData } from './core/types.ts';
+import type { BikeColor, LevelData } from './core/types.ts';
 import { SpriteSheetManager } from './render/spritesheet.ts';
 import { GameCanvasView } from './render/game-view.ts';
-import { HomeBike3DStage } from './render/home-bike-3d.ts';
+import type { HomeBike3DStage } from './render/home-bike-3d.ts';
 import { SoundEffects } from './audio/sfx.ts';
 import { loadLevel, loadManifest } from './io/levels.ts';
 import {
@@ -35,6 +35,7 @@ import { createSettingsController, type SettingsController } from './ui/screens/
 import { BOOSTER_COIN_COST, handleShopPurchase } from './ui/screens/shop.ts';
 import { renderShopCatalogMarkup } from './ui/screens/shop-markup.ts';
 import { runRealtimeLoadingBar } from './ui/splash.ts';
+import { getUtcDateKey } from './core/daily-challenge.ts';
 import { isScooterUnlocked as checkScooterUnlocked, type LeaderboardTab } from './ui/screens/social.ts';
 import { createGameplayController, type GameplayController } from './ui/controllers/gameplay-controller.ts';
 import { createSocialController } from './ui/controllers/social-controller.ts';
@@ -56,6 +57,8 @@ const homeScooterName = document.getElementById('home-scooter-name') as HTMLElem
 const homeScooterTitle = document.getElementById('home-scooter-title') as HTMLSpanElement;
 const btnHomePlay = document.getElementById('btn-home-play') as HTMLButtonElement;
 const homePlayLabel = document.getElementById('home-play-label') as HTMLSpanElement;
+const btnHomeDaily = document.getElementById('btn-home-daily') as HTMLButtonElement;
+const homeDailyLabel = document.getElementById('home-daily-label') as HTMLSpanElement;
 
 // Gameplay HUD Elements
 const gameplayLevelDisplay = document.getElementById('gameplay-level-display') as HTMLSpanElement;
@@ -94,7 +97,25 @@ const toastEl = document.getElementById('toast') as HTMLDivElement;
 const sfx = new SoundEffects();
 const sprites = new SpriteSheetManager();
 const view = new GameCanvasView(canvas, sprites, sfx);
-const homeBike3D = new HomeBike3DStage(home3dCanvas);
+let homeBike3D: HomeBike3DStage | null = null;
+let homeBike3DLoading = false;
+let pendingHomeBike: { color: BikeColor; isCargo: boolean } = { color: 'blue', isCargo: false };
+
+function ensureHomeBike3D(): void {
+  if (homeBike3D || homeBike3DLoading) return;
+  homeBike3DLoading = true;
+  void import('./render/home-bike-3d.ts')
+    .then(({ HomeBike3DStage: Stage }) => {
+      homeBike3D = new Stage(home3dCanvas);
+      homeBike3D.setBikeSpec(pendingHomeBike.color, pendingHomeBike.isCargo);
+      homeBike3D.start();
+      syncRenderLoops();
+      requestAnimationFrame(() => homeBike3D?.refreshSize());
+    })
+    .catch(() => {
+      homeBike3DLoading = false;
+    });
+}
 
 const profile: PlayerProfile = loadProfile();
 let activeScreen: ScreenId = 'splash';
@@ -185,7 +206,8 @@ function renderHomeScreen(): void {
   btnPrevScooter.style.visibility = canCycle ? 'visible' : 'hidden';
   btnNextScooter.style.visibility = canCycle ? 'visible' : 'hidden';
 
-  homeBike3D.setBikeSpec(card.id, card.id === 'purple');
+  pendingHomeBike = { color: card.id, isCargo: card.id === 'purple' };
+  homeBike3D?.setBikeSpec(pendingHomeBike.color, pendingHomeBike.isCargo);
   homeScooterName.textContent = card.name;
   homeScooterTitle.textContent = card.id === profile.equippedScooter ? 'Equipped' : '';
   homeScooterTitle.style.display = homeScooterTitle.textContent ? '' : 'none';
@@ -195,6 +217,14 @@ function renderHomeScreen(): void {
     homeAvatarBtn.innerHTML = renderAvatarMarkup(profile.avatarUrl, 42);
   }
   homePlayLabel.textContent = `Level ${homeSelectedLevelIndex + 1}`;
+  const todayKey = getUtcDateKey();
+  const dailyDone = profile.dailyLastCompletedDate === todayKey;
+  btnHomeDaily.classList.toggle('is-done', dailyDone);
+  homeDailyLabel.textContent = dailyDone
+    ? `Daily Cleared · Streak ${profile.dailyStreak}`
+    : profile.dailyStreak > 0
+      ? `Daily Challenge · ${profile.dailyStreak}d`
+      : 'Daily Challenge';
 }
 
 function persistAndSyncProfile(): void {
@@ -254,7 +284,7 @@ function clearScreenSlideClasses(sec: HTMLElement): void {
 
 function syncRenderLoops(): void {
   const hidden = typeof document !== 'undefined' && document.hidden;
-  homeBike3D.setPaused(hidden || activeScreen !== 'home');
+  homeBike3D?.setPaused(hidden || activeScreen !== 'home');
   view.setPaused(hidden || activeScreen !== 'gameplay');
 }
 
@@ -297,7 +327,8 @@ function switchScreen(target: ScreenId): void {
   } else if (target === 'home') {
     sfx.setMusicTrack('home');
     renderHomeScreen();
-    requestAnimationFrame(() => homeBike3D.refreshSize());
+    ensureHomeBike3D();
+    requestAnimationFrame(() => homeBike3D?.refreshSize());
   } else {
     sfx.setMusicTrack('home');
     if (target === 'leaderboard') social.renderLeaderboard();
@@ -340,7 +371,7 @@ function bindEvents(): void {
 
   let suppressBikeTap = false;
   home3dCanvas.addEventListener('click', () => {
-    if (homeBike3D.consumeWasDragged()) return;
+    if (homeBike3D?.consumeWasDragged()) return;
     if (suppressBikeTap) {
       suppressBikeTap = false;
       return;
@@ -354,6 +385,11 @@ function bindEvents(): void {
     sfx.unlockFromGesture();
     sfx.playUiClick();
     void gameplay.startLevelByIndex(homeSelectedLevelIndex, true);
+  });
+  btnHomeDaily.addEventListener('click', () => {
+    sfx.unlockFromGesture();
+    sfx.playUiClick();
+    gameplay.startDailyChallenge();
   });
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -600,7 +636,7 @@ async function init(): Promise<void> {
     }
   }, 1000);
   view.start();
-  homeBike3D.start();
+  ensureHomeBike3D();
   document.addEventListener('visibilitychange', syncRenderLoops);
 }
 

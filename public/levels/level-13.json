@@ -1,0 +1,218 @@
+{
+  "id": 13,
+  "name": "Level 13 \u00b7 Quy Nhon",
+  "city": "Quy Nhon",
+  "subtitle": "Ky Co Bay \u00b7 Mystery Line",
+  "bgTheme": "quynhon",
+  "bgLabel": "Ky Co Bay",
+  "newMechanic": "Mystery Bay Line",
+  "description": "Coastal tarps hide bike colors until adjacent bikes depart.",
+  "cols": 6,
+  "rows": 6,
+  "dockCapacity": 7,
+  "obstacles": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "x": 1,
+      "y": 3,
+      "period": 2,
+      "phaseOffset": 0
+    }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 1,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "blue",
+        "red",
+        "red"
+      ],
+      "lockedByKey": true,
+      "lockColor": "cyan"
+    },
+    {
+      "id": "g2",
+      "x": 4,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "green",
+        "red",
+        "yellow"
+      ]
+    }
+  ],
+  "bikes": [
+    {
+      "id": "ch1",
+      "color": "blue",
+      "x": 2,
+      "y": 3,
+      "length": 2,
+      "direction": "right"
+    },
+    {
+      "id": "b1",
+      "color": "red",
+      "x": 0,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b2",
+      "color": "red",
+      "x": 1,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b3",
+      "color": "blue",
+      "x": 2,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b4",
+      "color": "orange",
+      "x": 3,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b5",
+      "color": "orange",
+      "x": 4,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b6",
+      "color": "green",
+      "x": 5,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b7",
+      "color": "yellow",
+      "x": 0,
+      "y": 2,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "cyan"
+    },
+    {
+      "id": "b8",
+      "color": "purple",
+      "x": 1,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b9",
+      "color": "yellow",
+      "x": 2,
+      "y": 2,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b10",
+      "color": "purple",
+      "x": 3,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b11",
+      "color": "green",
+      "x": 4,
+      "y": 2,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b12",
+      "color": "purple",
+      "x": 5,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b13",
+      "color": "purple",
+      "x": 0,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b14",
+      "color": "purple",
+      "x": 4,
+      "y": 3,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    },
+    {
+      "id": "b15",
+      "color": "purple",
+      "x": 5,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b16",
+      "color": "red",
+      "x": 0,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b17",
+      "color": "orange",
+      "x": 1,
+      "y": 4,
+      "length": 1,
+      "direction": "down",
+      "hiddenColor": true
+    }
+  ]
+}
