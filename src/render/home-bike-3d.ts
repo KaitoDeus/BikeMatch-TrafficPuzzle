@@ -155,7 +155,7 @@ export class HomeBike3DStage {
     // Soft outdoor morning shadow catcher — synced to rootGroup.y so tires touch shadow flush
     this.shadowCatcher = new THREE.Mesh(
       new THREE.PlaneGeometry(8, 8),
-      new THREE.ShadowMaterial({ opacity: 0.28, color: 0x0b1220 })
+      new THREE.ShadowMaterial({ opacity: 0.42, color: 0x0b1220 })
     );
     this.shadowCatcher.rotation.x = -Math.PI / 2;
     this.shadowCatcher.position.set(0, 0.22, 0);
@@ -452,17 +452,17 @@ export class HomeBike3DStage {
     const h = Math.max(220, Math.floor(rect?.height ?? 640));
     const aspect = w / h;
     this.camera.aspect = aspect;
-    // Frame the bike firmly ON the portrait promenade terrace well above the "Equipped" pill
-    const camZ = aspect < 0.56 ? 6.05 : aspect < 0.68 ? 5.8 : 5.6;
-    const camY = aspect < 0.56 ? 1.44 : 1.46;
+    // Frame the bike with headroom below Streak Race banner AND clearance above Equipped + Daily dock
+    const camZ = aspect < 0.56 ? 6.55 : aspect < 0.68 ? 6.45 : 6.3;
+    const camY = aspect < 0.56 ? 1.54 : 1.56;
     this.camera.position.set(0, camY, camZ);
-    this.camera.lookAt(0, 0.54, 0);
+    this.camera.lookAt(0, 0.44, 0);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
 
-    // Seat tires squarely on the sunlit stone/wood terrace (clear of water line behind curb)
-    const s = aspect < 0.56 ? 0.70 : aspect < 0.68 ? 0.71 : 0.70;
-    const baseY = aspect < 0.56 ? 0.12 : 0.14;
+    // Seat tires squarely in the open center band with visible contact AO shadow
+    const s = aspect < 0.56 ? 0.57 : aspect < 0.68 ? 0.58 : 0.57;
+    const baseY = aspect < 0.56 ? 0.14 : 0.16;
     this.rootGroup.scale.setScalar(s);
     this.rootGroup.position.y = baseY;
     this.shadowCatcher.position.y = baseY;

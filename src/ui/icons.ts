@@ -76,9 +76,12 @@ const ICON_PATHS: Record<UiIconName, string> = {
     <rect x="8.5" y="13" width="7" height="7.5" rx="1.2" fill="#38BDF8" stroke="${INK}" stroke-width="1.8"/>
   `,
   trophy: `
-    <path d="M7 4H17V10.5C17 13.3 14.8 15.5 12 15.5C9.2 15.5 7 13.3 7 10.5V4Z" fill="#FFD43B" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M7 6H4C4 9.5 5.2 11 7 11M17 6H20C20 9.5 18.8 11 17 11" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M12 15.5V19M8.5 19.5H15.5" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M6.8 6.8H4.2C3.6 9.8 5.1 11.7 7.6 12M17.2 6.8H19.8C20.4 9.8 18.9 11.7 16.4 12" stroke="#F59E0B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M6.8 6.8H4.2C3.6 9.8 5.1 11.7 7.6 12M17.2 6.8H19.8C20.4 9.8 18.9 11.7 16.4 12" stroke="${INK}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M6.5 4.2C8.2 3.3 15.8 3.3 17.5 4.2L17.1 10.6C16.8 13.7 14.7 15.8 12 15.8C9.3 15.8 7.2 13.7 6.9 10.6L6.5 4.2Z" fill="#FFD43B" stroke="${INK}" stroke-width="1.9" stroke-linejoin="round"/>
+    <path d="M8.8 5.6C9.6 5.2 11 5.1 12.2 5.2L11.6 12.8C10.1 12.5 9.1 11.3 8.9 9.7L8.8 5.6Z" fill="#FFF3BF" opacity="0.72"/>
+    <rect x="10.4" y="15.6" width="3.2" height="3" fill="#F59E0B" stroke="${INK}" stroke-width="1.7" stroke-linejoin="round"/>
+    <rect x="7.5" y="18.3" width="9" height="2.6" rx="1.2" fill="#FFD43B" stroke="${INK}" stroke-width="1.8"/>
   `,
   team: `
     <path d="M12 3L19.5 6V11.5C19.5 16.2 16.2 19.5 12 21C7.8 19.5 4.5 16.2 4.5 11.5V6L12 3Z" fill="#38BDF8" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>

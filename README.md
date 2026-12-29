@@ -23,17 +23,17 @@
 
 ---
 
-## Live Metrics Snapshot (`2026-12-28`)
+## Live Metrics Snapshot (`2026-12-29`)
 
 Full charts, bundle breakdowns, and per-module line counts live in [docs/METRICS.md](./docs/METRICS.md).
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| **Vercel Live Check** | `HTTP 200` · `711 ms` TTFB · `10/10` levels · L1 Win `PASS` · Mobile HUD `PASS` · `0` errors | `npm run check:web` |
-| **GitHub Pages Live Check** | `HTTP 200` · `396 ms` TTFB · `10/10` levels · L1 Win `PASS` · Mobile HUD `PASS` · `0` errors | `npm run check:web` |
-| **Automated Tests** | `build` `PASS` (`2.00s`) · `solve` `10/10` · `unit` `14/14` · `backend` `12/12` · `e2e` `1/1` (`27.3s`) | Local & CI |
-| **Production Bundle** | `index` `252.58 kB` (`75.87 kB` gz) · `three` `600.51 kB` (`149.45 kB` gz) · `css` `57.17 kB` (`12.50 kB` gz) | `vite build` |
-| **Codebase & Content** | `58` `src/` files (`16,000` lines) · `10` cities/levels · `6` CI workflows · `4` Supabase migrations | Repo scan |
+| **Vercel Live Check** | `HTTP 200` · `711 ms` TTFB · L1 Win `PASS` · Mobile HUD `PASS` · `0` errors | `npm run check:web` |
+| **GitHub Pages Live Check** | `HTTP 200` · `396 ms` TTFB · L1 Win `PASS` · Mobile HUD `PASS` · `0` errors | `npm run check:web` |
+| **Automated Tests** | `build` `PASS` (`1.21s`) · `solve` `25/25` · `unit` `20/20` · `backend` `13/13` · `e2e` `4/4` (`27.8s`) | Local & CI |
+| **Production Bundle** | `index` `177.38 kB` (`53.44 kB` gz) · lazy `home-bike-3d` `87.44 kB` · lazy `three` `600.51 kB` (`149.45 kB` gz) · audio `2.37 MB` (`-75%`) | `vite build` |
+| **Backend & Content** | `25` levels + UTC Daily Challenge · `16` Vietnam themes · `5` Supabase migrations (`001..005` live) · `1024×1024` PBR atlas (`bike-2h-*` Cargo) | Repo & Supabase |
 
 ---
 
@@ -129,9 +129,8 @@ See [docs/ROADMAP.md](./docs/ROADMAP.md) for upcoming plans (levels 11–25+, na
 ## Asset Provenance
 - **3D Models & Canvas 2D Graphics:** Authored in-house with Three.js (`src/render/bike-geometry-3d.ts`, `bike-models-3d.ts`, `bike-textures-3d.ts`), Canvas 2D (`src/render/game-view.ts`, `src/render/theme-backdrop.ts`), PBR spritesheet (`public/assets/spritesheet/vehicles.png` + `asset-manifest.json`), and internal SVGs (`public/assets/`).
 - **Vietnamese Landmark Backdrops (`src/assets/bg-*.webp` & portrait `bg-*-portrait.webp` `720×1280`):**
-  - *Hanoi, Da Nang, Hue, Phu Quoc:* Painterly morning illustrations (`image-generator`), vertically extended to `9:16` with perspective ground terraces.
-  - *Nha Trang (Hon Noi):* Minh Duc Ly (`Public domain`, Wikimedia Commons `File:Hòn Nội, Nha Trang Bay, Vietnam.jpg`), stylized morning grade and `9:16` portrait extension.
-  - *Ho Chi Minh City (Saigon River & Ba Son Bridge):* Alexkom000 (`CC BY 4.0`, Wikimedia Commons `File:2024-11-16 Ho Chi Minh City 4.jpg`), cropped, sky-graded, and extended to `9:16` portrait.
+  - *Hanoi, Da Nang, Hue, Nha Trang, Ho Chi Minh City, Phu Quoc:* Painterly morning illustrations (`image-generator`), seamlessly blended into `9:16` portrait backdrops (`720×1280`).
+  - *Horizontal 2-Cell Cargo Sprites (`vehicles.png#bike-2h-*`):* Bespoke right-facing side-profile Cargo Cub render (`image-generator`), hole-aware spoke cutout, and HSV lacquer recolor into all 6 colors.
   - *Hoi An:* Supanut Arunoprayote (`CC BY 4.0`, Wikimedia Commons `File:Hoi An (I).jpg`), painterly smoothing, morning grade, and `9:16` portrait extension.
   - *Sa Pa:* Ekrem Canli (`CC BY-SA 3.0`, Wikimedia Commons `File:Sa Pa Rice Terrace II.jpg`), painterly smoothing, morning grade, and `9:16` portrait extension.
   - *Ha Long Bay:* Syced (`CC0`, Wikimedia Commons `File:Halong Bay tourism in 2003 August.jpg`), painterly smoothing, morning grade, and `9:16` portrait extension.

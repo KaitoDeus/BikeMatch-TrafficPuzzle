@@ -1,5 +1,5 @@
 {
-  "_comment": "Studio PBR isometric vehicle & obstacle spritesheet generated for Bike Match \u2013 Traffic Puzzle. bike-2-* falls back to SVG until 2-cell variants are added.",
+  "_comment": "Studio PBR isometric vehicle, horizontal 2-cell Cargo (bike-2h-*) & obstacle spritesheet for Bike Match \u2013 Traffic Puzzle.",
   "image": "./assets/spritesheet/vehicles.png",
   "frames": {
     "bike-1-red": {
@@ -48,6 +48,42 @@
       "x": 772,
       "y": 260,
       "w": 248,
+      "h": 248
+    },
+    "bike-2h-red": {
+      "x": 6,
+      "y": 516,
+      "w": 332,
+      "h": 248
+    },
+    "bike-2h-blue": {
+      "x": 346,
+      "y": 516,
+      "w": 332,
+      "h": 248
+    },
+    "bike-2h-green": {
+      "x": 686,
+      "y": 516,
+      "w": 332,
+      "h": 248
+    },
+    "bike-2h-yellow": {
+      "x": 6,
+      "y": 772,
+      "w": 332,
+      "h": 248
+    },
+    "bike-2h-purple": {
+      "x": 346,
+      "y": 772,
+      "w": 332,
+      "h": 248
+    },
+    "bike-2h-orange": {
+      "x": 686,
+      "y": 772,
+      "w": 332,
       "h": 248
     }
   }

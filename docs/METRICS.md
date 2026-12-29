@@ -1,6 +1,6 @@
 # Live Metrics & Verification Snapshot (`METRICS`)
 
-> Verified real measurements captured directly from **Bike Match – Traffic Puzzle** builds, solver runs, test suites, codebase scans, and live production checks (`2026-12-28`, after commit `abda582`).
+> Verified real measurements captured directly from **Bike Match – Traffic Puzzle** builds, solver runs, test suites, and codebase scans (`2026-12-29`, P1–P3 update).
 
 ---
 
@@ -20,12 +20,12 @@
 
 | Command | Scope | Latest Result | Duration |
 | :--- | :--- | :---: | :---: |
-| `npm run build` | `tsc` strict check + Vite production bundle | **PASS** (0 errors) | `2.00 s` |
-| `npm run solve` | Schema, 10-level `SOLVABLE`, 1,000 Undo + 300 Booster invariants | **10/10 PASS** | `< 1 s` |
-| `npm run test:unit` | Vitest core engine, solver, and Phase 2 mechanics | **14/14 PASS** | `0.96 s` |
-| `npm run test:backend` | Node test runner: sync, IAP, Edge Functions, migrations `001..004` | **12/12 PASS** | `0.18 s` |
-| `npm run test:e2e` | Playwright Chromium: Splash → Home → Journey → Win L1 → Modal | **1/1 PASS** | `27.3 s` |
-| `npm run check:web` | Live Vercel + GitHub Pages HTTP, assets, desktop win, mobile HUD | **PASS (`ok=true`)** | `45.2 s` |
+| `npm run build` | `tsc` strict check + Vite production bundle | **PASS** (0 errors) | `1.20 s` |
+| `npm run solve` | Schema, 25-level `SOLVABLE`, 1,000 Undo + 300 Booster invariants | **25/25 PASS** | `< 2 s` |
+| `npm run test:unit` | Vitest core engine, solver, Phase 2 mechanics, `levels-io`, `escape-html`, `daily-challenge` | **20/20 PASS** | `1.57 s` |
+| `npm run test:backend` | Node test runner: sync, IAP, Edge Functions, migrations `001..005` | **13/13 PASS** | `0.13 s` |
+| `npm run test:e2e` | Playwright Chromium: main flow, Daily Challenge, zero-heart Shop, mobile HUD | **4/4 PASS** | `27.8 s` |
+| `npm run check:web` | Live Vercel + GitHub Pages HTTP, assets, desktop win, mobile HUD (`2026-12-28`) | **PASS (`ok=true`)** | `45.2 s` |
 
 ---
 
@@ -66,11 +66,13 @@ xychart-beta
 
 | Artifact | Raw Size | Gzip Size | Notes |
 | :--- | :---: | :---: | :--- |
-| `dist/assets/three-*.js` | `600.51 kB` | `149.45 kB` | Three.js r187 + `GLTFLoader` + `RoomEnvironment` |
-| `dist/assets/index-*.js` | `252.58 kB` | `75.87 kB` | App core, renderers, UI controllers, Supabase client |
-| `dist/assets/index-*.css` | `57.17 kB` | `12.50 kB` | Tailwind CSS v4 + 10 modular stylesheets |
-| `dist/index.html` | `28.97 kB` | `5.49 kB` | Thin HTML shell (`656` source lines) |
-| `public/assets/spritesheet/vehicles.png` | `517.83 kB` | — | `1024×512` RGBA atlas (`asset_report.py`: `"ok": true`) |
+| `dist/assets/three-*.js` | `600.51 kB` | `149.45 kB` | **Lazy-loaded** Three.js r187 + `GLTFLoader` + `RoomEnvironment` |
+| `dist/assets/home-bike-3d-*.js` | `87.44 kB` | `26.86 kB` | **Lazy-loaded** 3D showroom chunk (`dynamic import`) |
+| `dist/assets/index-*.js` | `177.38 kB` | `53.44 kB` | Initial app boot (`-32%` vs `262.45 kB` before code-split) |
+| `dist/assets/index-*.css` | `57.64 kB` | `12.58 kB` | Tailwind CSS v4 + 10 modular stylesheets |
+| `dist/index.html` | `29.29 kB` | `5.52 kB` | Thin HTML shell (`661` source lines) |
+| `dist/assets/home-*.mp3` + `gameplay-*.mp3` | `2.43 MB` | — | Loudness-normalized `-18 LUFS` MP3s (`-75%` vs `9.7 MB` before) |
+| `public/assets/spritesheet/vehicles.png` | `900.28 kB` | — | `1024×1024` RGBA atlas with `bike-2h-*` horizontal Cargo (`asset_report.py`: `"ok": true`) |
 | `docs/mockups/*.webp` (6 captures) | `215 kB` | — | Real desktop & mobile screenshots for docs |
 
 ---
