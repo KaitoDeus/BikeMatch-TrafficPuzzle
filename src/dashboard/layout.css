@@ -574,6 +574,14 @@
     padding: 16px 12px 32px;
   }
 
+  #countdown-label {
+    display: none;
+  }
+
+  .sidebar-meta {
+    gap: 6px;
+  }
+
   .metric-value {
     font-size: 1.5rem;
   }

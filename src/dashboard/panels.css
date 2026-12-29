@@ -932,6 +932,7 @@ td a:hover {
 
 .role-form select {
   font-size: 0.8125rem;
+  padding: 0 28px 0 12px;
 }
 
 #access {

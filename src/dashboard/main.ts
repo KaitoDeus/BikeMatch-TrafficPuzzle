@@ -417,6 +417,7 @@ function syncFilterChips(): void {
 
 function bindTooltip(): void {
   const tip = $('dash-tooltip');
+  let shownAtY = 0;
   const hide = () => tip.classList.add('hidden');
   const showFor = (el: Element) => {
     const kind = el.getAttribute('data-tip-kind');
@@ -427,6 +428,7 @@ function bindTooltip(): void {
     } else if (kind === 'lat') {
       tip.innerHTML = `<div class="tip-head"><span>${escapeHtml(el.getAttribute('data-svc') ?? '')}</span><span class="mono">${escapeHtml(el.getAttribute('data-ms') ?? '')} ms</span></div><div class="tip-sub mono">${escapeHtml(timeAgo(el.getAttribute('data-at'), lang))}</div>`;
     } else return;
+    shownAtY = window.scrollY;
     tip.classList.remove('hidden');
     const r = el.getBoundingClientRect();
     tip.style.left = `${Math.min(window.innerWidth - 220, Math.max(12, r.left + r.width / 2 - 104))}px`;
@@ -434,10 +436,20 @@ function bindTooltip(): void {
     tip.style.transform = r.top > 150 ? 'translateY(-100%)' : 'none';
   };
   document.addEventListener('pointerover', (e) => { const h = (e.target as Element | null)?.closest?.('[data-tip-kind]'); if (h) showFor(h); });
-  document.addEventListener('pointerout', (e) => { if ((e.target as Element | null)?.closest?.('[data-tip-kind]')) hide(); });
+  document.addEventListener('pointerout', (e) => {
+    const h = (e.target as Element | null)?.closest?.('[data-tip-kind]');
+    const next = (e as PointerEvent).relatedTarget as Node | null;
+    if (h && (!next || !h.contains(next))) hide();
+  });
   document.addEventListener('focusin', (e) => { const h = (e.target as Element | null)?.closest?.('[data-tip-kind]'); if (h) showFor(h); });
-  document.addEventListener('focusout', (e) => { if ((e.target as Element | null)?.closest?.('[data-tip-kind]')) hide(); });
-  window.addEventListener('scroll', hide, { passive: true });
+  document.addEventListener('focusout', (e) => {
+    const h = (e.target as Element | null)?.closest?.('[data-tip-kind]');
+    const next = (e as FocusEvent).relatedTarget as Node | null;
+    if (h && (!next || !h.contains(next))) hide();
+  });
+  window.addEventListener('scroll', () => {
+    if (!tip.classList.contains('hidden') && Math.abs(window.scrollY - shownAtY) > 12) hide();
+  }, { passive: true });
 }
 
 function bindNavHighlight(): void {
