@@ -146,30 +146,41 @@ alter table public.clan_members enable row level security;
 alter table public.clan_heart_requests enable row level security;
 alter table public.iap_receipts enable row level security;
 
+drop policy if exists "Users read own profile" on public.player_profiles;
 create policy "Users read own profile" on public.player_profiles
   for select using (auth.uid() = id);
+drop policy if exists "Users update own profile" on public.player_profiles;
 create policy "Users update own profile" on public.player_profiles
   for update using (auth.uid() = id);
+drop policy if exists "Users insert own profile" on public.player_profiles;
 create policy "Users insert own profile" on public.player_profiles
   for insert with check (auth.uid() = id);
 
+drop policy if exists "Users manage own save" on public.player_saves;
 create policy "Users manage own save" on public.player_saves
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+drop policy if exists "Users read own transactions" on public.transactions;
 create policy "Users read own transactions" on public.transactions
   for select using (auth.uid() = user_id);
 
+drop policy if exists "Public read clans" on public.clans;
 create policy "Public read clans" on public.clans
   for select using (true);
+drop policy if exists "Authenticated create clan" on public.clans;
 create policy "Authenticated create clan" on public.clans
   for insert with check (auth.uid() = owner_id);
 
+drop policy if exists "Public read clan members" on public.clan_members;
 create policy "Public read clan members" on public.clan_members
   for select using (true);
+drop policy if exists "Users join/leave own clan membership" on public.clan_members;
 create policy "Users join/leave own clan membership" on public.clan_members
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+drop policy if exists "Clan members read/create heart requests" on public.clan_heart_requests;
 create policy "Clan members read/create heart requests" on public.clan_heart_requests
   for select using (true);
+drop policy if exists "Users create own heart requests" on public.clan_heart_requests;
 create policy "Users create own heart requests" on public.clan_heart_requests
   for insert with check (auth.uid() = requester_id);

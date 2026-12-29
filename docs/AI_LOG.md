@@ -235,3 +235,13 @@
 ### 54. Audited & Rebuilt Remaining-Work Roadmap (`docs/ROADMAP.md`)
 - Audited live CI runs (`ff0529a`: `CI`, `Deploy GitHub Pages`, `Web Progress Check`, and `Auto Issue & Auto-Fix Bot` all green), `src/services/monetization.ts`, `supabase/functions/verify-receipt/index.ts`, and `capacitor.config.json`.
 - Rewrote `docs/ROADMAP.md` with a concise completed summary and a prioritized 4-tier backlog (**P1** Ops/Supabase/Vercel/receipts, **P2** Levels 11–25+/Daily/tests/modularity, **P3** horizontal Cargo sprites/painterly art/GLB/audio compression/trophy icon, **P4** Capacitor/AdMob/Billing/store compliance/i18n).
+
+### 55. P1 Complete: Live Supabase Deployment (`004` & `005`, Edge Functions v5/v4, `levels` Bucket) & Strict Receipt Verification
+- **Live Supabase MCP Inspection (`llzkusczctwnraxnjiej`):** Found `storage.buckets` empty (`[]` — root cause of Vercel HTTP `400`s!), migrations `004` missing live, Edge Functions still on older versions (`verify-win` v4, `verify-receipt` v3), and Security Advisor `ERROR` on `public.leaderboard_global` (`security_definer_view`).
+- **Live Fixes Applied via Supabase MCP:**
+  - Applied `004_social_realtime.sql` (`clan_quick_chats`, `clan_heart_donations`, FK indexes, `(select auth.uid())` RLS, `donate_clan_heart` RPC with `anon` execute revoked, `get_streak_rivals` RPC, Realtime publication).
+  - Created & applied `005_security_and_daily_challenge.sql` (switched `public.leaderboard_global` to `security_invoker = true` clearing the Security Advisor `ERROR`, created public `levels` Storage bucket + read policy, added `daily_challenge_scores` table/RLS/index + `get_daily_leaderboard` RPC). Verified **12/12 `public` tables have `rls_enabled: true`**.
+  - Made `001_initial_schema.sql` policies idempotent (`drop policy if exists`) to match `002..005`.
+  - Deployed hardened **`verify-win` v5** and **`verify-receipt` v4** (now with real Stripe PaymentIntent/Checkout, Google Play Developer API v3 RS256 JWT, and Apple App Store Server API v1 ES256 JWT verification adapters, failing closed `501` until provider keys are set).
+- **Client Monetization Hardening (`src/services/monetization.ts`):** When Supabase Cloud is active (`cfg.enabled`), `purchaseIapProduct` now requires `res.ok && data.verified === true` before granting coins/entitlements unless `VITE_ALLOW_MOCK_IAP === 'true'` is explicitly configured.
+- **Verification (P1 Checkpoint):** `npm run test:backend` **`13/13 PASS`**, `npm run build` **`PASS` (`1.30s`)**, `verify-win` v5 & `verify-receipt` v4 `ACTIVE`.

@@ -103,11 +103,16 @@ export async function purchaseIapProduct(
   const platform = isNativeCapacitor() ? 'android' : 'web_stripe';
   const receiptToken = `rcpt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const cfg = getCloudConfig();
+  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
+  const allowMockClient = env.VITE_ALLOW_MOCK_IAP === 'true';
 
   if (cfg.enabled) {
     try {
       const jwt = await ensureSupabaseSession(profile);
-      await fetch(`${cfg.supabaseUrl}/functions/v1/verify-receipt`, {
+      if (!jwt && !allowMockClient) {
+        return { ok: false, message: 'Sign in required to verify purchase.' };
+      }
+      const res = await fetch(`${cfg.supabaseUrl}/functions/v1/verify-receipt`, {
         method: 'POST',
         headers: {
           apikey: cfg.supabaseAnonKey,
@@ -120,8 +125,26 @@ export async function purchaseIapProduct(
           transactionToken: receiptToken,
         }),
       });
+      if (!res.ok) {
+        if (!allowMockClient) {
+          return {
+            ok: false,
+            message:
+              res.status === 501
+                ? 'Live payment verification is not yet enabled on the server.'
+                : `Purchase verification failed (HTTP ${res.status}).`,
+          };
+        }
+      } else {
+        const data = (await res.json()) as { verified?: boolean };
+        if (!data.verified && !allowMockClient) {
+          return { ok: false, message: 'Receipt could not be verified by server.' };
+        }
+      }
     } catch {
-      // Offline-safe entitlement fallback in dev/preview
+      if (!allowMockClient) {
+        return { ok: false, message: 'Could not reach payment verification server.' };
+      }
     }
   }
 

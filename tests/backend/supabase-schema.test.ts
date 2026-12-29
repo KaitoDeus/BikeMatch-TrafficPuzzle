@@ -15,6 +15,10 @@ describe('Supabase Schema, RLS & Edge Functions', () => {
     resolve(root, 'supabase/migrations/004_social_realtime.sql'),
     'utf8'
   );
+  const sql005 = readFileSync(
+    resolve(root, 'supabase/migrations/005_security_and_daily_challenge.sql'),
+    'utf8'
+  );
   const verifyWinFn = readFileSync(resolve(root, 'supabase/functions/verify-win/index.ts'), 'utf8');
   const verifyReceiptFn = readFileSync(
     resolve(root, 'supabase/functions/verify-receipt/index.ts'),
@@ -80,5 +84,15 @@ describe('Supabase Schema, RLS & Edge Functions', () => {
     assert.match(sql004, /create or replace function public\.donate_clan_heart/);
     assert.match(sql004, /create or replace function public\.get_streak_rivals/);
     assert.match(sql004, /alter publication supabase_realtime add table public\.clan_quick_chats/);
+  });
+
+  it('005_security_and_daily_challenge fixes security_invoker view, creates levels bucket, and Daily Challenge RPC', () => {
+    assert.match(sql005, /security_invoker = true/);
+    assert.match(sql005, /insert into storage\.buckets.*'levels'/s);
+    assert.match(sql005, /create table if not exists public\.daily_challenge_scores/);
+    assert.match(sql005, /create or replace function public\.get_daily_leaderboard/);
+    assert.match(verifyReceiptFn, /verifyStripeReceipt/);
+    assert.match(verifyReceiptFn, /verifyGooglePlayReceipt/);
+    assert.match(verifyReceiptFn, /verifyAppleReceipt/);
   });
 });

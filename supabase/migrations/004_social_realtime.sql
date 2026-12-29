@@ -137,6 +137,7 @@ end;
 $$;
 
 revoke all on function public.donate_clan_heart(uuid) from public;
+revoke execute on function public.donate_clan_heart(uuid) from anon;
 grant execute on function public.donate_clan_heart(uuid) to authenticated;
 
 -- 4. RPC: Streak Race rivals list (non-sensitive display name + current streak)

@@ -1,7 +1,8 @@
 // Supabase Edge Function: verify-receipt
-// Verifies IAP receipts (Google Play / Apple StoreKit / Web Stripe) before granting entitlements.
-// Fails closed (HTTP 501) unless provider verification credentials are configured
-// or ALLOW_MOCK_RECEIPTS=true is explicitly enabled for local development.
+// Verifies IAP receipts server-side against Google Play Developer API v3,
+// Apple App Store Server API v1, or Stripe API before granting entitlements.
+// Fails closed (HTTP 501) unless provider credentials are configured
+// or ALLOW_MOCK_RECEIPTS=true is explicitly set for local development.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -30,10 +31,184 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 function isProviderConfigured(platform: VerifyReceiptPayload['platform']): boolean {
-  if (platform === 'android') return Boolean(Deno.env.get('GOOGLE_PLAY_SERVICE_ACCOUNT'));
-  if (platform === 'ios') return Boolean(Deno.env.get('APPLE_SHARED_SECRET') || Deno.env.get('ASC_KEY'));
-  if (platform === 'web_stripe') return Boolean(Deno.env.get('STRIPE_SECRET_KEY'));
+  if (platform === 'android') {
+    return Boolean(
+      Deno.env.get('GOOGLE_PLAY_ACCESS_TOKEN') || Deno.env.get('GOOGLE_PLAY_SERVICE_ACCOUNT')
+    );
+  }
+  if (platform === 'ios') {
+    return Boolean(
+      Deno.env.get('ASC_KEY_ID') &&
+        Deno.env.get('ASC_ISSUER_ID') &&
+        Deno.env.get('ASC_PRIVATE_KEY')
+    );
+  }
+  if (platform === 'web_stripe') {
+    return Boolean(Deno.env.get('STRIPE_SECRET_KEY'));
+  }
   return false;
+}
+
+function base64UrlEncode(input: Uint8Array | string): string {
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function pemToArrayBuffer(pem: string): ArrayBuffer {
+  const clean = pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+  const raw = atob(clean);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out.buffer;
+}
+
+async function signJwt(
+  header: Record<string, string>,
+  payload: Record<string, unknown>,
+  pem: string,
+  algo: 'RSASSA-PKCS1-v1_5' | 'ECDSA'
+): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    pemToArrayBuffer(pem),
+    algo === 'RSASSA-PKCS1-v1_5'
+      ? { name: algo, hash: 'SHA-256' }
+      : { name: algo, namedCurve: 'P-256' },
+    false,
+    ['sign']
+  );
+  const signingInput = `${base64UrlEncode(JSON.stringify(header))}.${base64UrlEncode(JSON.stringify(payload))}`;
+  const sig = await crypto.subtle.sign(
+    algo === 'RSASSA-PKCS1-v1_5' ? algo : { name: algo, hash: 'SHA-256' },
+    key,
+    new TextEncoder().encode(signingInput)
+  );
+  return `${signingInput}.${base64UrlEncode(new Uint8Array(sig))}`;
+}
+
+async function verifyStripeReceipt(
+  productId: string,
+  token: string
+): Promise<{ valid: boolean; reason?: string }> {
+  const secretKey = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
+  const isCheckout = token.startsWith('cs_');
+  const isIntent = token.startsWith('pi_');
+  if (!isCheckout && !isIntent) {
+    return { valid: false, reason: 'Malformed Stripe transaction token' };
+  }
+  const url = isCheckout
+    ? `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(token)}`
+    : `https://api.stripe.com/v1/payment_intents/${encodeURIComponent(token)}`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${secretKey}` },
+  });
+  if (!res.ok) return { valid: false, reason: `Stripe API returned ${res.status}` };
+  const data = (await res.json()) as {
+    status?: string;
+    payment_status?: string;
+    metadata?: Record<string, string>;
+  };
+  const paid = isCheckout ? data.payment_status === 'paid' : data.status === 'succeeded';
+  if (!paid) return { valid: false, reason: 'Stripe payment not settled' };
+  if (data.metadata?.product_id && data.metadata.product_id !== productId) {
+    return { valid: false, reason: 'Stripe product mismatch' };
+  }
+  return { valid: true };
+}
+
+async function getGooglePlayAccessToken(): Promise<string | null> {
+  const direct = Deno.env.get('GOOGLE_PLAY_ACCESS_TOKEN');
+  if (direct) return direct;
+  const rawJson = Deno.env.get('GOOGLE_PLAY_SERVICE_ACCOUNT');
+  if (!rawJson) return null;
+  const sa = JSON.parse(rawJson) as { client_email: string; private_key: string; token_uri?: string };
+  const now = Math.floor(Date.now() / 1000);
+  const assertion = await signJwt(
+    { alg: 'RS256', typ: 'JWT' },
+    {
+      iss: sa.client_email,
+      scope: 'https://www.googleapis.com/auth/androidpublisher',
+      aud: sa.token_uri ?? 'https://oauth2.googleapis.com/token',
+      iat: now,
+      exp: now + 3600,
+    },
+    sa.private_key,
+    'RSASSA-PKCS1-v1_5'
+  );
+  const res = await fetch(sa.token_uri ?? 'https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion,
+    }),
+  });
+  if (!res.ok) return null;
+  const out = (await res.json()) as { access_token?: string };
+  return out.access_token ?? null;
+}
+
+async function verifyGooglePlayReceipt(
+  productId: string,
+  purchaseToken: string
+): Promise<{ valid: boolean; reason?: string }> {
+  const packageName = Deno.env.get('ANDROID_PACKAGE_NAME') ?? 'com.bikematch.trafficpuzzle';
+  const accessToken = await getGooglePlayAccessToken();
+  if (!accessToken) return { valid: false, reason: 'Google Play OAuth token unavailable' };
+  const url =
+    `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/` +
+    `${encodeURIComponent(packageName)}/purchases/products/${encodeURIComponent(productId)}` +
+    `/tokens/${encodeURIComponent(purchaseToken)}`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!res.ok) return { valid: false, reason: `Google Play API returned ${res.status}` };
+  const data = (await res.json()) as { purchaseState?: number };
+  // purchaseState: 0 = Purchased, 1 = Canceled, 2 = Pending
+  return data.purchaseState === 0
+    ? { valid: true }
+    : { valid: false, reason: `Invalid purchaseState=${data.purchaseState}` };
+}
+
+async function verifyAppleReceipt(
+  productId: string,
+  transactionId: string
+): Promise<{ valid: boolean; reason?: string }> {
+  const keyId = Deno.env.get('ASC_KEY_ID') ?? '';
+  const issuerId = Deno.env.get('ASC_ISSUER_ID') ?? '';
+  const privateKey = (Deno.env.get('ASC_PRIVATE_KEY') ?? '').replace(/\\n/g, '\n');
+  const bundleId = Deno.env.get('APPLE_BUNDLE_ID') ?? 'com.bikematch.trafficpuzzle';
+  const isSandbox = Deno.env.get('APPLE_SANDBOX') === 'true';
+  const now = Math.floor(Date.now() / 1000);
+  const jwt = await signJwt(
+    { alg: 'ES256', kid: keyId, typ: 'JWT' },
+    { iss: issuerId, iat: now, exp: now + 300, aud: 'appstoreconnect-v1', bid: bundleId },
+    privateKey,
+    'ECDSA'
+  );
+  const host = isSandbox
+    ? 'https://api.storekit-sandbox.itunes.apple.com'
+    : 'https://api.storekit.itunes.apple.com';
+  const res = await fetch(`${host}/inApps/v1/transactions/${encodeURIComponent(transactionId)}`, {
+    headers: { Authorization: `Bearer ${jwt}` },
+  });
+  if (!res.ok) return { valid: false, reason: `App Store API returned ${res.status}` };
+  const body = (await res.json()) as { signedTransactionInfo?: string };
+  if (!body.signedTransactionInfo) return { valid: false, reason: 'Missing signedTransactionInfo' };
+  const parts = body.signedTransactionInfo.split('.');
+  if (parts.length !== 3) return { valid: false, reason: 'Malformed JWS payload' };
+  const info = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))) as {
+    productId?: string;
+    bundleId?: string;
+    revocationDate?: number;
+  };
+  if (info.bundleId !== bundleId || info.productId !== productId) {
+    return { valid: false, reason: 'Apple product/bundle mismatch' };
+  }
+  if (info.revocationDate) {
+    return { valid: false, reason: 'Apple transaction revoked' };
+  }
+  return { valid: true };
 }
 
 Deno.serve(async (req: Request) => {
@@ -50,7 +225,7 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: 'Unauthorized' }, 401);
     }
 
-    // 1. Auth client scoped strictly to caller JWT
+    // 1. Auth client strictly scoped to caller JWT
     const authClient = createClient(supabaseUrl, anonKey || serviceRoleKey, {
       global: { headers: { Authorization: authHeader } },
     });
@@ -68,7 +243,6 @@ Deno.serve(async (req: Request) => {
     const allowMock = Deno.env.get('ALLOW_MOCK_RECEIPTS') === 'true';
     const providerReady = isProviderConfigured(body.platform);
 
-    // Fail closed until real store/Stripe server-side verification is wired and configured
     if (!allowMock && !providerReady) {
       return jsonResponse(
         { error: 'Receipt verification provider not configured', verified: false },
@@ -76,15 +250,21 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    let isVerified = allowMock;
     if (!allowMock && providerReady) {
-      // Real provider verification endpoints must be invoked here once store keys are provisioned.
-      return jsonResponse(
-        { error: 'Live receipt verifier adapter pending provider activation', verified: false },
-        501
-      );
+      const check =
+        body.platform === 'web_stripe'
+          ? await verifyStripeReceipt(body.productId, body.transactionToken)
+          : body.platform === 'android'
+            ? await verifyGooglePlayReceipt(body.productId, body.transactionToken)
+            : await verifyAppleReceipt(body.productId, body.transactionToken);
+      if (!check.valid) {
+        return jsonResponse({ error: check.reason ?? 'Receipt rejected', verified: false }, 402);
+      }
+      isVerified = true;
     }
 
-    // 2. Admin client: pure service-role client (no user Authorization header override!)
+    // 2. Admin client: pure service-role client (no user Authorization override)
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
 
     const { error: insertErr } = await adminClient.from('iap_receipts').insert({
@@ -92,7 +272,7 @@ Deno.serve(async (req: Request) => {
       platform: body.platform,
       product_id: body.productId,
       transaction_token: body.transactionToken,
-      verified: allowMock,
+      verified: isVerified,
     });
 
     if (insertErr) {
@@ -108,7 +288,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    return jsonResponse({ verified: allowMock, grant });
+    return jsonResponse({ verified: isVerified, grant });
   } catch (err) {
     return jsonResponse({ error: String(err) }, 500);
   }
