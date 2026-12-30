@@ -111,8 +111,8 @@ export function renderLatencyChart(logs: HealthLogRow[], lang: Lang): string {
       <path d="${areaD}" fill="url(#latFill)"/>
       <path d="${lineD}" fill="none" stroke="#E8A331" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>
       ${dots}
-      <text x="${padL}" y="${h - 6}" fill="#8D8B84" font-size="10" font-family="IBM Plex Mono, monospace">Oldest (${valid.length})</text>
-      <text x="${w - padR}" y="${h - 6}" text-anchor="end" fill="#8D8B84" font-size="10" font-family="IBM Plex Mono, monospace">Latest</text>
+      <text x="${padL}" y="${h - 6}" fill="#8D8B84" font-size="10" font-family="IBM Plex Mono, monospace">${escapeHtml(t(lang, 'latOldest'))} (${valid.length})</text>
+      <text x="${w - padR}" y="${h - 6}" text-anchor="end" fill="#8D8B84" font-size="10" font-family="IBM Plex Mono, monospace">${escapeHtml(t(lang, 'latLatestAxis'))}</text>
     </svg>
   `;
 }

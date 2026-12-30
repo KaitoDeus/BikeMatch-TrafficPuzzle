@@ -8,16 +8,13 @@ import type {
 import { getDirectionDelta } from '../core/engine.ts';
 import { renderTrafficSignals } from './board-mechanics.ts';
 import { renderBlockerWarning, renderBoardBikes } from './game-view-bikes.ts';
-import { BIKE_PALETTE } from '../ui/design-tokens.ts';
 import type { SpriteSheetManager } from './spritesheet.ts';
 import type { SoundEffects } from '../audio/sfx.ts';
 import { drawThemeParkBackdrop, preloadThemeImages } from './theme-backdrop.ts';
 import {
   DEFAULT_HEIGHT,
   DEFAULT_WIDTH,
-  DIR_ANGLE,
   getCellTopLeft,
-  getDockSlotCenter,
   type BlockedBumpAnim,
   type BoardMetrics,
   type FloatingLabel,
@@ -26,6 +23,13 @@ import {
   type Particle,
   type SpawnSlideAnim,
 } from './board-types.ts';
+import {
+  applyMagnetOutcomeAnimation,
+  applyShuffleAnimation,
+  applyTapOutcomeAnimation,
+  spawnMatchExplosion,
+  type GameAnimHost,
+} from './game-view-anim.ts';
 import {
   drawBikeWithFallback,
   getFlyingBikePose,
@@ -296,131 +300,36 @@ export class GameCanvasView {
     return null;
   }
 
+  private asAnimHost(): GameAnimHost {
+    return {
+      state: this.state,
+      viewW: this.viewW,
+      sfx: this.sfx,
+      flyingBikes: this.flyingBikes,
+      matchSeq: this.matchSeq,
+      spawnSlides: this.spawnSlides,
+      blockedBump: this.blockedBump,
+      particles: this.particles,
+      labels: this.labels,
+      trauma: this.trauma,
+      hintBikeId: this.hintBikeId,
+      computeMetrics: (s) => this.computeMetrics(s),
+      getBikeWorldCenter: (m, b) => this.getBikeWorldCenter(m, b),
+    };
+  }
+
+  private syncAnimHost(host: GameAnimHost): void {
+    this.state = host.state;
+    this.matchSeq = host.matchSeq;
+    this.blockedBump = host.blockedBump;
+    this.trauma = host.trauma;
+    this.hintBikeId = host.hintBikeId;
+  }
+
   animateTapOutcome(outcome: TapOutcome): void {
-    if (this.matchSeq && this.state) {
-      if (!this.matchSeq.burstDone) {
-        const mPrev = this.computeMetrics(this.state);
-        this.spawnMatchExplosion(mPrev, this.matchSeq.matchStartIndex, this.matchSeq.color);
-      }
-      this.matchSeq = null;
-    }
-
-    const prevState = this.state ?? outcome.nextState;
-    const m = this.computeMetrics(prevState);
-    const { cx, cy } = this.getBikeWorldCenter(m, outcome.tappedBike);
-    const { dx, dy } = getDirectionDelta(outcome.tappedBike.direction);
-
-    const marginOut = m.cellSize * 0.65;
-    let exitWaypoints: Array<{ x: number; y: number }> | undefined;
-    let exitX = cx;
-    let exitY = m.boardY + m.boardH + marginOut;
-    let pathLen = Math.hypot(exitX - cx, exitY - cy);
-
-    if (outcome.exitPath && outcome.exitPath.length > 0) {
-      exitWaypoints = outcome.exitPath.map((cell) => {
-        const tl = getCellTopLeft(m, cell.x, cell.y);
-        return { x: tl.x + m.cellSize / 2, y: tl.y + m.cellSize / 2 };
-      });
-      const lastPt = exitWaypoints[exitWaypoints.length - 1];
-      exitX = lastPt.x;
-      exitY = m.boardY + m.boardH + marginOut;
-      exitWaypoints.push({ x: exitX, y: exitY });
-      pathLen = 0;
-      for (let i = 1; i < exitWaypoints.length; i++) {
-        pathLen += Math.hypot(
-          exitWaypoints[i].x - exitWaypoints[i - 1].x,
-          exitWaypoints[i].y - exitWaypoints[i - 1].y
-        );
-      }
-    }
-
-    const exitDurationMs = Math.min(340, Math.max(160, pathLen * 1.1));
-    const flyDurationMs = 360;
-    const slotCenter = getDockSlotCenter(m, outcome.insertIndex);
-    const startH =
-      outcome.tappedBike.length === 2 ? m.cellSize * 2 + m.gap - 6 : m.cellSize * 0.88;
-
-    this.flyingBikes.push({
-      bike: outcome.tappedBike,
-      startX: cx,
-      startY: cy,
-      exitX,
-      exitY,
-      exitWaypoints,
-      targetX: slotCenter.x,
-      targetY: slotCenter.y,
-      startAngle: DIR_ANGLE[outcome.tappedBike.direction],
-      startW: m.cellSize * 0.88,
-      startH,
-      endSize: m.slotSize * 0.82,
-      targetSlot: outcome.insertIndex,
-      elapsedMs: 0,
-      exitDurationMs,
-      flyDurationMs,
-      smokeTimerMs: 0,
-      landed: false,
-      triggersMatch: Boolean(outcome.matched),
-    });
-
-    spawnExhaustPuff(this.particles, cx, cy, dx, dy, 5);
-    this.sfx.playExit();
-
-    for (const sp of outcome.spawnedBikes) {
-      this.spawnSlides.push({
-        bikeId: sp.bike.id,
-        fromX: sp.fromX,
-        fromY: sp.fromY,
-        elapsedMs: 0,
-        durationMs: 220,
-      });
-      this.sfx.playGarageSpawn();
-    }
-
-    if (outcome.matched) {
-      this.matchSeq = {
-        dockSnapshot: [...outcome.dockBeforeMatch],
-        matchStartIndex: outcome.matched.startIndex,
-        color: outcome.matched.color,
-        elapsedMs: 0,
-        waitFlightMs: exitDurationMs + flyDurationMs,
-        popDurationMs: 210,
-        burstDone: false,
-      };
-    }
-
-    if (outcome.revealedBikeIds && outcome.revealedBikeIds.length > 0) {
-      for (const rid of outcome.revealedBikeIds) {
-        const rb = outcome.nextState.bikes.find((b) => b.id === rid);
-        if (!rb) continue;
-        const { cx: rcx, cy: rcy } = this.getBikeWorldCenter(m, rb);
-        const pal = BIKE_PALETTE[rb.color];
-        for (let p = 0; p < 8; p++) {
-          const ang = (Math.PI * 2 * p) / 8;
-          this.particles.push({
-            x: rcx,
-            y: rcy,
-            vx: Math.cos(ang) * 0.08,
-            vy: Math.sin(ang) * 0.08 - 0.03,
-            size: 4,
-            color: p % 2 === 0 ? pal.fill : '#FDE047',
-            elapsedMs: 0,
-            lifeMs: 360,
-          });
-        }
-      }
-      this.labels.push({
-        x: this.viewW / 2,
-        y: m.boardY + 30,
-        text: 'REVEALED!',
-        color: '#FACC15',
-        elapsedMs: 0,
-        lifeMs: 600,
-      });
-    }
-
-    this.state = outcome.nextState;
-    this.hintBikeId = null;
-    this.blockedBump = null;
+    const host = this.asAnimHost();
+    applyTapOutcomeAnimation(host, outcome);
+    this.syncAnimHost(host);
   }
 
   animateBlockedTap(bike: BikeEntity, blockerCell?: { x: number; y: number }): void {
@@ -440,85 +349,15 @@ export class GameCanvasView {
   }
 
   animateMagnetOutcome(outcome: MagnetOutcome): void {
-    const prev = this.state ?? outcome.nextState;
-    const m = this.computeMetrics(prev);
-    const pal = BIKE_PALETTE[outcome.clearedColor];
-
-    for (const b of outcome.removedBoardBikes) {
-      const { cx, cy } = this.getBikeWorldCenter(m, b);
-      for (let p = 0; p < 10; p++) {
-        const angle = (Math.PI * 2 * p) / 10;
-        const speed = 0.09 + Math.random() * 0.12;
-        this.particles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.04,
-          size: 4.5 + Math.random() * 3,
-          color: p % 2 === 0 ? pal.fill : '#FACC15',
-          elapsedMs: 0,
-          lifeMs: 420,
-        });
-      }
-    }
-
-    for (const sp of outcome.spawnedBikes) {
-      this.spawnSlides.push({
-        bikeId: sp.bike.id,
-        fromX: sp.fromX,
-        fromY: sp.fromY,
-        elapsedMs: 0,
-        durationMs: 220,
-      });
-    }
-
-    this.labels.push({
-      x: this.viewW / 2,
-      y: m.boardY + m.boardH / 2,
-      text: 'MAGNET CLEAR!',
-      color: pal.fill,
-      elapsedMs: 0,
-      lifeMs: 700,
-    });
-
-    if (this.sfx.isHapticEnabled()) {
-      this.trauma = Math.min(1, this.trauma + 0.25);
-    }
-    this.sfx.playBooster();
-    this.state = outcome.nextState;
-    this.hintBikeId = null;
+    const host = this.asAnimHost();
+    applyMagnetOutcomeAnimation(host, outcome);
+    this.syncAnimHost(host);
   }
 
   animateShuffle(nextState: GameState): void {
-    const m = this.computeMetrics(nextState);
-    for (const b of nextState.bikes) {
-      const { cx, cy } = this.getBikeWorldCenter(m, b);
-      const pal = BIKE_PALETTE[b.color];
-      for (let p = 0; p < 3; p++) {
-        const angle = Math.random() * Math.PI * 2;
-        this.particles.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * 0.07,
-          vy: Math.sin(angle) * 0.07,
-          size: 4,
-          color: pal.fill,
-          elapsedMs: 0,
-          lifeMs: 320,
-        });
-      }
-    }
-    this.labels.push({
-      x: this.viewW / 2,
-      y: m.boardY + m.boardH / 2,
-      text: 'SHUFFLED!',
-      color: '#38BDF8',
-      elapsedMs: 0,
-      lifeMs: 650,
-    });
-    this.sfx.playBooster();
-    this.state = nextState;
-    this.hintBikeId = null;
+    const host = this.asAnimHost();
+    applyShuffleAnimation(host, nextState);
+    this.syncAnimHost(host);
   }
 
   spawnWinFireworks(): void {
@@ -530,40 +369,9 @@ export class GameCanvasView {
   }
 
   private spawnMatchExplosion(m: BoardMetrics, startIndex: number, color: BikeColor): void {
-    const palette = BIKE_PALETTE[color];
-    let sumX = 0;
-    let centerY = 0;
-    for (let i = 0; i < 3; i++) {
-      const c = getDockSlotCenter(m, startIndex + i);
-      sumX += c.x;
-      centerY = c.y;
-      for (let p = 0; p < 7; p++) {
-        const angle = (Math.PI * 2 * p) / 7 + Math.random() * 0.4;
-        const speed = 0.08 + Math.random() * 0.14;
-        this.particles.push({
-          x: c.x,
-          y: c.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.05,
-          size: 4 + Math.random() * 3.5,
-          color: p % 2 === 0 ? palette.fill : '#FACC15',
-          elapsedMs: 0,
-          lifeMs: 360 + Math.random() * 140,
-        });
-      }
-    }
-    this.labels.push({
-      x: sumX / 3,
-      y: centerY - 14,
-      text: 'MATCH 3!',
-      color: palette.fill,
-      elapsedMs: 0,
-      lifeMs: 620,
-    });
-    if (this.sfx.isHapticEnabled()) {
-      this.trauma = Math.min(1, this.trauma + 0.24);
-    }
-    this.sfx.playMatch();
+    const host = this.asAnimHost();
+    spawnMatchExplosion(host, m, startIndex, color);
+    this.syncAnimHost(host);
   }
 
   private update(dtMs: number): void {

@@ -158,3 +158,42 @@ export async function verifyLevelWinWithServer(
   }
   return { verified: payload.moves > 0, source: 'local' };
 }
+
+/**
+ * Lightweight, non-blocking level outcome telemetry for Ops Console drop-off analytics.
+ * Silently no-ops when offline or cloud backend is disabled.
+ */
+export async function recordLevelAttempt(
+  payload: {
+    levelFile: string;
+    outcome: 'win' | 'fail' | 'abandon';
+    moves: number;
+    durationSec: number;
+  },
+  profile?: PlayerProfile,
+): Promise<void> {
+  const cfg = getCloudConfig();
+  if (!cfg.enabled || !/^level-[0-9]{1,3}\.json$/.test(payload.levelFile)) return;
+  try {
+    const token = await ensureSupabaseSession(profile);
+    if (!token || !profile?.userId) return;
+    await fetch(`${cfg.supabaseUrl}/rest/v1/level_attempts`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify({
+        user_id: profile.userId,
+        level_file: payload.levelFile,
+        outcome: payload.outcome,
+        moves: Math.max(0, Math.min(5000, Math.floor(payload.moves))),
+        duration_sec: Math.max(0, Math.min(86400, Math.floor(payload.durationSec))),
+      }),
+    });
+  } catch {
+    // Non-fatal telemetry failure
+  }
+}

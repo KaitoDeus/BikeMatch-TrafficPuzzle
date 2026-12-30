@@ -28,7 +28,11 @@ export interface HealthLogRow {
 export interface LevelFunnelRow {
   level_file: string;
   clears: number;
+  fails: number;
+  abandons: number;
+  drop_off_pct: number;
   avg_moves: number;
+  avg_duration_sec: number;
   first_try_clears: number;
 }
 
@@ -135,14 +139,14 @@ export async function fetchSupabaseOps(accessToken: string, role: OpsRole): Prom
         body: '{}',
       }),
       fetch(`${url}/rest/v1/service_health_logs?order=checked_at.desc&limit=80`, { headers }),
-      fetch(`${url}/rest/v1/rpc/get_level_funnel`, {
+      fetch(`${url}/rest/v1/rpc/get_level_funnel_v2`, {
         method: 'POST',
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: '{}',
       }),
     ];
     if (role === 'operator' || role === 'owner') {
-      reqs.push(fetch(`${url}/rest/v1/ops_audit_logs?order=created_at.desc&limit=25`, { headers }));
+      reqs.push(fetch(`${url}/rest/v1/ops_audit_logs?order=created_at.desc&limit=100`, { headers }));
     }
     if (role === 'owner') {
       reqs.push(
@@ -236,6 +240,49 @@ export async function setOpsUserRole(
     return { ok: true, message: role === 'revoke' ? 'Role revoked' : `Assigned ${role}` };
   } catch {
     return { ok: false, message: 'Network error updating role' };
+  }
+}
+
+export async function publishLevelRemote(
+  accessToken: string,
+  levelFile: string,
+  level: Record<string, unknown>,
+  minMoves: number,
+): Promise<{ ok: boolean; message: string; manifestCount?: number }> {
+  const { url, anonKey, enabled } = getOpsSupabaseEnv();
+  if (!enabled || !accessToken) {
+    return { ok: false, message: 'Operator authentication required.' };
+  }
+  try {
+    const res = await fetch(`${url}/functions/v1/publish-level`, {
+      method: 'POST',
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ levelFile, level, minMoves }),
+    });
+    const payload = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string;
+      details?: string[];
+      manifestCount?: number;
+    };
+    if (!res.ok || !payload.ok) {
+      const detail = payload.details?.[0] ? ` (${payload.details[0]})` : '';
+      return {
+        ok: false,
+        message: `${payload.error ?? `Publish failed (HTTP ${res.status})`}${detail}`,
+      };
+    }
+    return {
+      ok: true,
+      manifestCount: payload.manifestCount,
+      message: `${levelFile} published (${payload.manifestCount ?? '?'} remote levels)`,
+    };
+  } catch {
+    return { ok: false, message: 'Could not reach publish-level Edge Function' };
   }
 }
 

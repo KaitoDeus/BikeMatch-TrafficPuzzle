@@ -492,6 +492,9 @@
     gap: 2px;
     overflow-x: auto;
     scrollbar-width: none;
+    padding-right: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   }
 
   .side-nav::-webkit-scrollbar {

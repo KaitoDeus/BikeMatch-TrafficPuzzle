@@ -15,6 +15,7 @@ import {
 import { generateDailyChallengeLevel, getUtcDateKey } from '../../core/daily-challenge.ts';
 import { isSignalRed } from '../../core/engine.ts';
 import { loadLevel } from '../../io/levels.ts';
+import { recordLevelAttempt } from '../../services/backend-client.ts';
 import { recordDailyQuestProgress } from '../../state/progression.ts';
 import type { GameCanvasView } from '../../render/game-view.ts';
 import type { BoosterKind, PlayerProfile } from '../../state/player-profile.ts';
@@ -297,6 +298,20 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
       deps.showToast('Out of hearts! Refill in Shop or wait for regeneration.');
       deps.switchScreen('shop');
       return;
+    }
+    if (!isDailyMode && state && state.status === 'playing' && state.moves > 0) {
+      const f = deps.getLevelFiles()[currentLevelIndex];
+      if (f) {
+        void recordLevelAttempt(
+          {
+            levelFile: f,
+            outcome: 'abandon',
+            moves: state.moves,
+            durationSec: Math.max(1, LEVEL_TIME_LIMIT_SEC - levelRemainingSec),
+          },
+          profile
+        );
+      }
     }
     sfx.playUiClick();
     clearPendingModal();

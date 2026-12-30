@@ -77,3 +77,4 @@ jobs:
           supabase functions deploy verify-win --no-verify-jwt=false
           supabase functions deploy verify-receipt --no-verify-jwt=false
           supabase functions deploy health-check --no-verify-jwt=true
+          supabase functions deploy publish-level --no-verify-jwt=false

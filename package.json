@@ -11,6 +11,8 @@
     "test:unit": "vitest run",
     "test:backend": "node --test --experimental-strip-types tests/backend/*.test.ts",
     "test:e2e": "playwright test",
+    "test:e2e:admin": "playwright test -c playwright.admin.config.ts",
+    "validate:glb": "node scripts/validate-glb-models.mjs",
     "check:web": "node scripts/check-live-web.mjs",
     "dashboard:metrics": "node --experimental-strip-types scripts/export-dashboard-metrics.ts",
     "test:all": "npm run test:unit && npm run test:backend && npm run solve"

@@ -12,6 +12,7 @@ export {
 } from './supabase-auth.ts';
 
 export {
+  recordLevelAttempt,
   resolveProfileConflict,
   syncProfileToCloud,
   verifyLevelWinWithServer,

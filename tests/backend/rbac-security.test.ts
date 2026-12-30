@@ -88,4 +88,35 @@ describe('OWASP Top 10:2025 RBAC & Security Controls', () => {
     assert.doesNotMatch(heartbeatYml, /curl.*health-check"\s*$/m);
     assert.match(heartbeatYml, /x-ops-cron-secret:\s*\$OPS_CRON_SECRET/);
   });
+
+  it('009 migration locks level_attempts & get_level_funnel_v2 to authenticated ops roles', () => {
+    const sql009 = readFileSync(
+      resolve(root, 'supabase/migrations/009_level_attempts_and_publish.sql'),
+      'utf8',
+    );
+    const codeOnly = sql009.replace(/--.*$/gm, '');
+    assert.match(codeOnly, /create table if not exists public\.level_attempts/);
+    assert.match(codeOnly, /outcome in \('win', 'fail', 'abandon'\)/);
+    assert.match(codeOnly, /enable row level security/);
+    assert.match(codeOnly, /has_ops_role\(array\['viewer', 'operator', 'owner'\]\)/);
+    assert.match(codeOnly, /revoke select, insert, update, delete on table public\.level_attempts from anon/);
+    assert.match(codeOnly, /revoke execute on function public\.get_level_funnel_v2\(\) from anon/);
+    assert.match(codeOnly, /grant execute on function public\.get_level_funnel_v2\(\) to authenticated/);
+  });
+
+  it('publish-level Edge Function enforces RBAC, CORS allowlist, game schema parity, and audit logging', () => {
+    const pubFn = readFileSync(
+      resolve(root, 'supabase/functions/publish-level/index.ts'),
+      'utf8',
+    );
+    assert.doesNotMatch(pubFn, /'Access-Control-Allow-Origin':\s*'\*'/);
+    assert.match(pubFn, /ALLOWED_ORIGINS/);
+    assert.match(pubFn, /is_anonymous/);
+    assert.match(pubFn, /ops_user_roles/);
+    assert.match(pubFn, /\['operator', 'owner'\]/);
+    assert.match(pubFn, /new Set\(\['up', 'down', 'left', 'right'\]\)/);
+    assert.match(pubFn, /levelFile number must match level\.id/);
+    assert.match(pubFn, /lockedByKey/);
+    assert.match(pubFn, /action:\s*'level_publish'/);
+  });
 });

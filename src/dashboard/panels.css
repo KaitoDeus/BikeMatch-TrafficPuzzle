@@ -757,6 +757,14 @@ td a:hover {
   .search-field {
     max-width: none;
   }
+
+  .dash-toast {
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    bottom: auto;
+    text-align: center;
+  }
 }
 
 /* Auth gate & RBAC admin panel */

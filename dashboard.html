@@ -85,6 +85,10 @@
             <span id="nav-levels">Levels</span>
             <span id="nav-count-levels" class="nav-count mono">25</span>
           </a>
+          <a href="#editor" class="nav-link hidden" data-nav="editor" id="nav-link-editor">
+            <span class="nav-icon" data-dicon="editor"></span>
+            <span id="nav-editor">Editor</span>
+          </a>
           <a href="#workflows" class="nav-link" data-nav="workflows">
             <span class="nav-icon" data-dicon="workflows"></span>
             <span id="nav-workflows">Workflows</span>
@@ -218,6 +222,18 @@
               </div>
             </div>
             <div id="levels-table-wrap" class="table-scroll levels-scroll"></div>
+          </section>
+
+          <!-- Operator/Owner-only Visual Level Editor & Validator -->
+          <section id="editor" class="panel hidden" aria-labelledby="sec-editor">
+            <div class="panel-head panel-head-wrap">
+              <div>
+                <h2 id="sec-editor">Level editor and validator</h2>
+                <span id="editor-sub" class="meta-text">Design levels 26–50+, validate solvability locally, then download or publish to Supabase Storage</span>
+              </div>
+              <span id="editor-role-meta" class="meta-text mono">—</span>
+            </div>
+            <div id="level-editor-body" class="access-panel-body"></div>
           </section>
 
           <!-- Workflows + Open issues -->

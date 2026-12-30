@@ -344,3 +344,31 @@
 - **Verification:**
   - **Live Vercel (`https://bikematch-trafficpuzzle.vercel.app/dashboard.html`):** All security headers verified (`CSP` w/ zero `unsafe-inline`, `Cache-Control: no-store`, `X-Frame-Options: DENY`, `nosniff`, `HSTS`, `Referrer-Policy`, `Permissions-Policy`); Auth Gate visible with `#dash-app` hidden and **0 console/CSP errors**; `POST /functions/v1/health-check` (no creds) → **`HTTP 401`**, `GET` → **`HTTP 405`**; live `public.ops_user_roles` currently has **0 rows** (awaiting owner bootstrap SQL).
   - **Playwright RBAC Matrix (all functional checks `PASS`):** Unauth gate + generic bad-password error + EN/VI toggle; regular player & anonymous guest blocked at `403 Access denied` (0 ops fetches); `viewer` read-only (`Run probe` & `Access` hidden, Incident banner, 20-tick tape, latency chart, `Win rate`/`Min moves`/`States` switch, hover tooltip, search `"Hoi An"`=2, filters `Grand tour`=15 & `Classic`=6, sort, Auto toggle, SVG funnel w/ 0 inline `style=`, XSS & `javascript:` URL blocked); `operator` (`Run probe` sends Bearer JWT, Audit log visible, role form hidden, audit XSS escaped); `owner` (grant `operator`, revoke `viewer`, `cannot_remove_last_owner` guard, VI mode, `390×844` zero overflow, `Sign out` revokes & wipes `sessionStorage`).
+
+
+## Entry 64 — Ops Console Level Analytics v2, Visual Level Editor, Audit Log Filter, RBAC E2E & Module Splits (`2026-12-30`)
+- **Database & Edge Functions (LIVE on Supabase `llzkusczctwnraxnjiej`):**
+  - Applied Migration `009_level_attempts_and_publish.sql`: `public.level_attempts` (`win`/`fail`/`abandon`, RLS enabled, `anon` revoked) and `public.get_level_funnel_v2()` (`clears`, `fails`, `abandons`, `drop_off_pct`, `avg_moves`, `avg_duration_sec`, `first_try_clears`; guarded by `has_ops_role()`, `anon` revoked).
+  - Deployed **`publish-level` v2 (`ACTIVE`, `verify_jwt: true`, live unauth `HTTP 401` verified)**: fixed initial schema mismatch to match `src/core/types.ts` & `getBikeCells` (`up`/`down`/`left`/`right`, `hiddenColor: boolean`, `lockedByKey: boolean`, `levelFile` ID match, garage exit bounds check), writes JSON + sorted `manifest.json` to bucket `levels`, upserts `remote_levels`, and logs `ops_audit_logs`.
+  - Updated `.github/workflows/supabase-deploy.yml` to deploy `publish-level`.
+- **Client Telemetry, GLB Validator & Module Splits:**
+  - Added `recordLevelAttempt()` (`src/services/cloud-save.ts`, re-exported via `backend-client.ts`) wired into `result-modal.ts` (`win`/`fail`) and `gameplay-controller.ts` (`abandon` on restart).
+  - Added `npm run validate:glb` (`scripts/validate-glb-models.mjs`) + `public/assets/models/README.md` (no fake `.glb` assets; procedural bikes stay active until artist/CC0 `.glb` files are added).
+  - Split oversized renderers & dashboard coordinator below `< 500` lines: `bike-loft-3d.ts` (`295`), `bike-parts-3d.ts` (`323`), `bike-models-classic-3d.ts` (`353`), `bike-models-sport-3d.ts` (`262`), `game-view-anim.ts` (`252`), `game-view.ts` (`491`, unused imports removed), `services-view.ts` (`110`), `ui-helpers.ts` (`83`), `src/dashboard/main.ts` (`458`).
+- **Ops Console Upgrades & Visual QA Fixes:**
+  - Localized latency chart axis labels (`Oldest`/`Latest` ↔ `Cũ nhất`/`Mới nhất`).
+  - Added Audit Log search box + filter chips (`all`/`allowed`/`denied`/`error`/`health_probe`/`ops_role_*`/`level_publish`) in `access-panel.ts`.
+  - Upgraded `levels-view.ts` to consume `get_level_funnel_v2()` (`Clears`, `Drop-off %`, `Avg moves (Δ vs minMoves)`, `First-try %`, `Avg time`).
+  - Built `operator`/`owner`-only Visual Level Editor & Validator (`src/dashboard/level-editor.ts`, `level-editor.css`, hidden for `viewer`, zero inline styles for strict CSP).
+  - Visual QA subagent caught a CSS specificity bug where `.ed-cell` overrode `.ed-c-*` colors, leaving all editor bikes flat dark grey; fixed via `.ed-cell.ed-c-*` plus mobile nav right-edge scroll fade, stacked `Đếm màu` row, balanced mobile editor button grid, mobile toast repositioning + dismissal on EN/VI toggle, VI color names, `Phủ bạt?`, taller JSON textarea, and improved scroll-spy nav threshold. Re-verified `PASS` across all regenerated desktop (`1440×900`) & mobile (`390×844`) screenshots.
+- **Blocked / External Capacity Limit:**
+  - 4 bespoke AI vista generation attempts (`Quy Nhon`, `Cat Ba`, `Con Dao`, `Phong Nha`) returned `HTTP 503 Unavailable` (`gemini-nano-banana-3` no capacity). Existing distinct painterly graded variants stay active (`12/16` bespoke AI vistas).
+- **Verification Results:**
+  - `npm run build` (`tsc && vite build`): **PASS** (`1.73 s`, 0 errors)
+  - `npm run solve`: **25/25 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
+  - `npm run validate:glb`: **PASS** (`0` drop-in models)
+  - `npm run test:unit`: **23/23 PASS** (`7` files, `1.94 s`)
+  - `npm run test:backend`: **21/21 PASS** (`3` suites, incl. Migration `009` & `publish-level` RBAC tests)
+  - `npm run test:e2e:admin` (`playwright.admin.config.ts` + `tests/e2e/dashboard-rbac.spec.ts`): **5/5 PASS** (`6.6 s`)
+  - `npm run test:e2e`: **4/4 PASS** (`31.1 s`)
+  - Live `POST .../functions/v1/publish-level` (no auth): **`HTTP 401`**; Supabase security advisor confirms `get_level_funnel_v2()` is NOT executable by `anon`.

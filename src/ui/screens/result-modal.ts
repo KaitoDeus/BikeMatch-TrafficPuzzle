@@ -1,6 +1,7 @@
 import type { SoundEffects } from '../../audio/sfx.ts';
 import type { GameState } from '../../core/types.ts';
 import {
+  recordLevelAttempt,
   submitDailyChallengeScore,
   syncProfileToCloud,
   verifyLevelWinWithServer,
@@ -184,12 +185,17 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
     }
     persistAndSyncProfile();
     if (currentFile) {
+      const durationSec = deps.dailyDurationSec ?? Math.max(5, finalState.moves * 3);
+      void recordLevelAttempt(
+        { levelFile: currentFile, outcome: 'win', moves: finalState.moves, durationSec },
+        profile
+      );
       void verifyLevelWinWithServer(
         {
           levelFile: currentFile,
           levelIndex: currentLevelIndex,
           moves: finalState.moves,
-          durationSec: Math.max(5, finalState.moves * 3),
+          durationSec,
           moveTraceHash: computeTraceHash(currentFile, finalState.moves, profile.totalWins),
           firstTry: !(profile.failedFiles ?? []).includes(currentFile),
         },
@@ -238,6 +244,17 @@ export function presentEndResultModal(deps: EndModalRenderDeps): void {
       profile.nextHeartAt = Date.now() + 30 * 60 * 1000;
     }
     persistAndSyncProfile();
+    if (failedFile) {
+      void recordLevelAttempt(
+        {
+          levelFile: failedFile,
+          outcome: 'fail',
+          moves: finalState.moves,
+          durationSec: deps.dailyDurationSec ?? Math.max(1, 180 - (deps.remainingSec ?? 180)),
+        },
+        profile
+      );
+    }
     sfx.playLose();
 
     overlayBadge.style.display = 'none';

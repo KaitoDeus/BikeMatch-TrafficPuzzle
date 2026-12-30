@@ -1,34 +1,33 @@
 # Development Roadmap (`ROADMAP`)
 
-> Completed milestones and prioritized backlog of everything **not yet finished** in **Bike Match – Traffic Puzzle** (updated `2026-12-29` after P1–P3 completion).
+> Completed milestones and prioritized backlog of everything **not yet finished** in **Bike Match – Traffic Puzzle** (updated `2026-12-30` after Ops Console RBAC, Visual Level Editor, Level Analytics v2, and render module splits).
 
 ---
 
 ## Completed Milestones Summary
 
-- [x] **Core Engine & 25 Data-Driven Levels (`src/core/`, `public/levels/`):** Pure TS 4-way BFS pathfinding, 7-slot match-3 dock, repeatable 8th slot, 4 boosters (*Undo, Shuffle, Park 3, Magnet*), 3 hearts, 3-minute timer, 4 advanced mechanics (**Multi-Key Colored Locks**, **Traffic Signals**, **Mystery Tarps**, **2-Cell Cargo BFS**) across *Hanoi → Ho Chi Minh City Grand Tour*, plus **Daily Challenge** (UTC date-seeded puzzle, streak tracking, live Daily leaderboard). (`npm run solve`: **25/25 `SOLVABLE`**, Undo 1,000 + Booster 300 **PASS**).
-- [x] **Visuals, 3D Showroom & Audio:** Interactive 360° lazy-loaded Three.js r187 showroom (6 sculpted bikes, `RoomEnvironment`, transparent `ShadowMaterial` `0.42`), optional `.glb` loader adapter (`src/render/bike-gltf-loader.ts`), PBR `vehicles.png` (`1024×1024` RGBA with **dedicated horizontal 2-cell Cargo `bike-2h-*` sprites in all 6 colors**), cleaned yellow *Aero Glide 160*, painterly AI *Hue / Nha Trang / HCMC* + seamless cosine-feathered `9:16` portrait backdrops, refined mobile trophy SVG, looping Tutorial, and `-18 LUFS` loudness-normalized MP3 BGM (**`9.48 MB → 2.37 MB`, -75%**).
-- [x] **Backend & Security Hardening (LIVE on Supabase `llzkusczctwnraxnjiej`):** Migrations `001..005` applied live (**12/12 tables RLS enabled**, `security_invoker` view with **0 advisor `ERROR`s**, public `levels` Storage bucket, `daily_challenge_scores` + `get_daily_leaderboard`), hardened live Edge Functions **`verify-win` v5** & **`verify-receipt` v4** (Stripe / Google Play v3 / App Store v1 adapters, strict client entitlement checks in `monetization.ts`), XSS escaping, and Google OAuth linking.
-- [x] **Modularity, Docs & CI/CD:** Slim `src/core/engine.ts` (`477`), `src/core/engine-boosters.ts` (`406`), `src/render/game-view.ts` (`683`), `src/render/game-view-bikes.ts` (`205`), `src/main.ts` (`643`), `index.html` (`661`), `docs/` folder with live mockups & `METRICS.md`, `test:unit` (`20/20`), `test:backend` (`13/13`), `test:e2e` (`4/4`), live `check:web` monitor, and `auto-issue-fix-bot.yml`.
+- [x] **Core Engine & 25 Data-Driven Levels (`src/core/`, `public/levels/`):** Pure TS 4-way BFS pathfinding, 7-slot match-3 dock, repeatable 8th slot, 4 boosters (*Undo, Shuffle, Park 3, Magnet*), 3 hearts, 3-minute timer, 4 advanced mechanics (**Multi-Key Colored Locks**, **Traffic Signals**, **Mystery Tarps**, **2-Cell Cargo BFS**) across *Hanoi → Ho Chi Minh City Grand Tour*, 1–3 star ratings, **EN / VI i18n**, **7-day Login & Daily Quests**, and **Daily Challenge** (UTC date-seeded puzzle, Share summary, best-score `UPDATE`). (`npm run solve`: **25/25 `SOLVABLE`**, Undo 1,000 + Booster 300 **PASS**).
+- [x] **Visuals, 3D Showroom & Audio:** Interactive 360° lazy-loaded Three.js r187 showroom (6 sculpted bikes split into modular `bike-loft-3d.ts`, `bike-parts-3d.ts`, `bike-models-classic-3d.ts`, `bike-models-sport-3d.ts`), `RoomEnvironment`, transparent `ShadowMaterial`, optional `.glb` loader (`src/render/bike-gltf-loader.ts`) + **`npm run validate:glb`** (`scripts/validate-glb-models.mjs` + `public/assets/models/README.md`), PBR `vehicles.png` (`1024×1024` RGBA with dedicated horizontal 2-cell Cargo `bike-2h-*` sprites), painterly AI vistas (`12/16` bespoke + `4` graded portrait variants), and `-18 LUFS` loudness-normalized MP3 BGM (**`9.48 MB → 2.43 MB`, -75%**).
+- [x] **Ops Console, RBAC & Level Tooling (`dashboard.html`, `src/dashboard/`):** Tarmac-graphite `#0f1012` / amber `#e8a331` design system (`IBM Plex Sans` + `IBM Plex Mono`), fail-closed **3-tier RBAC** (`viewer` / `operator` / `owner`) with isolated `sessionStorage`, strict CSP (no `unsafe-inline`/`unsafe-eval`), **`Cũ nhất`/`Mới nhất`** localized latency axis, **Security Audit Log** search & outcome/action filter chips, **Level Analytics v2** (`Clears`, `Drop-off %`, `Avg moves (Δ vs minMoves)`, `First-try %`, `Avg time`), and **`operator`/`owner` Visual Level Editor & Validator** (clickable `4×4`..`6×7` grid, synced JSON, in-browser `validateLevelSchema`/`solveLevel`/`estimateRandomWinRate`, Download JSON, **Publish to Supabase**).
+- [x] **Backend & Security Hardening (LIVE on Supabase `llzkusczctwnraxnjiej`):** Migrations **`001..009`** applied live (`level_attempts` win/fail/abandon tracking + `get_level_funnel_v2()` locked to ops roles, `ops_user_roles`, `ops_audit_logs`, `guard_clan_member_privileges()`, `anon` revoked from ops tables/RPCs), hardened live Edge Functions **`health-check` v2**, **`publish-level` v2 (`verify_jwt: true`, `HTTP 401` unauth)**, **`verify-win` v6**, and **`verify-receipt` v5** (Stripe / Google Play v3 / App Store v1 adapters).
+- [x] **Modularity, Tests & CI/CD:** All split render and dashboard modules `< 500` lines (`game-view.ts` `491`, `bike-models-classic-3d.ts` `353`, `bike-models-sport-3d.ts` `262`, `bike-parts-3d.ts` `323`, `bike-loft-3d.ts` `295`, `src/dashboard/main.ts` `458`), `test:unit` (**23/23**), `test:backend` (**21/21**), `test:e2e:admin` (**5/5**), `test:e2e` (**4/4**), `validate:glb` (**PASS**), `check:web` live monitor, and auto-issue/PR bots.
 
 ---
 
 ## Remaining Work (Not Yet Done)
 
-### Priority 1 — Dashboard Secrets & Remote Pack Upload (User Action)
-- [ ] **GitHub Secrets & Auto-PR Toggle:** Confirm `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` (note `supabase migration repair` may be needed once since `001..005` were applied via MCP) and enable *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
-- [ ] **Upload `public/levels/*.json` to `levels` Storage Bucket** (or remove `VITE_REMOTE_LEVELS_URL` in Vercel env settings) so the very first probe returns `200 OK` without relying on the circuit breaker.
-- [ ] **Configure Live IAP Provider Keys** (`STRIPE_SECRET_KEY`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, or `APP_STORE_PRIVATE_KEY`) in Supabase Edge Function secrets for live receipt verification.
+### Priority 1 — Live Ops Secrets & Remote Pack Upload (User Action)
+- [ ] **Set `OPS_CRON_SECRET` (`>= 24` chars)** in both Supabase Edge Function secrets and GitHub Actions Secrets so `Ops 24/7 Heartbeat` turns green.
+- [ ] **Upload `public/levels/*.json` to the Supabase `levels` Storage Bucket** (or remove `VITE_REMOTE_LEVELS_URL` in Vercel env settings) so `levels_bucket` returns `200 OK` (`100%` uptime) instead of `HTTP 400`.
+- [ ] **Enable HaveIBeenPwned Leaked Password Protection** in Supabase Auth Dashboard (`Security → Attack Protection`).
+- [ ] **GitHub Secrets & Auto-PR Toggle:** Confirm `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` and enable *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
+- [ ] **Configure Live IAP Provider Keys** (`STRIPE_SECRET_KEY`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, or `APP_STORE_PRIVATE_KEY`) in Supabase Edge Function secrets for live receipt verification, plus optional Discord/Telegram failure alert webhooks.
 
 ### Priority 2 — Optional Art & 3D Enhancements
-- [ ] **Optional Bespoke Regeneration for 4 Derived Backdrops (After Image Quota Resets):** *Quy Nhon*, *Cat Ba*, *Con Dao*, and *Phong Nha* currently ship distinct mirrored, color-graded painterly variants derived from our 12 bespoke AI vistas (`asset-manifest.json` `v2.2.0`).
-- [ ] **Optional Custom `.glb` Showroom Motorcycles:** Author/optimize Meshopt + WebP (≤1024px) `.glb` bikes under `public/assets/models/` (`blender` not installed locally; `loadOptionalBikeGlb` adapter is ready).
+- [ ] **Bespoke AI Regeneration for 4 Derived Backdrops (Blocked `HTTP 503`):** *Quy Nhon*, *Cat Ba*, *Con Dao*, and *Phong Nha* attempts returned `HTTP 503 Unavailable` (`gemini-nano-banana-3` no capacity) on `2026-12-30`; existing distinct painterly graded variants remain active until quota/capacity recovers.
+- [ ] **Optional Custom `.glb` Showroom Motorcycles:** Drop artist-authored or CC0 Meshopt + WebP (≤1024px) `.glb` bikes into `public/assets/models/` and register them in `manifest.json` (`npm run validate:glb` ready; see `public/assets/models/README.md`).
 
 ### Priority 3 — Native Mobile Packaging, Monetization & Launch Readiness
-- [ ] **Capacitor Android & iOS Builds:**
-  - Initialize native `android/` and `ios/` projects (`npx cap add android`, `npx cap add ios`), configure app icons/splash screens, OAuth deep-link redirects, native local notifications for 30-minute heart regen, and CI signing/artifact workflows (APK/AAB & IPA).
-- [ ] **Production Ad & Billing SDKs:**
-  - Replace the simulated 1.7s web Rewarded Ad modal (`src/services/monetization.ts`) with `@capacitor-community/admob`.
-  - Integrate `@revenuecat/purchases-capacitor` (or native Google Play Billing / Apple StoreKit 2) and Stripe Checkout for Web.
-- [ ] **Store Compliance, Accessibility & Telemetry:**
-  - Add Privacy Policy & Terms of Service pages, GDPR/ATT consent prompt, crash reporting (e.g., Sentry), anonymous level funnel analytics (win/loss/drop-off per level), WCAG keyboard/focus/ARIA audit, and EN/VI language toggle.
+- [ ] **Capacitor Android & iOS Builds:** Initialize native `android/` and `ios/` projects (`npx cap add android`, `npx cap add ios`), configure app icons/splash screens, OAuth deep-link redirects, native local notifications for 30-minute heart regen, and CI signing/artifact workflows.
+- [ ] **Production Ad & Billing SDKs:** Replace the simulated 1.7s web Rewarded Ad modal (`src/services/monetization.ts`) with `@capacitor-community/admob`, and integrate `@revenuecat/purchases-capacitor` (or native Google Play Billing / Apple StoreKit 2) and Stripe Checkout for Web.
+- [ ] **Store Compliance & Observability:** Add Privacy Policy & Terms of Service pages, GDPR/ATT consent prompt, and crash reporting (e.g., Sentry).
