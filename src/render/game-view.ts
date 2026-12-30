@@ -147,38 +147,45 @@ export class GameCanvasView {
     const isCompactH = this.viewH < 340;
     const slotGap = isCompactH ? 4 : 6;
     const trayPad = isCompactH ? 5 : 9;
+    const reserveGap = isCompactH ? 6 : 8;
+    const bottomPad = isCompactH ? 8 : 10;
     const maxTrayW = Math.min(this.viewW - 20, 640);
     const rawSlot = Math.floor(
       (maxTrayW - trayPad * 2 - slotGap * (dockCapacity - 1)) / dockCapacity
     );
     const hasReserve = (state.reserve?.length ?? 0) > 0;
-    const maxSlotByH = isCompactH
-      ? Math.max(22, Math.floor((this.viewH * 0.22 - trayPad * 2) / (hasReserve ? 1.8 : 1)))
-      : 78;
-    const slotSize = Math.max(22, Math.min(78, rawSlot, maxSlotByH));
+    const trayCount = hasReserve ? 2 : 1;
+    const maxTrayRegion = Math.max(44, Math.floor(this.viewH * (hasReserve ? 0.36 : 0.24)));
+    const maxSlotByH = Math.max(
+      16,
+      Math.floor((maxTrayRegion - (hasReserve ? reserveGap : 0) - trayCount * trayPad * 2) / trayCount)
+    );
+    const slotSize = Math.max(16, Math.min(78, rawSlot, maxSlotByH));
     const trayW = trayPad * 2 + dockCapacity * slotSize + (dockCapacity - 1) * slotGap;
     const trayH = slotSize + trayPad * 2;
     const reserveW = trayPad * 2 + 3 * slotSize + 2 * slotGap;
     const reserveH = trayH;
     const trayX = Math.floor((this.viewW - trayW) / 2);
     const trayY = hasReserve
-      ? Math.max(8, this.viewH - trayH - reserveH - (isCompactH ? 10 : 18))
-      : Math.max(8, this.viewH - trayH - (isCompactH ? 6 : 10));
+      ? Math.max(4, this.viewH - trayH - reserveGap - reserveH - bottomPad)
+      : Math.max(4, this.viewH - trayH - bottomPad);
 
-    const availBoardH = Math.max(80, trayY - (isCompactH ? 10 : 22));
-    const availBoardW = Math.max(160, this.viewW - (isCompactH ? 16 : 24));
-    const pad = isCompactH ? 6 : 12;
+    const boardMarginTop = isCompactH ? 9 : 12;
+    const boardToTrayGap = isCompactH ? 8 : 14;
+    const availBoardH = Math.max(36, trayY - boardMarginTop - boardToTrayGap);
+    const availBoardW = Math.max(120, this.viewW - (isCompactH ? 16 : 24));
+    const pad = isCompactH ? 5 : 12;
     const gap = cols >= 6 ? (isCompactH ? 3 : 5) : (isCompactH ? 4 : 7);
     const maxDim = Math.max(cols, rows);
     const maxCellCap = Math.floor((620 - pad * 2 - gap * (maxDim - 1)) / maxDim);
     const cellW = Math.floor((availBoardW - pad * 2 - gap * (cols - 1)) / cols);
     const cellH = Math.floor((availBoardH - pad * 2 - gap * (rows - 1)) / rows);
-    const cellSize = Math.max(18, Math.min(cellW, cellH, maxCellCap));
+    const cellSize = Math.max(10, Math.min(cellW, cellH, maxCellCap));
 
     const boardW = pad * 2 + cols * cellSize + (cols - 1) * gap;
     const boardH = pad * 2 + rows * cellSize + (rows - 1) * gap;
     const boardX = Math.floor((this.viewW - boardW) / 2);
-    const boardY = Math.max(isCompactH ? 4 : 12, Math.floor((trayY - (isCompactH ? 6 : 14) - boardH) / 2));
+    const boardY = Math.max(boardMarginTop, Math.floor((trayY - boardToTrayGap - boardH) / 2));
 
     return {
       boardX,
@@ -193,11 +200,12 @@ export class GameCanvasView {
       trayW,
       trayH,
       reserveX: trayX,
-      reserveY: trayY + trayH + 8,
+      reserveY: trayY + trayH + reserveGap,
       reserveW,
       reserveH,
       slotSize,
       slotGap,
+      trayPad,
     };
   }
 
@@ -289,12 +297,11 @@ export class GameCanvasView {
     const lx = ((clientX - rect.left) / rect.width) * this.viewW;
     const ly = ((clientY - rect.top) / rect.height) * this.viewH;
     const m = this.computeMetrics(this.state);
-    const trayPad = 9;
     const reserve = this.state.reserve ?? [];
 
     for (let i = 0; i < reserve.length; i++) {
-      const sx = m.reserveX + trayPad + i * (m.slotSize + m.slotGap);
-      const sy = m.reserveY + trayPad;
+      const sx = m.reserveX + m.trayPad + i * (m.slotSize + m.slotGap);
+      const sy = m.reserveY + m.trayPad;
       if (lx >= sx && lx <= sx + m.slotSize && ly >= sy && ly <= sy + m.slotSize) {
         return i;
       }

@@ -29,6 +29,7 @@ export interface BoardMetrics {
   reserveH: number;
   slotSize: number;
   slotGap: number;
+  trayPad: number;
 }
 
 export interface FlyingBikeAnim {
@@ -145,9 +146,8 @@ export function getCellTopLeft(m: BoardMetrics, col: number, row: number): { x: 
 }
 
 export function getDockSlotCenter(m: BoardMetrics, slotIdx: number): { x: number; y: number } {
-  const trayPad = 9;
   return {
-    x: m.trayX + trayPad + slotIdx * (m.slotSize + m.slotGap) + m.slotSize / 2,
-    y: m.trayY + trayPad + m.slotSize / 2,
+    x: m.trayX + m.trayPad + slotIdx * (m.slotSize + m.slotGap) + m.slotSize / 2,
+    y: m.trayY + m.trayPad + m.slotSize / 2,
   };
 }

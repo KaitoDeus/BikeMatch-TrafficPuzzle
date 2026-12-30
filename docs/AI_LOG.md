@@ -392,3 +392,23 @@
   - `npm run test:backend`: **21/21 PASS** (`0.15 s`)
   - `npm run test:e2e:admin`: **5/5 PASS** (`7.1 s`)
   - `npm run test:e2e`: **4/4 PASS** (`28.5 s`)
+
+
+## Entry 66 — Two-Axis `/code-review` Fixes (`120cb24` vs `0477620`) & iPhone SE QA (`2026-12-30`)
+- **Two-axis `/code-review` findings fixed (`Standards` + `Spec`):**
+  - **`BoardMetrics.trayPad` propagation (Standards & Spec HIGH):** Added `trayPad` to `BoardMetrics` (`src/render/board-types.ts`) and replaced all 4 hardcoded `const trayPad = 9;` sites (`board-types.ts#getDockSlotCenter`, `game-view.ts#hitTestReserveSlot`, `board-trays.ts#renderReserveRow`, `board-trays.ts#renderDockTray`) so compact `trayPad = 5` slots stay centered instead of shifting `+4px` into the tray border.
+  - **Continuous height-budgeted `computeMetrics()` (Spec HIGH):** Removed the `340px` cliff and enforced a smooth tray region budget (`maxTrayRegion` + `reserveGap` + `bottomPad`) so board, dock tray, and optional reserve bay never overlap on short or mid-short viewports.
+  - **Cell-scaled overlays (Spec MEDIUM):** Scaled key badges, padlocks, signal countdown chips, and garage count/dot badges proportionally to `cellSize` (`src/render/board-mechanics.ts`, `src/render/board-trays.ts`), eliminating key-over-signal overlap on `844×390`.
+  - **Compact landscape HUD & booster icons (Spec Partial):** Shrunk `.resource-pill`, `.btn-icon` (`34×34px`), and `.booster-tile svg` (`26×26px`) under `@media (max-height: 460px)` in `src/styles/gameplay.css`, and removed unused `.booster-name` rules.
+  - **Narrow phone `Home` safety & CSS cleanup (Spec MEDIUM + Standards):** Scoped the 2-column Play/Daily rule to `@media (max-height: 680px) and (min-width: 420px)` with ellipsis, added `@media (max-height: 700px) and (max-width: 419px)` so iPhone SE (`375×667`) keeps `Metro Cub 99 Equipped` on one line above `Level 1` & `Daily Challenge` with zero clipping, and removed redundant rules inside `@media (max-height: 500px)` (`src/styles/home.css`).
+  - **HUD label helper, resize sync & wider mobile pill (Standards + Spec MEDIUM/LOW):** Extracted `formatLevelLabel()` and added a `resize` listener in `src/ui/controllers/gameplay-controller.ts`, and widened `#gameplay-level-display` `max-width` to `132px` on `<= 440px` (`src/styles/base-layout.css`).
+  - **Dashboard disabled auth controls (Spec LOW):** Updated `.btn:disabled` to `cursor: not-allowed`, added `:not(:disabled)` to `:hover`/`:active` (`src/dashboard/layout.css`), and added missing-env guards inside `#auth-form` submit & `#btn-auth-google` click (`src/dashboard/main.ts`).
+- **Verification Results:**
+  - `npm run build`: **PASS** (`1.42 s`, `0` errors)
+  - 5-viewport loopback playtest (`1280×720`, `1024×600`, `390×844`, `844×390`, `375×667` iPhone SE, `/dashboard.html`): **11/11 PASS**, `0` console/page/HTTP errors, visually verified via QA subagent (`PASS` on all shots; minor non-blocking `1–2px` flush top border on `844×390`).
+  - `npm run solve`: **25/25 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
+  - `npm run test:unit`: **23/23 PASS**
+  - `npm run test:backend`: **21/21 PASS**
+  - `npm run test:e2e:admin`: **5/5 PASS** (`6.4 s`)
+  - `npm run test:e2e`: **4/4 PASS** (`24.8 s`)
+- **Known pre-existing judgement note (not refactored in this fix commit):** `src/ui/controllers/gameplay-controller.ts` is `568` lines (above `< 500` `SHOULD` soft cap).

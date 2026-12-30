@@ -620,7 +620,52 @@
   display: block;
 }
 
-@media (max-height: 680px) {
+@media (max-height: 700px) and (max-width: 419px) {
+  .home-body {
+    padding: 6px 12px 12px;
+    gap: 4px;
+  }
+  .home-stage-spacer {
+    min-height: 72px;
+  }
+  .home-bottom-controls {
+    gap: 6px;
+  }
+  .hero-caption {
+    padding: 4px 12px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .hero-caption span {
+    font-size: 12.5px;
+  }
+  .btn-circle-sm {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+  .home-play-dock {
+    gap: 6px;
+    width: min(300px, 94%);
+  }
+  .btn-play-hero {
+    padding: 10px 16px;
+    font-size: 21px;
+  }
+  .btn-daily-pill {
+    padding: 7px 12px;
+    font-size: 13.5px;
+  }
+  .main-bottom-nav {
+    padding: 4px 6px 6px;
+  }
+  .bottom-tab-btn.is-active {
+    transform: translateY(-5px) scale(1.03);
+    padding: 6px 6px;
+  }
+}
+
+@media (max-height: 680px) and (min-width: 420px) {
   .home-body {
     padding: 8px 14px 10px;
     gap: 6px;
@@ -633,8 +678,8 @@
   }
   .home-play-dock {
     display: grid;
-    grid-template-columns: 1.25fr 1fr;
-    width: min(440px, 94%);
+    grid-template-columns: 1fr 1.15fr;
+    width: min(460px, 94%);
     gap: 8px;
   }
   .btn-play-hero {
@@ -647,7 +692,8 @@
     padding: 8px 12px;
     font-size: 14px;
     min-height: 46px;
-    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .main-bottom-nav {
     padding: 4px 8px 6px;
@@ -674,17 +720,13 @@
     gap: 4px;
   }
   .home-play-dock {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
     width: min(470px, 96%);
-    gap: 8px;
   }
   .btn-play-hero,
   .btn-daily-pill {
     padding: 8px 10px;
     font-size: 16px;
     min-height: 42px;
-    white-space: nowrap;
   }
   .btn-daily-pill {
     font-size: 13px;

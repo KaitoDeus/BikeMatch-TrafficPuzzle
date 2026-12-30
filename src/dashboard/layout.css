@@ -255,13 +255,13 @@
   transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);
 }
 
-.btn:active {
+.btn:active:not(:disabled) {
   transform: scale(0.98);
 }
 
 .btn:disabled {
   opacity: 0.55;
-  cursor: wait;
+  cursor: not-allowed;
 }
 
 .btn-quiet {
@@ -269,7 +269,7 @@
   color: var(--text-primary);
 }
 
-.btn-quiet:hover {
+.btn-quiet:hover:not(:disabled) {
   background: var(--surface-raised);
   border-color: rgba(241, 240, 236, 0.24);
 }
@@ -285,7 +285,7 @@
   font-weight: 600;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
 }

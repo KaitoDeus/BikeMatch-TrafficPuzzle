@@ -384,6 +384,7 @@ async function bootstrap(): Promise<void> {
 
   $('auth-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!getOpsSupabaseEnv().enabled) return;
     const btn = $<HTMLButtonElement>('btn-auth-submit');
     btn.disabled = true;
     btn.textContent = t(lang, 'authSigningIn');
@@ -399,7 +400,10 @@ async function bootstrap(): Promise<void> {
     await refreshAll();
   });
 
-  $('btn-auth-google').addEventListener('click', () => startOpsGoogleSignIn());
+  $('btn-auth-google').addEventListener('click', () => {
+    if (!getOpsSupabaseEnv().enabled) return;
+    startOpsGoogleSignIn();
+  });
   const handleSignOut = async () => { await signOutOps(); showSignIn(); };
   $('btn-sign-out').addEventListener('click', handleSignOut);
   $('btn-auth-denied-logout').addEventListener('click', handleSignOut);

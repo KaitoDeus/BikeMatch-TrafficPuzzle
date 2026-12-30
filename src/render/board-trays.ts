@@ -239,15 +239,16 @@ export function renderObstaclesAndGarages(
     }
 
     const lockColor = getGarageLockColor(g);
+    const badgeScale = Math.min(1, m.cellSize / 52);
     if (!lockColor && g.queue.length > 0) {
       const { dx, dy } = getDirectionDelta(g.direction);
       const dotX = cx + dx * (m.cellSize * 0.34);
       const dotY = cy + dy * (m.cellSize * 0.34);
       ctx.beginPath();
-      ctx.arc(dotX, dotY, 6.5, 0, Math.PI * 2);
+      ctx.arc(dotX, dotY, Math.max(3, 6.5 * badgeScale), 0, Math.PI * 2);
       ctx.fillStyle = BIKE_PALETTE[g.queue[0]].fill;
       ctx.fill();
-      ctx.lineWidth = 2;
+      ctx.lineWidth = Math.max(1, 2 * badgeScale);
       ctx.strokeStyle = '#FFFFFF';
       ctx.stroke();
     }
@@ -259,15 +260,16 @@ export function renderObstaclesAndGarages(
     if (lockColor) {
       renderColoredPadlock(ctx, tl.x, tl.y, m.cellSize, badgeX, badgeY, lockColor);
     } else {
+      const r = Math.max(5.5, 10 * badgeScale);
       ctx.beginPath();
-      ctx.arc(badgeX, badgeY, 10, 0, Math.PI * 2);
+      ctx.arc(badgeX, badgeY, r, 0, Math.PI * 2);
       ctx.fillStyle = g.queue.length > 0 ? '#0F172A' : '#475569';
       ctx.fill();
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = Math.max(1, 1.8 * badgeScale);
       ctx.strokeStyle = g.queue.length > 0 ? '#FACC15' : '#94A3B8';
       ctx.stroke();
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 12.5px Fredoka, system-ui, sans-serif';
+      ctx.font = `700 ${Math.max(8, Math.round(12.5 * badgeScale))}px Fredoka, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(g.queue.length), badgeX, badgeY + 0.5);
@@ -283,7 +285,6 @@ export function renderReserveRow(
 ): void {
   const reserve = state.reserve ?? [];
   if (reserve.length === 0) return;
-  const trayPad = 9;
 
   drawRoundedRect(ctx, m.reserveX, m.reserveY + 3, m.reserveW, m.reserveH, 14);
   ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
@@ -301,8 +302,8 @@ export function renderReserveRow(
   ctx.stroke();
 
   for (let i = 0; i < 3; i++) {
-    const sx = m.reserveX + trayPad + i * (m.slotSize + m.slotGap);
-    const sy = m.reserveY + trayPad;
+    const sx = m.reserveX + m.trayPad + i * (m.slotSize + m.slotGap);
+    const sy = m.reserveY + m.trayPad;
 
     drawRoundedRect(ctx, sx, sy, m.slotSize, m.slotSize, 9);
     ctx.fillStyle = '#0F172A';
@@ -384,10 +385,9 @@ export function renderDockTray(
     }
   }
 
-  const trayPad = 9;
   for (let i = 0; i < capacity; i++) {
-    const sx = m.trayX + trayPad + i * (m.slotSize + m.slotGap);
-    const sy = m.trayY + trayPad;
+    const sx = m.trayX + m.trayPad + i * (m.slotSize + m.slotGap);
+    const sy = m.trayY + m.trayPad;
 
     drawRoundedRect(ctx, sx, sy, m.slotSize, m.slotSize, 10);
     const wellGrad = ctx.createLinearGradient(0, sy, 0, sy + m.slotSize);

@@ -114,14 +114,18 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     }
   };
 
+  const formatLevelLabel = (index: number, city?: string): string => {
+    const cityLabel = city ? ` · ${city}` : '';
+    const compact = window.innerWidth <= 440 || window.innerHeight <= 460;
+    return `${compact ? 'L' : 'Level '}${index + 1}${cityLabel}`;
+  };
+
   const syncGameplayHud = (): void => {
     if (!state || !currentLevelData) return;
     if (isDailyMode) {
       gameplayLevelDisplay.textContent = `Daily · ${dailyDateKey.slice(5)}`;
     } else {
-      const cityLabel = currentLevelData.city ? ` · ${currentLevelData.city}` : '';
-      const compact = window.innerWidth <= 440 || window.innerHeight <= 460;
-      gameplayLevelDisplay.textContent = `${compact ? 'L' : 'Level '}${currentLevelIndex + 1}${cityLabel}`;
+      gameplayLevelDisplay.textContent = formatLevelLabel(currentLevelIndex, currentLevelData.city);
     }
 
     gameplayHeartsEl.innerHTML = `${renderIcon('heart', 14)}<strong>${levelHearts}/${MAX_LEVEL_HEARTS}</strong>`;
@@ -239,8 +243,7 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     isDailyMode = false;
     deps.setHomeSelectedLevelIndex(index);
     const metaCity = deps.getLevelMetas()[index]?.city;
-    const compact = window.innerWidth <= 440 || window.innerHeight <= 460;
-    gameplayLevelDisplay.textContent = `${compact ? 'L' : 'Level '}${index + 1}${metaCity ? ` · ${metaCity}` : ''}`;
+    gameplayLevelDisplay.textContent = formatLevelLabel(index, metaCity);
     sfx.setMusicTrack('gameplay');
 
     currentLevelData = await loadLevel(levelFiles[index]);
@@ -544,6 +547,10 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
       restartCurrentLevel();
     }
   };
+
+  window.addEventListener('resize', () => {
+    if (deps.getActiveScreen() === 'gameplay') syncGameplayHud();
+  });
 
   return {
     startLevelByIndex,

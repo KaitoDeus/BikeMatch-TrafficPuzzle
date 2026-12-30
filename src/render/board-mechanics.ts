@@ -25,19 +25,20 @@ export function renderColoredPadlock(
   ctx.stroke();
   ctx.setLineDash([]);
 
+  const s = Math.min(1, Math.max(0.42, cellSize / 54));
   ctx.fillStyle = tok.fill;
-  drawRoundedRect(ctx, badgeX - 11, badgeY - 4, 22, 16, 4);
+  drawRoundedRect(ctx, badgeX - 11 * s, badgeY - 4 * s, 22 * s, 16 * s, 4 * s);
   ctx.fill();
   ctx.strokeStyle = tok.border;
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = Math.max(1.2, 2.2 * s);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(badgeX, badgeY - 5, 7, Math.PI, 0);
-  ctx.lineWidth = 2.6;
+  ctx.arc(badgeX, badgeY - 5 * s, 7 * s, Math.PI, 0);
+  ctx.lineWidth = Math.max(1.3, 2.6 * s);
   ctx.stroke();
   ctx.fillStyle = tok.border;
   ctx.beginPath();
-  ctx.arc(badgeX, badgeY + 4, 2.3, 0, Math.PI * 2);
+  ctx.arc(badgeX, badgeY + 4 * s, Math.max(1.2, 2.3 * s), 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -50,10 +51,12 @@ export function renderColoredKeyBadge(
   keyColor: KeyColor
 ): void {
   const tok = KEY_COLOR_TOKENS[keyColor];
-  const kx = tlX + boxW - 15;
-  const ky = tlY + 14 + pulse * 1.8;
+  const s = Math.min(1, Math.max(0.42, boxW / 54));
+  const kx = tlX + boxW - Math.max(7, 15 * s);
+  const ky = tlY + Math.max(7, 14 * s) + pulse * 1.4 * s;
   ctx.save();
   ctx.translate(kx, ky);
+  ctx.scale(s, s);
   // Crisp high-contrast backing medallion so Gold/Ruby/Cyan keys pop on any bike paint color
   ctx.fillStyle = '#0F172A';
   ctx.strokeStyle = '#FFFFFF';
@@ -166,18 +169,20 @@ export function renderTrafficSignals(
       ctx.fill();
     }
 
-    // Moves-left countdown chip in corner
-    const bx = tl.x + m.cellSize - 11;
-    const by = tl.y + 11;
+    // Moves-left countdown chip in corner (scaled proportionally to cell size)
+    const bs = Math.min(1, Math.max(0.48, m.cellSize / 54));
+    const br = Math.max(5.5, 9.5 * bs);
+    const bx = tl.x + m.cellSize - Math.max(6, 11 * bs);
+    const by = tl.y + Math.max(6, 11 * bs);
     ctx.beginPath();
-    ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
     ctx.fillStyle = '#0F172A';
     ctx.fill();
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = Math.max(1, 1.6 * bs);
     ctx.strokeStyle = isRed ? '#F87171' : '#34D399';
     ctx.stroke();
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 10.5px Fredoka, system-ui, sans-serif';
+    ctx.font = `800 ${Math.max(7, Math.round(10.5 * bs))}px Fredoka, system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(remaining), bx, by + 0.5);
