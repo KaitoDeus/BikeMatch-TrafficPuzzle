@@ -4,6 +4,25 @@ All notable releases of **Bike Match – Traffic Puzzle** follow [Semantic Versi
 
 ---
 
+## [v0.6.1] — 2026-12-30
+### Fixed
+- **Full 6-Bike 3D Geometry Audit & Shadow Polish (`713cee2`)**:
+  - Added endpoint-anchored `makeStrut()` helper in `src/render/bike-parts-3d.ts`.
+  - Fixed **Bella Cargo (`purple`)**: flared sculpted neck collar (no floating sky gap or pinch), flush brown saddle on extended rear tub + seat pan, sculpted rounded CVT housing with brushed-alu caps, lowered cargo rack with **4 anchored chrome struts**, side grab-rails, lower trim, side + rear clasps, and rear reflector.
+  - Fixed **Veloce 155 (`red`)**: lowered floating handlebar/DRL mask onto solid red neck shroud, added swept side fairings, dark inner shield, and gunmetal belly pan.
+  - Fixed **Apex ZX-10 (`green`)**: replaced flat protruding black fairing box with flush angled intake louvers, replaced noisy carbon belly cylinder with satin gunmetal pan, and sharpened nose + ram-air scoop.
+  - Polished **Torino Cafe (`orange`)** (straight triangulated red trellis frame, scaled engine bay, head tube + headlight brackets), **Aero Glide 160 (`yellow`)** (widened neck shroud, raked tapered visor, nose grille), **Metro Cub 99 (`blue`)** (softened legshield wings), and softened overhead directional ground shadow (`opacity: 0.34`, `radius: 5.5`).
+- **Landscape `844×390` Border Clearance**: Increased compact `boardMarginTop` (`16 → 19`) in `src/render/game-view.ts` so the outer silver board border sits with breathing room below the top edge.
+
+### Refactored
+- Split every remaining module above the 500-line soft cap (with zero behavior changes and 100% preserved exports):
+  - `src/services/clans-api.ts` (`866` → thin barrel) + `leaderboard-api.ts`, `clan-directory-api.ts`, `clan-hearts-api.ts`, `clan-chat-api.ts`.
+  - `src/main.ts` (`699` → `534`, well under `< 600` target) + `src/ui/controllers/home-view-controller.ts`.
+  - `src/render/home-bike-3d.ts` (`548` → `< 400`) + `src/render/bike-materials-3d.ts`.
+  - `src/ui/tutorial-demos.ts` (`517` → `< 400`) + `src/ui/tutorial-draw.ts`.
+
+---
+
 ## [v0.6.0] — 2026-12-30 (`9d2e201` + release tag commit)
 ### Added
 - **Levels 26–30 (`30/30 SOLVABLE`)**: *Quy Nhon, Cat Ba, Con Dao, Phong Nha, Hanoi Encore* with mirrored geometry and color remapping, plus dynamic 30-level Ops Console charts.

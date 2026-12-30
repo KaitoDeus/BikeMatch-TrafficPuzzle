@@ -8,40 +8,37 @@ import {
   getEffectiveNotificationState,
   notifyHeartsFullNow,
   observeBrowserNotificationPermission,
-  scheduleHeartFullNotification,
 } from './io/notifications.ts';
 import {
-  formatHeartCooldown,
-  getStreakMultiplier,
   loadProfile,
   saveProfile,
   SCOOTER_COLLECTION,
   syncHeartRegen,
-  type BoosterKind,
   type PlayerProfile,
 } from './state/player-profile.ts';
 import { applyStaticTranslations, t } from './ui/i18n.ts';
-import { hydrateStaticIcons, renderIcon } from './ui/icons.ts';
+import { hydrateStaticIcons } from './ui/icons.ts';
 import { initRewardsModal, type RewardsModalController } from './ui/screens/rewards-modal.ts';
-import { hasUnclaimedRewards } from './state/progression.ts';
 import {
   attachTabSwipeGesture,
   mountBottomNavBars,
-  TAB_SCREEN_ORDER,
   type ScreenId,
 } from './ui/navigation.ts';
 import { captureOAuthSessionFromUrl } from './services/backend-client.ts';
-import { initProfileModal, renderAvatarMarkup } from './ui/screens/profile-modal.ts';
+import { initProfileModal } from './ui/screens/profile-modal.ts';
 import { renderProfileStatsGridMarkup } from './ui/screens/profile-markup.ts';
 import { initTutorialController, type TutorialController } from './ui/tutorial.ts';
 import { createSettingsController, type SettingsController } from './ui/screens/settings.ts';
-import { BOOSTER_COIN_COST, handleShopPurchase } from './ui/screens/shop.ts';
+import { handleShopPurchase } from './ui/screens/shop.ts';
 import { renderShopCatalogMarkup } from './ui/screens/shop-markup.ts';
 import { runRealtimeLoadingBar } from './ui/splash.ts';
-import { getUtcDateKey } from './core/daily-challenge.ts';
-import { isScooterUnlocked as checkScooterUnlocked, type LeaderboardTab } from './ui/screens/social.ts';
+import { type LeaderboardTab } from './ui/screens/social.ts';
 import { createGameplayController, type GameplayController } from './ui/controllers/gameplay-controller.ts';
 import { createSocialController } from './ui/controllers/social-controller.ts';
+import {
+  createHomeViewController,
+  setScreensInert,
+} from './ui/controllers/home-view-controller.ts';
 
 // Core DOM Elements
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
@@ -130,7 +127,6 @@ let levelMetas: LevelData[] = [];
 let homeSelectedLevelIndex = 0;
 let homeCarouselIndex = 0;
 let toastTimeoutId: number | null = null;
-let screenSlideTimer: number | null = null;
 let notificationsEnabled = getEffectiveNotificationState(
   localStorage.getItem('bike_match_notifications') !== '0'
 );
@@ -150,210 +146,60 @@ function showToast(msg: string): void {
   }, 2100);
 }
 
-function renderBoosterBadge(el: HTMLSpanElement, kind: BoosterKind): void {
-  const count = profile.boosters[kind];
-  if (count > 0) {
-    el.classList.remove('is-coin-cost');
-    el.textContent = String(count);
-  } else {
-    el.classList.add('is-coin-cost');
-    el.innerHTML = `${renderIcon('coin', 11)}<span>${BOOSTER_COIN_COST[kind]}</span>`;
-  }
-}
-
-function updateHeartDisplays(): void {
-  const full = profile.hearts >= profile.maxHearts;
-  const cdText = formatHeartCooldown(profile.nextHeartAt);
-
-  document.querySelectorAll<HTMLElement>('[data-bind-heart-count]').forEach((el) => {
-    el.textContent = String(profile.hearts);
-  });
-  document.querySelectorAll<HTMLElement>('[data-bind-hearts]').forEach((el) => {
-    el.textContent = full ? 'Full' : cdText;
-  });
-
-  const shopHeartCd = document.getElementById('shop-heart-cooldown');
-  if (shopHeartCd) {
-    shopHeartCd.textContent = full
-      ? 'Hearts Full (5/5) · 30m/heart'
-      : `Next +1 heart in ${cdText}`;
-  }
-}
-
-function isScooterUnlocked(unlockLevelIndex: number): boolean {
-  return checkScooterUnlocked(profile, unlockLevelIndex);
-}
-
-function getUnlockedHomeBikeIndices(): number[] {
-  const indices = SCOOTER_COLLECTION.map((c, idx) =>
-    c.unlockLevelIndex === 0 || isScooterUnlocked(c.unlockLevelIndex) ? idx : -1
-  ).filter((idx) => idx >= 0);
-  return indices.length > 0 ? indices : [0];
-}
-
-function setScreensInert(isInert: boolean, hideBackground = isInert): void {
-  document.querySelectorAll<HTMLElement>('.game-screen').forEach((sec) => {
-    sec.inert = isInert;
-    sec.style.visibility = isInert && hideBackground ? 'hidden' : '';
-    if (isInert) sec.setAttribute('aria-hidden', 'true');
-    else sec.removeAttribute('aria-hidden');
-  });
-}
-
-function renderHomeScreen(): void {
-  const unlockedIndices = getUnlockedHomeBikeIndices();
-  if (!unlockedIndices.includes(homeCarouselIndex)) {
-    homeCarouselIndex = unlockedIndices[0];
-  }
-
-  const card = SCOOTER_COLLECTION[homeCarouselIndex] ?? SCOOTER_COLLECTION[0];
-  const canCycle = unlockedIndices.length > 1;
-  btnPrevScooter.disabled = !canCycle;
-  btnNextScooter.disabled = !canCycle;
-  btnPrevScooter.style.visibility = canCycle ? 'visible' : 'hidden';
-  btnNextScooter.style.visibility = canCycle ? 'visible' : 'hidden';
-
-  pendingHomeBike = { color: card.id, isCargo: card.id === 'purple' };
-  homeBike3D?.setBikeSpec(pendingHomeBike.color, pendingHomeBike.isCargo);
-  homeScooterName.textContent = card.name;
-  homeScooterTitle.textContent = card.id === profile.equippedScooter ? t('home.equipped') : '';
-  homeScooterTitle.style.display = homeScooterTitle.textContent ? '' : 'none';
-
-  const homeAvatarBtn = document.getElementById('btn-open-profile');
-  if (homeAvatarBtn) {
-    homeAvatarBtn.innerHTML = renderAvatarMarkup(profile.avatarUrl, 42);
-  }
-  homePlayLabel.textContent = t('home.level', { n: homeSelectedLevelIndex + 1 });
-  const todayKey = getUtcDateKey();
-  const dailyDone = profile.dailyLastCompletedDate === todayKey;
-  btnHomeDaily.classList.toggle('is-done', dailyDone);
-  homeDailyLabel.textContent = dailyDone
-    ? t('home.dailyCleared', { n: profile.dailyStreak })
-    : profile.dailyStreak > 0
-      ? t('home.dailyStreak', { n: profile.dailyStreak })
-      : t('home.daily');
-  rewardsUnclaimedDot?.classList.toggle('hidden', !hasUnclaimedRewards(profile, todayKey));
-}
-
-function syncQuickMuteButton(): void {
-  if (!btnGameplayMute) return;
-  const muted = sfx.isMuted();
-  btnGameplayMute.setAttribute('aria-pressed', String(muted));
-  btnGameplayMute.innerHTML = `<span class="ui-icon">${renderIcon(muted ? 'soundOff' : 'soundOn', 18)}</span>`;
-}
-
-function persistAndSyncProfile(): void {
-  syncHeartRegen(profile);
-  saveProfile(profile);
-
-  document.querySelectorAll<HTMLElement>('[data-bind-coins]').forEach((el) => {
-    el.textContent = profile.coins.toLocaleString('en-US');
-  });
-  updateHeartDisplays();
-
-  renderBoosterBadge(badgeUndo, 'undo');
-  renderBoosterBadge(badgeShuffle, 'shuffle');
-  renderBoosterBadge(badgeReserve, 'reserve');
-  renderBoosterBadge(badgeMagnet, 'magnet');
-
-  const mult = getStreakMultiplier(profile.streak);
-  homeStreakBadge.innerHTML = `${renderIcon('flame', 14)}<span>x${mult}</span>`;
-  homeStreakBadge.classList.add('inline-icon-row');
-  homeStreakFill.style.width = `${Math.min(100, Math.max(12, (profile.streak / 5) * 100))}%`;
-
-  const homeScreenEl = document.querySelector<HTMLElement>('.game-screen[data-screen="home"]');
-  if (homeScreenEl) {
-    homeScreenEl.dataset.homeBg = profile.homeBackdrop || 'hanoi';
-  }
-  view.setEquippedSkin(profile.equippedScooter);
-  void scheduleHeartFullNotification(notificationsEnabled, profile.nextHeartAt);
-
-  const starterBundleBtn = document.querySelector<HTMLButtonElement>('[data-buy-item="starter-bundle"]');
-  if (starterBundleBtn) {
-    starterBundleBtn.disabled = profile.starterBundlePurchased;
-    if (profile.starterBundlePurchased) {
-      starterBundleBtn.classList.remove('btn-success');
-      starterBundleBtn.classList.add('btn-secondary');
-      starterBundleBtn.innerHTML = `${renderIcon('check', 16)}<span>Purchased (1/1)</span>`;
-    }
-  }
-
-  renderHomeScreen();
-  if (activeScreen === 'leaderboard') social.renderLeaderboard();
-  if (activeScreen === 'teams') social.renderTeams();
-  if (activeScreen === 'collection') social.renderCollection();
-  if (activeScreen === 'streak') social.renderStreak();
-  if (activeScreen === 'journey') social.renderJourney();
-}
-
-function clearScreenSlideClasses(sec: HTMLElement): void {
-  sec.classList.remove(
-    'is-leaving',
-    'is-sliding-in',
-    'slide-in-right',
-    'slide-in-left',
-    'leave-to-left',
-    'leave-to-right'
-  );
-}
-
 function syncRenderLoops(): void {
   const hidden = typeof document !== 'undefined' && document.hidden;
   homeBike3D?.setPaused(hidden || activeScreen !== 'home');
   view.setPaused(hidden || activeScreen !== 'gameplay');
 }
 
-function switchScreen(target: ScreenId): void {
-  const prevScreen = activeScreen;
-  activeScreen = target;
-  if (screenSlideTimer !== null) {
-    window.clearTimeout(screenSlideTimer);
-    screenSlideTimer = null;
-  }
+const homeView = createHomeViewController({
+  profile,
+  sfx,
+  view,
+  btnPrevScooter,
+  btnNextScooter,
+  homeScooterName,
+  homeScooterTitle,
+  homePlayLabel,
+  btnHomeDaily,
+  homeDailyLabel,
+  rewardsUnclaimedDot,
+  btnGameplayMute,
+  homeStreakBadge,
+  homeStreakFill,
+  badgeUndo,
+  badgeShuffle,
+  badgeReserve,
+  badgeMagnet,
+  getActiveScreen: () => activeScreen,
+  setActiveScreen: (next) => { activeScreen = next; },
+  getHomeSelectedLevelIndex: () => homeSelectedLevelIndex,
+  getHomeCarouselIndex: () => homeCarouselIndex,
+  setHomeCarouselIndex: (idx) => { homeCarouselIndex = idx; },
+  getNotificationsEnabled: () => notificationsEnabled,
+  onBikeSpecChanged: (color, isCargo) => {
+    pendingHomeBike = { color, isCargo };
+    homeBike3D?.setBikeSpec(color, isCargo);
+  },
+  ensureHomeBike3D,
+  refreshHomeBike3DSize: () => homeBike3D?.refreshSize(),
+  syncRenderLoops,
+  onRenderSocial: (screen) => {
+    if (screen === 'leaderboard') social.renderLeaderboard();
+    else if (screen === 'teams') social.renderTeams();
+    else if (screen === 'collection') social.renderCollection();
+    else if (screen === 'streak') social.renderStreak();
+    else if (screen === 'journey') social.renderJourney();
+  },
+});
 
-  const prevTabIdx = TAB_SCREEN_ORDER.indexOf(prevScreen);
-  const nextTabIdx = TAB_SCREEN_ORDER.indexOf(target);
-  const isTabSlide = prevTabIdx !== -1 && nextTabIdx !== -1 && prevTabIdx !== nextTabIdx;
-  const movingRight = nextTabIdx > prevTabIdx;
-
-  document.querySelectorAll<HTMLElement>('.game-screen').forEach((sec) => {
-    clearScreenSlideClasses(sec);
-    const id = sec.dataset.screen;
-    sec.classList.toggle('is-active', id === target);
-    if (isTabSlide) {
-      if (id === prevScreen) {
-        sec.classList.add('is-leaving', movingRight ? 'leave-to-left' : 'leave-to-right');
-      } else if (id === target) {
-        sec.classList.add('is-sliding-in', movingRight ? 'slide-in-right' : 'slide-in-left');
-      }
-    }
-  });
-
-  if (isTabSlide) {
-    screenSlideTimer = window.setTimeout(() => {
-      document.querySelectorAll<HTMLElement>('.game-screen').forEach(clearScreenSlideClasses);
-      screenSlideTimer = null;
-    }, 250);
-  }
-
-  if (target === 'gameplay') {
-    sfx.setMusicTrack('gameplay');
-    requestAnimationFrame(() => view.refreshSize());
-  } else if (target === 'home') {
-    sfx.setMusicTrack('home');
-    renderHomeScreen();
-    ensureHomeBike3D();
-    requestAnimationFrame(() => homeBike3D?.refreshSize());
-  } else {
-    sfx.setMusicTrack('home');
-    if (target === 'leaderboard') social.renderLeaderboard();
-    else if (target === 'teams') social.renderTeams();
-    else if (target === 'collection') social.renderCollection();
-    else if (target === 'streak') social.renderStreak();
-    else if (target === 'journey') social.renderJourney();
-  }
-  syncRenderLoops();
-}
+const {
+  isScooterUnlocked,
+  updateHeartDisplays,
+  syncQuickMuteButton,
+  persistAndSyncProfile,
+  switchScreen,
+} = homeView;
 
 function bindEvents(): void {
   document.querySelectorAll<HTMLElement>('[data-go-shop]').forEach((btn) => {
@@ -370,19 +216,8 @@ function bindEvents(): void {
     switchScreen('streak');
   });
 
-  const cycleHomeScooter = (delta: number): void => {
-    const unlockedIndices = getUnlockedHomeBikeIndices();
-    if (unlockedIndices.length <= 1) return;
-    sfx.unlockFromGesture();
-    sfx.playUiClick();
-    const pos = Math.max(0, unlockedIndices.indexOf(homeCarouselIndex));
-    homeCarouselIndex = unlockedIndices[(pos + delta + unlockedIndices.length) % unlockedIndices.length];
-    profile.equippedScooter = SCOOTER_COLLECTION[homeCarouselIndex].id;
-    saveProfile(profile);
-    renderHomeScreen();
-  };
-  btnPrevScooter.addEventListener('click', () => cycleHomeScooter(-1));
-  btnNextScooter.addEventListener('click', () => cycleHomeScooter(1));
+  btnPrevScooter.addEventListener('click', () => homeView.cycleHomeScooter(-1));
+  btnNextScooter.addEventListener('click', () => homeView.cycleHomeScooter(1));
 
   let suppressBikeTap = false;
   home3dCanvas.addEventListener('click', () => {

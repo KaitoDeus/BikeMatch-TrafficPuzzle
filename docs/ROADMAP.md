@@ -16,10 +16,10 @@
 
 ## Remaining Work (Not Yet Done)
 
-### Priority 1 — Live Ops Secrets & Remote Pack Upload (User Action)
+### Priority 1 — Live Ops Secrets & Remote Pack Sync (User Action)
 - [ ] **Set `OPS_CRON_SECRET` (`>= 24` chars)** in both Supabase Edge Function secrets and GitHub Actions Secrets so `Ops 24/7 Heartbeat` turns green.
-- [ ] **Upload `public/levels/*.json` to the Supabase `levels` Storage Bucket** (or remove `VITE_REMOTE_LEVELS_URL` in Vercel env settings) so `levels_bucket` returns `200 OK` (`100%` uptime) instead of `HTTP 400`.
-- [ ] **Enable HaveIBeenPwned Leaked Password Protection** in Supabase Auth Dashboard (`Security → Attack Protection`).
+- [ ] **Sync Levels 26–30 to Supabase `levels` Storage Bucket:** Live audit (`2026-12-30`) confirmed `levels_bucket` already returns **`200 OK`** with **26 files** (`level-1.json`..`level-25.json` + `manifest.json`). Run `scripts/upload-levels-to-supabase.mjs` to upload `level-26.json`..`level-30.json` and the updated 30-level `manifest.json`.
+- [ ] **Enable HaveIBeenPwned Leaked Password Protection** in Supabase Auth Dashboard (`Security → Attack Protection`, confirmed `WARN` by `get_advisors`).
 - [ ] **GitHub Secrets & Auto-PR Toggle:** Confirm `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD` and enable *Settings → Actions → General → Allow GitHub Actions to create and approve pull requests*.
 - [ ] **Configure Live IAP Provider Keys** (`STRIPE_SECRET_KEY`, `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, or `APP_STORE_PRIVATE_KEY`) in Supabase Edge Function secrets for live receipt verification, plus optional Discord/Telegram failure alert webhooks.
 

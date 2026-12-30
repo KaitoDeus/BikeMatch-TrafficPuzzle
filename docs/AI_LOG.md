@@ -458,3 +458,23 @@
   - `npm run solve`: **30/30 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
   - `npm run test:e2e`: **4/4 PASS** (`30.2 s`)
   - Round 2 visual QA across all **8 showroom views** (`bike-1-bella-cargo`, `bike-bella-left-side`, `bike-bella-rear-3q`, `bike-2-torino-cafe`, `bike-3-metro-cub-99`, `bike-4-veloce-155`, `bike-5-apex-zx-10`, `bike-6-aero-glide-160`): **8/8 PASS** (`0` `CRITICAL`, `HIGH`, or `MEDIUM` defects remaining).
+
+## Entry 70 — Modularization Below 500 Lines, Live Supabase Audit & `v0.6.1` (`2026-12-30`)
+- **Live Supabase Audit (`llzkusczctwnraxnjiej`, MCP read-only):**
+  - Confirmed `service_health_logs` latest probe (`2026-12-30 06:05:56Z`): `vercel_web` (`200`), `github_pages` (`200`), `levels_bucket` (**`200 OK`**, resolved from earlier `400`), `supabase_api` (`401`, expected/healthy).
+  - Confirmed `storage.objects` in `levels` holds **26 files** (`level-1.json`..`level-25.json` + `manifest.json`); `level-26.json`..`level-30.json` + updated `manifest.json` remain to be uploaded via `scripts/upload-levels-to-supabase.mjs`.
+  - Confirmed `get_advisors(security)` flags `auth_leaked_password_protection` (`WARN` — HaveIBeenPwned disabled in Auth Dashboard).
+  - Updated `docs/ROADMAP.md` to reflect the live state; user must configure `OPS_CRON_SECRET` (Supabase + GitHub), HaveIBeenPwned toggle, GitHub Supabase CI secrets/Auto-PR toggle, and upload L26–30 via env-based script.
+- **Module Splits (100% Export-Compatible):**
+  - `src/services/clans-api.ts` (`866` → thin barrel) split into `leaderboard-api.ts`, `clan-directory-api.ts`, `clan-hearts-api.ts`, and `clan-chat-api.ts`.
+  - `src/main.ts` (`699` → `534`, well below `< 600` target) extracted Home screen/carousel/HUD/screen transitions into `src/ui/controllers/home-view-controller.ts`.
+  - `src/render/home-bike-3d.ts` (`548` → `< 400`) extracted PBR materials & `PAINT_HEX` into `src/render/bike-materials-3d.ts`.
+  - `src/ui/tutorial-demos.ts` (`517` → `< 400`) extracted canvas drawing helpers into `src/ui/tutorial-draw.ts`.
+- **Landscape Polish & Patch Release (`v0.6.1`):**
+  - Raised compact `boardMarginTop` (`16 → 19`) in `src/render/game-view.ts` for extra breathing room above the outer silver board border at `844×390`.
+  - Bumped `package.json` to `0.6.1`, updated `CHANGELOG.md`, and tagged annotated release `v0.6.1`.
+- **Verification Results:**
+  - `npm run build` (`tsc && vite build`): **PASS** (`1.75 s`, `0` errors)
+  - `npm run test:unit`: **23/23 PASS** · `npm run test:backend`: **21/21 PASS**
+  - `npm run solve`: **30/30 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
+  - `npm run test:e2e`: **4/4 PASS** (`29.6 s`)
