@@ -372,3 +372,23 @@
   - `npm run test:e2e:admin` (`playwright.admin.config.ts` + `tests/e2e/dashboard-rbac.spec.ts`): **5/5 PASS** (`6.6 s`)
   - `npm run test:e2e`: **4/4 PASS** (`31.1 s`)
   - Live `POST .../functions/v1/publish-level` (no auth): **`HTTP 401`**; Supabase security advisor confirms `get_level_funnel_v2()` is NOT executable by `anon`.
+
+
+## Entry 65 — Live Browser QA & Multi-Viewport Playtest Fixes (`2026-12-30`)
+- **Live Browser QA (`https://bikematch-trafficpuzzle.vercel.app/` & `/dashboard.html`):**
+  - Splash → Home 3D showroom (`Metro Cub 99`) over Hoan Kiem Lake portrait backdrop rendered cleanly with zero broken textures or console errors.
+  - Level 1 interactive play confirmed unblocked front bikes enter dock tray and match-3 triplet clears (`510 → 525` coins).
+  - `/dashboard.html` fail-closed RBAC auth gate verified with clean EN ↔ VI switching (`Sign in to ops console` ↔ `Đăng nhập bảng điều hành`) and zero console/page errors.
+- **Multi-Viewport Playtest Defects Caught & Fixed (`1280×720`, `1024×600`, `390×844` portrait, `844×390` landscape):**
+  - **Mobile landscape `844×390` severe canvas squash (CRITICAL):** `GameCanvasView.refreshSize()` had `rect.height >= 280`, freezing `viewH` on short landscape screens and squashing the board/dock. Lowered guard to `rect.width >= 160 && rect.height >= 120`, made `computeMetrics()` height-aware (`isCompactH = viewH < 340`), and added compact `@media (max-height: 460px)` booster row / HUD styling in `src/styles/gameplay.css`.
+  - **Short laptop `1024×600` Home CTA clipping (HIGH):** Added `@media (max-height: 680px)` layout rules in `src/styles/home.css` (side-by-side `Level 1` + `Daily Challenge` grid, tighter spacer/nav padding) so both CTAs sit completely above the bottom nav bar.
+  - **Level 10 HUD truncation & `390px` margins (MEDIUM/LOW):** Switched gameplay pill to compact `L10 · Can Tho` when `innerWidth <= 440 || innerHeight <= 460` (`src/ui/controllers/gameplay-controller.ts`), and added side margins to `.stage` / `.booster-bar` and board `availBoardW`.
+  - **Dashboard missing-env UX (LOW):** Disabled `#btn-auth-submit` and `#btn-auth-google` visually when Supabase env variables are missing (`src/dashboard/main.ts`).
+- **Verification Results:**
+  - `npm run build` (`tsc && vite build`): **PASS** (`1.63 s`)
+  - 4-viewport loopback playtest (`with_server.py` + Playwright): **10/10 PASS**, `0` page/console/HTTP errors, re-verified visually via read-only QA subagent (`PASS` across `1280×720`, `1024×600`, `390×844`, `844×390`, and `/dashboard.html` missing-env gate).
+  - `npm run solve`: **25/25 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
+  - `npm run test:unit`: **23/23 PASS** (`1.97 s`)
+  - `npm run test:backend`: **21/21 PASS** (`0.15 s`)
+  - `npm run test:e2e:admin`: **5/5 PASS** (`7.1 s`)
+  - `npm run test:e2e`: **4/4 PASS** (`28.5 s`)

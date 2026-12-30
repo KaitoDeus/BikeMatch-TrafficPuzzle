@@ -120,7 +120,8 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
       gameplayLevelDisplay.textContent = `Daily · ${dailyDateKey.slice(5)}`;
     } else {
       const cityLabel = currentLevelData.city ? ` · ${currentLevelData.city}` : '';
-      gameplayLevelDisplay.textContent = `Level ${currentLevelIndex + 1}${cityLabel}`;
+      const compact = window.innerWidth <= 440 || window.innerHeight <= 460;
+      gameplayLevelDisplay.textContent = `${compact ? 'L' : 'Level '}${currentLevelIndex + 1}${cityLabel}`;
     }
 
     gameplayHeartsEl.innerHTML = `${renderIcon('heart', 14)}<strong>${levelHearts}/${MAX_LEVEL_HEARTS}</strong>`;
@@ -238,7 +239,8 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     isDailyMode = false;
     deps.setHomeSelectedLevelIndex(index);
     const metaCity = deps.getLevelMetas()[index]?.city;
-    gameplayLevelDisplay.textContent = `Level ${index + 1}${metaCity ? ` · ${metaCity}` : ''}`;
+    const compact = window.innerWidth <= 440 || window.innerHeight <= 460;
+    gameplayLevelDisplay.textContent = `${compact ? 'L' : 'Level '}${index + 1}${metaCity ? ` · ${metaCity}` : ''}`;
     sfx.setMusicTrack('gameplay');
 
     currentLevelData = await loadLevel(levelFiles[index]);

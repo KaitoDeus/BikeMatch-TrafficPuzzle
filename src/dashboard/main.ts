@@ -443,7 +443,12 @@ async function bootstrap(): Promise<void> {
     drawLevels();
   });
 
-  if (!getOpsSupabaseEnv().enabled) { showSignIn(t(lang, 'authMissingEnv')); return; }
+  if (!getOpsSupabaseEnv().enabled) {
+    showSignIn(t(lang, 'authMissingEnv'));
+    $<HTMLButtonElement>('btn-auth-submit').disabled = true;
+    $<HTMLButtonElement>('btn-auth-google').disabled = true;
+    return;
+  }
   await captureOpsOAuthHash();
   const existing = await getValidOpsSession();
   if (!existing) { showSignIn(); return; }
