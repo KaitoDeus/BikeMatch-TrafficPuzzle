@@ -30,3 +30,7 @@ Whenever a task is finished, complete all steps below in order:
 - Keep desktop outer `body` backdrop as the dark midnight-slate gradient (`#090e1a → #131d36 → #070b14`).
 - Keep Home backdrops in `9:16` portrait (`src/assets/bg-*-portrait.webp`) with grounded transparent `ShadowMaterial` aligned to the 3D bike's `baseY` and no opaque turntable disc covering the landmark vista.
 - Record provenance and license info for any added raster/external asset in `public/assets/spritesheet/asset-manifest.json` and `README.md`.
+
+## 4. Release & Version Tagging (SemVer)
+- Every milestone release MUST update `package.json` `"version"`, add a dated section in `CHANGELOG.md`, create an **annotated Git tag** (`git tag -a vX.Y.Z -m "..."`), and push tags (`git push origin --tags`).
+- `vite.config.ts` injects `__APP_VERSION__` and `__GIT_SHA__` as the single source of truth displayed inside both Game Settings (`#app-version-label`) and Ops Console footer (`#dash-version-badge`).

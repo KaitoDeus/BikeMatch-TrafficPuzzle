@@ -6,7 +6,7 @@
 - **24/7 Ops & Progress Dashboard:** https://bikematch-trafficpuzzle.vercel.app/dashboard.html
 - **Live Demo (GitHub Pages — Mirror):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
 - **Source Code (GitHub):** https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle
-- **Docs:** [METRICS.md](./docs/METRICS.md) · [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) · [ROADMAP.md](./docs/ROADMAP.md) · [HISTORY.md](./docs/HISTORY.md) · [AI_LOG.md](./docs/AI_LOG.md) · [AI_SKILLS.md](./docs/AI_SKILLS.md) · [CONTRIBUTING.md](./docs/CONTRIBUTING.md) · [License (MIT)](./LICENSE)
+- **Docs:** [CHANGELOG.md](./CHANGELOG.md) · [METRICS.md](./docs/METRICS.md) · [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) · [ROADMAP.md](./docs/ROADMAP.md) · [HISTORY.md](./docs/HISTORY.md) · [AI_LOG.md](./docs/AI_LOG.md) · [AI_SKILLS.md](./docs/AI_SKILLS.md) · [CONTRIBUTING.md](./docs/CONTRIBUTING.md) · [License (MIT)](./LICENSE)
 
 ---
 

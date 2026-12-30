@@ -432,3 +432,9 @@
   - `npm run test:unit`: **23/23 PASS** · `npm run test:backend`: **21/21 PASS**
   - `npm run test:e2e:admin`: **5/5 PASS** · `npm run test:e2e`: **4/4 PASS**
   - 5-viewport playtest (`1280×720`, `1024×600`, `390×844`, `844×390`, `375×667`, `/dashboard.html`): **11/11 PASS**, `0` console/page/HTTP errors; QA subagent re-verified `PASS` across `01`, `04`, `09`, `07`, and both new AI vistas.
+
+
+## Entry 68 — SemVer Release Tagging (`v0.1.0`..`v0.6.0`), `CHANGELOG.md` & In-App Version Badges (`2026-12-30`)
+- Bumped `package.json` to `0.6.0`, injected `__APP_VERSION__` and `__GIT_SHA__` via `vite.config.ts` (`define`) + `src/vite-env.d.ts`, and rendered the running version/SHA inside both Game Settings (`#app-version-label`) and Ops Console footer (`#dash-version-badge`).
+- Created `CHANGELOG.md` documenting verified milestone history `v0.1.0`..`v0.6.0`, linked from `README.md`, and codified §4 SemVer release tagging inside `.agents/rules/workflow-and-git.md`.
+- Tagged 6 annotated Git releases on real milestone commits (`v0.1.0` `fdf214f`, `v0.2.0` `472d32c`, `v0.3.0` `1bdd7a8`, `v0.4.0` `154a17f`, `v0.5.0` `6fa12d3`, `v0.6.0` on release commit) and pushed `origin main --tags`.

@@ -150,6 +150,7 @@ function applyLabels(): void {
   search.placeholder = t(lang, 'searchPlaceholder');
   search.setAttribute('aria-label', t(lang, 'searchAria'));
   $('footer-note').textContent = t(lang, 'footerText');
+  $('dash-version-badge').textContent = `v${__APP_VERSION__} · ${__GIT_SHA__}`;
   $('footer-play').textContent = t(lang, 'linkPlay');
 }
 

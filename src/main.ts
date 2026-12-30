@@ -686,6 +686,8 @@ async function init(): Promise<void> {
   }, 1000);
   view.start();
   ensureHomeBike3D();
+  const verEl = document.getElementById('app-version-label');
+  if (verEl) verEl.textContent = `v${__APP_VERSION__} · ${__GIT_SHA__}`;
   document.addEventListener('visibilitychange', syncRenderLoops);
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     window.addEventListener('load', () => {
