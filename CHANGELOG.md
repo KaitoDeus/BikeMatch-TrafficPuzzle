@@ -4,6 +4,23 @@ All notable releases of **Bike Match – Traffic Puzzle** follow [Semantic Versi
 
 ---
 
+## [v1.1.0] — 2026-12-30 (Content & 3D Asset Expansion)
+### Added
+- **5 Bespoke Levels 31–35 (`Grand Tour III`, `35/35 SOLVABLE`)**:
+  - `level-31.json` (*Hoi An Lantern Crossroad*, twin opposing left/right locked garages, `minMoves=27`, `0.2%` random win rate)
+  - `level-32.json` (*Sa Pa Cloud Ridge Pass*, triple alternating traffic signals, `minMoves=30`, `0.6%`)
+  - `level-33.json` (*Ha Long Three-Key Karst Maze*, Gold/Cyan/Ruby triple-lock vault, `minMoves=33`, `0.0%`)
+  - `level-34.json` (*Can Tho Floating Cargo Bridge*, 6 interlocking 2-cell Cargo haulers, `minMoves=30`, `0.0%`)
+  - `level-35.json` (*Ho Chi Minh City Skyline Finale III*, diamond obstacle grid + all 4 mechanics, 36 bikes, `minMoves=36`, `0.0%`)
+  - Updated `public/levels/manifest.json`, `public/dashboard-metrics.json` (`35/35`), and `src/dashboard/i18n.ts` (`35` / `Grand tour 11–35`).
+- **6 Real Binary glTF 2.0 Showroom Models (`public/assets/models/bike-*.glb`)**:
+  - Exported all 6 sculpted in-house Three.js bikes (`blue` `965 KB`, `red` `797 KB`, `green` `737 KB`, `yellow` `834 KB`, `purple` `906 KB`, `orange` `1,058 KB`; `14.3k–21.6k` tris each) via `GLTFExporter`, registered in `manifest.json`, validated by `npm run validate:glb`, and visually verified via `GLTFLoader` (**6/6 PASS**, `HTTP 200`, `0` errors).
+- **Con Dao Bespoke Painterly AI Vista (`15/16` bespoke)**:
+  - Replaced graded variant with bespoke *Con Dao* golden-morning archipelago backdrop (`src/assets/bg-condao-portrait.webp` `720×1280` reframed with sandstone terrace grounding, `src/assets/bg-condao.webp` `1200×800`). *Quy Nhon* stayed on its distinct painterly variant because `gemini-nano-banana-3` returned `HTTP 503`.
+- **Android / iOS Version Bump:** `versionCode 2` / `versionName "1.1.0"` (`dist-mobile/BikeMatch-TrafficPuzzle-v1.1.0-debug.apk`, **`13.92 MB`**) and iOS `MARKETING_VERSION = 1.1.0`.
+
+---
+
 ## [v1.0.0] — 2026-12-30 (Final Release & Mobile Packaging)
 ### Added
 - **Capacitor v6 Mobile Packaging (`com.bikematch.trafficpuzzle`)**:

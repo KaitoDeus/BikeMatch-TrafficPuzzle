@@ -1,6 +1,6 @@
 {
   "pack": "Bike Match Studio PBR Visual Pack",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "updated": "2026-12-30",
   "art_direction": {
     "style": "Stylized-realistic PBR miniature studio photography + painterly daylight Vietnam vistas",
@@ -31,7 +31,7 @@
     { "id": "bg-ninhbinh", "file": "src/assets/bg-ninhbinh.webp", "portrait": "src/assets/bg-ninhbinh-portrait.webp", "size": "1200x800 WebP / 720x1280 portrait", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)", "edit": "Bespoke painterly Ninh Binh Trang An karst river morning vista + seamless cosine-feathered 9:16 portrait (2026-12-29)" }, "technical_checks_passed": true },
     { "id": "bg-quynhon", "file": "src/assets/bg-quynhon.webp", "portrait": "src/assets/bg-quynhon-portrait.webp", "size": "1200x800 WebP / 720x1280 portrait", "source": { "kind": "derived_variant", "base": "bg-nhatrang.webp", "edit": "Mirrored crop + cooler turquoise grade pending bespoke regen after image quota reset" }, "technical_checks_passed": true },
     { "id": "bg-catba", "file": "src/assets/bg-catba.webp", "portrait": "src/assets/bg-catba-portrait.webp", "size": "1200x800 WebP / 720x1280 portrait", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)", "edit": "Upgraded to bespoke painterly Cat Ba Island & Lan Ha Bay morning vista (2026-12-30)" }, "technical_checks_passed": true },
-    { "id": "bg-condao", "file": "src/assets/bg-condao.webp", "portrait": "src/assets/bg-condao-portrait.webp", "size": "1200x800 WebP / 720x1280 portrait", "source": { "kind": "derived_variant", "base": "bg-phuquoc.webp", "edit": "Mirrored crop + warm sunrise amber grade pending bespoke regen after image quota reset" }, "technical_checks_passed": true },
+    { "id": "bg-condao", "file": "src/assets/bg-condao.webp", "portrait": "src/assets/bg-condao-portrait.webp", "size": "1200x800 WebP / 720x1280 portrait", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)", "edit": "Upgraded to bespoke painterly Con Dao Archipelago emerald bay morning vista (2026-12-30)" }, "technical_checks_passed": true },
     { "id": "bg-phongnha", "file": "src/assets/bg-phongnha.webp", "portrait": "src/assets/bg-phongnha-portrait.webp", "size": "1200x800 WebP / 720x1280 portrait", "source": { "kind": "ai_generated", "tool": "Nano Banana (image-generator)", "edit": "Upgraded to bespoke painterly Phong Nha-Ke Bang karst river cavern morning vista (2026-12-30)" }, "technical_checks_passed": true },
     { "id": "bgm-home", "file": "src/assets/audio/home.mp3", "size": "593.5 KB (64 kbps stereo, 32 kHz)", "source": { "kind": "project_asset", "edit": "Compressed via ffmpeg libmp3lame from 2.37 MB (256 kbps) to 593.5 KB (-75%)" }, "technical_checks_passed": true },
     { "id": "bgm-gameplay", "file": "src/assets/audio/gameplay.mp3", "size": "1.78 MB (64 kbps stereo, 32 kHz)", "source": { "kind": "project_asset", "edit": "Compressed via ffmpeg libmp3lame from 7.11 MB (256 kbps) to 1.78 MB (-75%)" }, "technical_checks_passed": true }

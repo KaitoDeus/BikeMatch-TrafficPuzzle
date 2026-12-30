@@ -495,3 +495,18 @@
   - `npm run test:unit`: **23/23 PASS** · `npm run test:backend`: **21/21 PASS** · `npm run validate:glb`: **PASS**
   - `npm run solve`: **30/30 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
   - `npm run test:e2e`: **4/4 PASS** (`28.2 s`)
+
+## Entry 72 — Con Dao Bespoke Vista (`15/16`), 6 Real GLB v2 Models & Levels 31–35 (`v1.1.0`, `2026-12-30`)
+- **Con Dao Bespoke AI Vista (`15/16`):**
+  - Generated bespoke *Con Dao* golden-morning archipelago backdrop (`image-generator`) and converted to `src/assets/bg-condao-portrait.webp` (`720×1280`, reframed with parapet edge at `y=565` so both tires & soft shadow sit squarely on flat pale sandstone pavers) and `src/assets/bg-condao.webp` (`1200×800`). Updated `asset-manifest.json` to `v2.4.0`.
+  - *Quy Nhon* returned `HTTP 503 Unavailable` (`gemini-nano-banana-3` no capacity) — kept its distinct painterly variant and did not retry in a loop.
+- **6 Real Binary glTF 2.0 Showroom Models (`public/assets/models/`):**
+  - Exported all 6 sculpted in-house Three.js showroom motorcycles via `GLTFExporter` into binary glTF 2.0 `.glb` files (`blue` `965.1 KB`, `red` `797.3 KB`, `green` `737.1 KB`, `yellow` `834.0 KB`, `purple` `905.7 KB`, `orange` `1,057.8 KB`; `14.3k–21.6k` tris each) and registered them in `public/assets/models/manifest.json`.
+  - `npm run validate:glb`: **6/6 OK**; runtime `GLTFLoader` verification confirmed `HTTP 200` on all 6 `.glb`s, `0` console/page errors, and **6/6 visual parity PASS** (clearcoat, chrome, smoked windscreens, LEDs, rotors, calipers, grounding).
+- **5 Bespoke Levels 31–35 (`Grand Tour III`):**
+  - Added distinct layouts: `level-31.json` (*Hoi An Lantern Crossroad*, opposing left/right locked garages, `minMoves=27`, `0.2%`), `level-32.json` (*Sa Pa Cloud Ridge Pass*, 3 alternating signals, `minMoves=30`, `0.6%`), `level-33.json` (*Ha Long Three-Key Karst Maze*, Gold/Cyan/Ruby vault, `minMoves=33`, `0.0%`), `level-34.json` (*Can Tho Floating Cargo Bridge*, 6 interlocking 2-cell Cargo haulers, `minMoves=30`, `0.0%`), `level-35.json` (*Ho Chi Minh City Skyline Finale III*, diamond obstacle grid + 36 bikes, `minMoves=36`, `0.0%`).
+  - Updated `public/levels/manifest.json`, exported `public/dashboard-metrics.json` (`35/35`), updated `src/dashboard/i18n.ts` (`35` / `Grand tour 11–35`), bumped `package.json` / Android (`versionCode 2`, `1.1.0`) / iOS (`1.1.0`).
+- **Verification Results:**
+  - `npm run build`: **PASS** (`2.19 s`, `0` errors) · `npm run solve`: **35/35 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
+  - `npm run validate:glb`: **6/6 OK** · `npm run test:unit`: **23/23 PASS** · `npm run test:backend`: **21/21 PASS**
+  - Visual QA: **6/6 GLB bikes PASS** + **Con Dao terrace grounding PASS** (final reframed check)

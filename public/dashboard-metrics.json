@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-30T09:10:49.906Z",
-  "totalLevels": 30,
-  "solvableCount": 30,
+  "generatedAt": "2026-12-30T13:48:41.237Z",
+  "totalLevels": 35,
+  "solvableCount": 35,
   "levels": [
     {
       "file": "level-1.json",
@@ -451,6 +451,81 @@
       "dockCapacity": 7,
       "randomWinRate": 0.3,
       "states": 1096,
+      "schemaErrors": 0
+    },
+    {
+      "file": "level-31.json",
+      "id": 31,
+      "city": "Hoi An",
+      "bgTheme": "hoian",
+      "grid": "6x6",
+      "mechanic": "Grand Tour III",
+      "solvable": true,
+      "minMoves": 27,
+      "peakDock": 4,
+      "dockCapacity": 7,
+      "randomWinRate": 0,
+      "states": 422,
+      "schemaErrors": 0
+    },
+    {
+      "file": "level-32.json",
+      "id": 32,
+      "city": "Sa Pa",
+      "bgTheme": "sapa",
+      "grid": "6x6",
+      "mechanic": "Triple Signal Rhythm",
+      "solvable": true,
+      "minMoves": 30,
+      "peakDock": 3,
+      "dockCapacity": 7,
+      "randomWinRate": 0.8,
+      "states": 877,
+      "schemaErrors": 0
+    },
+    {
+      "file": "level-33.json",
+      "id": 33,
+      "city": "Ha Long",
+      "bgTheme": "halong",
+      "grid": "6x7",
+      "mechanic": "Triple Lock Vault",
+      "solvable": true,
+      "minMoves": 33,
+      "peakDock": 4,
+      "dockCapacity": 7,
+      "randomWinRate": 0,
+      "states": 1356,
+      "schemaErrors": 0
+    },
+    {
+      "file": "level-34.json",
+      "id": 34,
+      "city": "Can Tho",
+      "bgTheme": "cantho",
+      "grid": "6x7",
+      "mechanic": "Cargo Armada",
+      "solvable": true,
+      "minMoves": 30,
+      "peakDock": 3,
+      "dockCapacity": 7,
+      "randomWinRate": 0,
+      "states": 1187,
+      "schemaErrors": 0
+    },
+    {
+      "file": "level-35.json",
+      "id": 35,
+      "city": "Ho Chi Minh City",
+      "bgTheme": "hcmc",
+      "grid": "6x7",
+      "mechanic": "Grand Tour III Finale",
+      "solvable": true,
+      "minMoves": 36,
+      "peakDock": 4,
+      "dockCapacity": 7,
+      "randomWinRate": 0,
+      "states": 1347,
       "schemaErrors": 0
     }
   ]

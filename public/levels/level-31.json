@@ -1,0 +1,238 @@
+{
+  "id": 31,
+  "name": "Level 31 · Hoi An",
+  "city": "Hoi An",
+  "subtitle": "Lantern Crossroad",
+  "bgTheme": "hoian",
+  "bgLabel": "Thu Bon Lanterns",
+  "newMechanic": "Grand Tour III",
+  "description": "Twin lantern-lit garages feed the crossroad — free both keys first!",
+  "cols": 6,
+  "rows": 6,
+  "dockCapacity": 7,
+  "obstacles": [
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 2
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "x": 3,
+      "y": 4,
+      "period": 2,
+      "phaseOffset": 0
+    }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 0,
+      "y": 1,
+      "direction": "right",
+      "queue": [
+        "red",
+        "yellow",
+        "purple"
+      ],
+      "lockedByKey": true,
+      "lockColor": "gold"
+    },
+    {
+      "id": "g2",
+      "x": 5,
+      "y": 1,
+      "direction": "left",
+      "queue": [
+        "blue",
+        "green",
+        "orange"
+      ],
+      "lockedByKey": true,
+      "lockColor": "cyan"
+    }
+  ],
+  "bikes": [
+    {
+      "id": "b1",
+      "length": 1,
+      "direction": "down",
+      "color": "red",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "id": "b2",
+      "length": 1,
+      "direction": "down",
+      "color": "blue",
+      "x": 2,
+      "y": 0
+    },
+    {
+      "id": "b3",
+      "length": 1,
+      "direction": "down",
+      "color": "green",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": "b4",
+      "length": 1,
+      "direction": "down",
+      "color": "red",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "id": "b5",
+      "length": 1,
+      "direction": "down",
+      "color": "yellow",
+      "x": 1,
+      "y": 1,
+      "hiddenColor": true
+    },
+    {
+      "id": "b6",
+      "length": 1,
+      "direction": "down",
+      "color": "green",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "id": "b7",
+      "length": 1,
+      "direction": "down",
+      "color": "orange",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "id": "b8",
+      "length": 1,
+      "direction": "down",
+      "color": "blue",
+      "x": 4,
+      "y": 1,
+      "hiddenColor": true
+    },
+    {
+      "id": "b9",
+      "length": 1,
+      "direction": "down",
+      "color": "purple",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "id": "b10",
+      "length": 1,
+      "direction": "down",
+      "color": "blue",
+      "x": 1,
+      "y": 2
+    },
+    {
+      "id": "b11",
+      "length": 1,
+      "direction": "down",
+      "color": "red",
+      "x": 4,
+      "y": 2
+    },
+    {
+      "id": "b12",
+      "length": 1,
+      "direction": "down",
+      "color": "green",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "id": "c1",
+      "length": 2,
+      "direction": "right",
+      "color": "blue",
+      "x": 1,
+      "y": 3
+    },
+    {
+      "id": "c2",
+      "length": 2,
+      "direction": "left",
+      "color": "green",
+      "x": 3,
+      "y": 3
+    },
+    {
+      "id": "b15",
+      "length": 1,
+      "direction": "down",
+      "color": "orange",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "id": "b16",
+      "length": 1,
+      "direction": "down",
+      "color": "red",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "id": "b17",
+      "length": 1,
+      "direction": "down",
+      "color": "yellow",
+      "x": 0,
+      "y": 5,
+      "hasKey": true,
+      "keyColor": "gold"
+    },
+    {
+      "id": "b18",
+      "length": 1,
+      "direction": "down",
+      "color": "blue",
+      "x": 1,
+      "y": 5,
+      "hiddenColor": true
+    },
+    {
+      "id": "b19",
+      "length": 1,
+      "direction": "down",
+      "color": "green",
+      "x": 2,
+      "y": 5
+    },
+    {
+      "id": "b20",
+      "length": 1,
+      "direction": "down",
+      "color": "purple",
+      "x": 4,
+      "y": 5,
+      "hiddenColor": true
+    },
+    {
+      "id": "b21",
+      "length": 1,
+      "direction": "down",
+      "color": "red",
+      "x": 5,
+      "y": 5,
+      "hasKey": true,
+      "keyColor": "cyan"
+    }
+  ]
+}

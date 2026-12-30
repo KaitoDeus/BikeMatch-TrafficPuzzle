@@ -29,14 +29,14 @@
   - `src/render/home-bike-3d.ts` dynamically imported (`index-*.js`: `177.38 kB` / `53.44 kB` gz; `three-*.js`: `600.51 kB` lazy chunk).
 - **Live Supabase (`llzkusczctwnraxnjiej`):** Migrations `001..005` applied live (**12/12 RLS**, `security_invoker` view, public `levels` bucket, `verify-win` v5 & `verify-receipt` v4 `ACTIVE`).
 
-## 3. Latest Verified Metrics (`v1.0.0` · `2026-12-30`)
-- `npm run solve`: **30/30 `SOLVABLE`**, Undo immutability (1,000 moves) & Booster color-triplet invariant (300 states): **`PASS`**.
-- `npm run test:unit`: **`23/23 PASS`** (`7` files) · `npm run test:backend`: **`21/21 PASS`** (`001..009`, OWASP RBAC, Edge Functions) · `npm run validate:glb`: **`PASS`**.
-- `npm run test:e2e`: **`4/4 PASS`** · `npm run test:e2e:admin`: **`5/5 PASS`** · `npm run build`: **`PASS` (`1.46s`)**.
-- **Android APK (`v1.0.0`):** `dist-mobile/BikeMatch-TrafficPuzzle-v1.0.0-debug.apk` (`11.48 MB`, `BUILD SUCCESSFUL`, gitignored); `ios/` Xcode project synced and ready for macOS archive.
+## 3. Latest Verified Metrics (`v1.1.0` · `2026-12-30`)
+- `npm run solve`: **35/35 `SOLVABLE`**, Undo immutability (1,000 moves) & Booster color-triplet invariant (300 states): **`PASS`**.
+- `npm run test:unit`: **`23/23 PASS`** (`7` files) · `npm run test:backend`: **`21/21 PASS`** (`001..009`, OWASP RBAC, Edge Functions) · `npm run validate:glb`: **`6/6 OK`**.
+- `npm run test:e2e`: **`4/4 PASS`** · `npm run test:e2e:admin`: **`5/5 PASS`** · `npm run build`: **`PASS` (`2.19s`)**.
+- **6 GLB Models + Con Dao Vista:** `public/assets/models/bike-*.glb` (`737–1,058 KB`, `14.3k–21.6k` tris, `6/6 PASS` via `GLTFLoader`, `0` errors); `15/16` bespoke AI vistas (`Con Dao` reframed with sandstone terrace grounding `PASS`; only `Quy Nhon` still `HTTP 503`).
 
-## 4. Release Status (`v1.0.0` Wrapped)
-- [x] `v0.1.0`..`v0.5.0`: Core engine, PBR sprites, Three.js showroom, 25 levels, Daily Challenge, EN/VI i18n, 1–3 stars, 24/7 Ops Console with 3-tier RBAC (`001..008`).
-- [x] `v0.6.0`..`v0.6.1`: Levels 26–30 (`30/30`), Level Analytics v2 (`009`), `publish-level` v2, Visual Level Editor, PWA `sw.js`, `14/16` bespoke AI vistas, 6-bike 3D geometry & shadow fixes (`8/8 PASS`), all non-`main.ts` modules `<= 500` lines (`main.ts` `534`).
-- [x] `v1.0.0`: Capacitor v6 `android/` + `ios/`, `@capacitor/local-notifications@6.1.3`, generated icons (PWA + Android 5 densities + `ic_stat_bike.png` + iOS `1024×1024`), `privacy.html` / `terms.html`, `mobile-build.yml`, `docs/MOBILE_RELEASE.md`, verified local debug APK (`11.48 MB`).
-- [ ] Deferred/Optional post-`v1.0.0`: External secrets (`OPS_CRON_SECRET`, HaveIBeenPwned, GitHub Auto-PR, L26–30 upload to `levels` bucket), optional `Quy Nhon`/`Con Dao` bespoke AI regen, optional `.glb` bikes, signed store submissions (AdMob/RevenueCat/Sentry).
+## 4. Release Status (`v1.1.0`)
+- [x] `v0.1.0`..`v0.6.1`: Core engine, PBR sprites, 3D showroom (`8/8 PASS`), 30 levels, Daily Challenge, EN/VI i18n, 1–3 stars, 24/7 Ops Console with 3-tier RBAC (`001..009`), Visual Level Editor, all non-`main.ts` modules `<= 500` lines.
+- [x] `v1.0.0`: Capacitor v6 `android/` + `ios/`, `@capacitor/local-notifications@6.1.3`, generated icons, `privacy.html`/`terms.html`, `mobile-build.yml`, `docs/MOBILE_RELEASE.md`.
+- [x] `v1.1.0`: **Levels 31–35** (`Grand Tour III`, **35/35 `SOLVABLE`**), **6 real glTF 2.0 `.glb` showroom models** (`6/6 PASS`), **Con Dao bespoke AI vista** (`15/16`), updated `dashboard-metrics.json` (`35/35`) & `src/dashboard/i18n.ts`.
+- [ ] Remaining optional: `Quy Nhon` bespoke AI regen (once `HTTP 503` clears), external secrets (`OPS_CRON_SECRET`, HaveIBeenPwned, GitHub Auto-PR, L26–35 upload to `levels` bucket), signed store submissions (AdMob/RevenueCat/Sentry).

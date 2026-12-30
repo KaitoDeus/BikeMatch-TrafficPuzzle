@@ -24,17 +24,17 @@
 
 ---
 
-## Live Metrics Snapshot (`v1.0.0` · `2026-12-30`)
+## Live Metrics Snapshot (`v1.1.0` · `2026-12-30`)
 
 Full charts, bundle breakdowns, and per-module line counts live in [docs/METRICS.md](./docs/METRICS.md).
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
-| **Release & Mobile** | **`v1.0.0`** · Capacitor v6 `android/` (`app-debug.apk` `11.48 MB` local build) & `ios/` Xcode scaffold + cloud CI (`mobile-build.yml`) | Local & CI |
+| **Release & Mobile** | **`v1.1.0`** · Capacitor v6 `android/` (`versionCode 2`, debug APK **`13.92 MB`**) & `ios/` Xcode scaffold + cloud CI (`mobile-build.yml`) | Local & CI |
 | **Ops Console (Vercel)** | `/dashboard.html` · 3-tier RBAC (`viewer`/`operator`/`owner`) · Audit Log filters · Level Analytics v2 · Visual Level Editor | Live & E2E |
-| **Automated Tests** | `build` `PASS` (`1.46s`) · `solve` **`30/30`** · `validate:glb` `PASS` · `unit` `23/23` · `backend` `21/21` · `e2e:admin` `5/5` · `e2e` `4/4` | Local & CI |
-| **Production Bundle** | `main` `196.89 kB` (`59.30 kB` gz) · `dashboard` `83.49 kB` (`25.78 kB` gz) · lazy `home-bike-3d` `91.40 kB` · lazy `three` `600.51 kB` (`149.45 kB` gz) · audio `2.43 MB` (`-75%`) | `vite build` |
-| **Backend & Content** | `30` levels · `16` painterly city themes (`14` bespoke AI + `2` graded) · PWA (`sw.js`) · EN/VI i18n · 1–3 stars · **`9` Supabase migrations (`001..009`)** · **`4` live Edge Functions (`health-check` v2, `publish-level` v2, `verify-win` v6, `verify-receipt` v5)** | Repo & Supabase |
+| **Automated Tests** | `build` `PASS` (`2.19s`) · `solve` **`35/35`** · `validate:glb` **`6/6 OK`** · `unit` `23/23` · `backend` `21/21` · `e2e:admin` `5/5` · `e2e` `4/4` | Local & CI |
+| **Production Bundle** | `main` `196.89 kB` (`59.30 kB` gz) · `dashboard` `83.49 kB` (`25.78 kB` gz) · lazy `home-bike-3d` `91.40 kB` · lazy `three` `600.51 kB` (`149.45 kB` gz) · audio `2.43 MB` (`-75%`) · 6 `.glb` bikes (`5.3 MB` total) | `vite build` |
+| **Backend & Content** | **`35` levels** · `16` painterly city themes (**`15` bespoke AI** + `1` graded) · PWA (`sw.js`) · EN/VI i18n · 1–3 stars · **`9` Supabase migrations (`001..009`)** · **`4` live Edge Functions (`health-check` v2, `publish-level` v2, `verify-win` v6, `verify-receipt` v5)** | Repo & Supabase |
 
 ---
 

@@ -1,4 +1,11 @@
 {
-  "_comment": "Optional drop-in .glb showroom motorcycles. Add entries like \"yellow\": \"./assets/models/bike-yellow.glb\" to override the procedural Three.js model for that bike color.",
-  "models": {}
+  "_comment": "Real binary glTF 2.0 showroom motorcycles exported from the sculpted in-house Three.js models (MIT). Editable in Blender; validated via `npm run validate:glb` and loaded at runtime by `src/render/bike-gltf-loader.ts`.",
+  "models": {
+    "blue": "./assets/models/bike-blue.glb",
+    "red": "./assets/models/bike-red.glb",
+    "green": "./assets/models/bike-green.glb",
+    "yellow": "./assets/models/bike-yellow.glb",
+    "purple": "./assets/models/bike-purple.glb",
+    "orange": "./assets/models/bike-orange.glb"
+  }
 }

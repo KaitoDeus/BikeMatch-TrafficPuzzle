@@ -1,0 +1,292 @@
+{
+  "id": 33,
+  "name": "Level 33 · Ha Long",
+  "city": "Ha Long",
+  "subtitle": "Three-Key Karst Maze",
+  "bgTheme": "halong",
+  "bgLabel": "Karst Archipelago",
+  "newMechanic": "Triple Lock Vault",
+  "description": "Hunt Gold, Cyan, and Ruby keys to open all three bay tunnels!",
+  "cols": 6,
+  "rows": 7,
+  "dockCapacity": 7,
+  "obstacles": [
+    {
+      "x": 1,
+      "y": 2
+    },
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 3,
+      "y": 4
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "x": 2,
+      "y": 5,
+      "period": 2,
+      "phaseOffset": 0
+    },
+    {
+      "id": "s2",
+      "x": 3,
+      "y": 5,
+      "period": 2,
+      "phaseOffset": 2
+    }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 0,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "red",
+        "blue",
+        "green"
+      ],
+      "lockedByKey": true,
+      "lockColor": "gold"
+    },
+    {
+      "id": "g2",
+      "x": 2,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "yellow",
+        "purple",
+        "orange"
+      ],
+      "lockedByKey": true,
+      "lockColor": "cyan"
+    },
+    {
+      "id": "g3",
+      "x": 5,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "red",
+        "yellow",
+        "purple"
+      ],
+      "lockedByKey": true,
+      "lockColor": "ruby"
+    }
+  ],
+  "bikes": [
+    {
+      "id": "b1",
+      "length": 1,
+      "direction": "down",
+      "color": "blue",
+      "x": 1,
+      "y": 0
+    },
+    {
+      "id": "b2",
+      "length": 1,
+      "direction": "down",
+      "color": "green",
+      "x": 3,
+      "y": 0
+    },
+    {
+      "id": "b3",
+      "length": 1,
+      "direction": "down",
+      "color": "yellow",
+      "x": 4,
+      "y": 0
+    },
+    {
+      "id": "b4",
+      "length": 1,
+      "direction": "down",
+      "color": "purple",
+      "x": 0,
+      "y": 1,
+      "hiddenColor": true
+    },
+    {
+      "id": "b5",
+      "length": 1,
+      "direction": "down",
+      "color": "orange",
+      "x": 1,
+      "y": 1
+    },
+    {
+      "id": "b6",
+      "length": 1,
+      "direction": "down",
+      "color": "red",
+      "x": 2,
+      "y": 1
+    },
+    {
+      "id": "b7",
+      "length": 1,
+      "direction": "down",
+      "color": "blue",
+      "x": 3,
+      "y": 1
+    },
+    {
+      "id": "b8",
+      "length": 1,
+      "direction": "down",
+      "color": "green",
+      "x": 4,
+      "y": 1
+    },
+    {
+      "id": "b9",
+      "length": 1,
+      "direction": "down",
+      "color": "purple",
+      "x": 5,
+      "y": 1,
+      "hiddenColor": true
+    },
+    {
+      "id": "b10",
+      "length": 1,
+      "direction": "down",
+      "color": "yellow",
+      "x": 0,
+      "y": 2
+    },
+    {
+      "id": "b11",
+      "length": 1,
+      "direction": "down",
+      "color": "red",
+      "x": 2,
+      "y": 2
+    },
+    {
+      "id": "b12",
+      "length": 1,
+      "direction": "down",
+      "color": "blue",
+      "x": 3,
+      "y": 2
+    },
+    {
+      "id": "b13",
+      "length": 1,
+      "direction": "down",
+      "color": "green",
+      "x": 5,
+      "y": 2
+    },
+    {
+      "id": "c1",
+      "length": 2,
+      "direction": "right",
+      "color": "purple",
+      "x": 0,
+      "y": 3
+    },
+    {
+      "id": "c2",
+      "length": 2,
+      "direction": "right",
+      "color": "yellow",
+      "x": 2,
+      "y": 3
+    },
+    {
+      "id": "c3",
+      "length": 2,
+      "direction": "left",
+      "color": "blue",
+      "x": 4,
+      "y": 3
+    },
+    {
+      "id": "b17",
+      "length": 1,
+      "direction": "down",
+      "color": "green",
+      "x": 0,
+      "y": 4
+    },
+    {
+      "id": "b18",
+      "length": 1,
+      "direction": "down",
+      "color": "orange",
+      "x": 1,
+      "y": 4,
+      "hiddenColor": true
+    },
+    {
+      "id": "b19",
+      "length": 1,
+      "direction": "down",
+      "color": "red",
+      "x": 4,
+      "y": 4,
+      "hiddenColor": true
+    },
+    {
+      "id": "b20",
+      "length": 1,
+      "direction": "down",
+      "color": "purple",
+      "x": 5,
+      "y": 4
+    },
+    {
+      "id": "b21",
+      "length": 1,
+      "direction": "down",
+      "color": "yellow",
+      "x": 1,
+      "y": 6,
+      "hasKey": true,
+      "keyColor": "gold"
+    },
+    {
+      "id": "b22",
+      "length": 1,
+      "direction": "down",
+      "color": "blue",
+      "x": 2,
+      "y": 6,
+      "hasKey": true,
+      "keyColor": "cyan"
+    },
+    {
+      "id": "b23",
+      "length": 1,
+      "direction": "down",
+      "color": "green",
+      "x": 3,
+      "y": 6,
+      "hasKey": true,
+      "keyColor": "ruby"
+    },
+    {
+      "id": "b24",
+      "length": 1,
+      "direction": "down",
+      "color": "red",
+      "x": 4,
+      "y": 6
+    }
+  ]
+}
