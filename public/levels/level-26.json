@@ -1,0 +1,221 @@
+{
+  "id": 26,
+  "name": "Level 26 · Quy Nhon",
+  "city": "Quy Nhon",
+  "subtitle": "Eo Gio Coastal Pass",
+  "bgTheme": "quynhon",
+  "bgLabel": "Eo Gio Cliffs",
+  "newMechanic": "Grand Tour II",
+  "description": "Navigate coastal switchbacks and unlock the turquoise bay.",
+  "cols": 6,
+  "rows": 6,
+  "dockCapacity": 7,
+  "obstacles": [
+    {
+      "x": 5,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "x": 4,
+      "y": 3,
+      "period": 2,
+      "phaseOffset": 0
+    },
+    {
+      "id": "s2",
+      "x": 1,
+      "y": 3,
+      "period": 2,
+      "phaseOffset": 2
+    }
+  ],
+  "garages": [
+    {
+      "id": "g1",
+      "x": 4,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "red",
+        "purple",
+        "red"
+      ],
+      "lockedByKey": true,
+      "lockColor": "gold"
+    },
+    {
+      "id": "g2",
+      "x": 1,
+      "y": 0,
+      "direction": "down",
+      "queue": [
+        "red",
+        "yellow",
+        "purple"
+      ]
+    }
+  ],
+  "bikes": [
+    {
+      "id": "ch1",
+      "color": "red",
+      "x": 2,
+      "y": 3,
+      "length": 2,
+      "direction": "left"
+    },
+    {
+      "id": "b1",
+      "color": "green",
+      "x": 5,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b2",
+      "color": "yellow",
+      "x": 4,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b3",
+      "color": "orange",
+      "x": 3,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b4",
+      "color": "blue",
+      "x": 2,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b5",
+      "color": "purple",
+      "x": 1,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b6",
+      "color": "orange",
+      "x": 0,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b7",
+      "color": "blue",
+      "x": 5,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b8",
+      "color": "yellow",
+      "x": 4,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b9",
+      "color": "orange",
+      "x": 3,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b10",
+      "color": "red",
+      "x": 2,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b11",
+      "color": "blue",
+      "x": 1,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b12",
+      "color": "orange",
+      "x": 0,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b13",
+      "color": "orange",
+      "x": 5,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b14",
+      "color": "green",
+      "x": 0,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b15",
+      "color": "orange",
+      "x": 5,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b16",
+      "color": "green",
+      "x": 4,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b17",
+      "color": "red",
+      "x": 3,
+      "y": 4,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true,
+      "keyColor": "gold"
+    }
+  ]
+}

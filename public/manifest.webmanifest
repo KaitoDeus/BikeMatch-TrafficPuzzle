@@ -1,18 +1,21 @@
 {
+  "id": "./",
   "name": "Bike Match – Traffic Puzzle",
   "short_name": "Bike Match",
   "description": "Vietnam-themed traffic unblock & Match-3 motorbike puzzle game.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#1d4ed8",
+  "categories": ["games", "puzzle"],
   "icons": [
     {
       "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

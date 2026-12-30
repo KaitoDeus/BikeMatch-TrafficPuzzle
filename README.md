@@ -33,7 +33,7 @@ Full charts, bundle breakdowns, and per-module line counts live in [docs/METRICS
 | **Ops Console (Vercel)** | `/dashboard.html` · 3-tier RBAC (`viewer`/`operator`/`owner`) · Audit Log filters · Level Analytics v2 · Visual Level Editor | Live & E2E |
 | **Automated Tests** | `build` `PASS` (`1.73s`) · `solve` `25/25` · `validate:glb` `PASS` · `unit` `23/23` · `backend` `21/21` · `e2e:admin` `5/5` · `e2e` `4/4` | Local & CI |
 | **Production Bundle** | `main` `192.42 kB` (`58.22 kB` gz) · `dashboard` `83.20 kB` (`25.68 kB` gz) · lazy `home-bike-3d` `87.54 kB` · lazy `three` `600.51 kB` (`149.45 kB` gz) · audio `2.43 MB` (`-75%`) | `vite build` |
-| **Backend & Content** | `25` levels · `16` painterly city themes (`12` bespoke AI + `4` graded) · EN/VI i18n · 1–3 stars · **`9` Supabase migrations (`001..009`)** · **`4` live Edge Functions (`health-check` v2, `publish-level` v2, `verify-win` v6, `verify-receipt` v5)** | Repo & Supabase |
+| **Backend & Content** | `30` levels · `16` painterly city themes (`14` bespoke AI + `2` graded) · PWA (`sw.js`) · EN/VI i18n · 1–3 stars · **`9` Supabase migrations (`001..009`)** · **`4` live Edge Functions (`health-check` v2, `publish-level` v2, `verify-win` v6, `verify-receipt` v5)** | Repo & Supabase |
 
 ---
 

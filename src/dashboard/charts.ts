@@ -166,13 +166,13 @@ export function renderLevelsChart(
   const slotW = cw / levels.length;
   const barW = Math.min(24, Math.max(8, slotW * 0.58));
 
-  // Subtle chapter divider hairlines when full 25 levels are visible
+  // Subtle chapter divider hairlines when full level roster is visible
   let chapterMarkup = '';
-  if (levels.length === 25) {
+  if (levels.length >= 11) {
     const splits = [
       { afterIdx: 6, startIdx: 0, label: t(lang, 'tierClassic') },
       { afterIdx: 10, startIdx: 6, label: t(lang, 'tierMechanics') },
-      { afterIdx: 25, startIdx: 10, label: t(lang, 'tierGrand') },
+      { afterIdx: levels.length, startIdx: 10, label: t(lang, 'tierGrand') },
     ];
     chapterMarkup = splits
       .map((sp) => {
@@ -209,7 +209,7 @@ export function renderLevelsChart(
       const rawH = (Math.max(0, val) / yMax) * ch;
       const bh = val === 0 ? 2 : Math.max(3, rawH);
       const y = padT + ch - bh;
-      const isHighlight = !lvl.solvable || (mode === 'winRate' && val < 1) || (mode !== 'winRate' && lvl.id === 25);
+      const isHighlight = !lvl.solvable || (mode === 'winRate' && val < 1) || (mode !== 'winRate' && lvl.id === levels.length);
       const cls = !lvl.solvable ? 'lvl-bar is-err' : isHighlight ? 'lvl-bar is-accent' : 'lvl-bar';
       const label = escapeHtml(`L${lvl.id} ${lvl.city}: ${val}${unitSuffix}`);
       return `

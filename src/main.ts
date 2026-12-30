@@ -687,6 +687,11 @@ async function init(): Promise<void> {
   view.start();
   ensureHomeBike3D();
   document.addEventListener('visibilitychange', syncRenderLoops);
+  if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 }
 
 void init();

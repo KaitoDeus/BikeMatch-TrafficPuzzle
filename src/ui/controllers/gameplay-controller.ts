@@ -1,76 +1,43 @@
-import type { SoundEffects } from '../../audio/sfx.ts';
 import type { GameState, LevelData } from '../../core/types.ts';
 import {
-  applyMagnet,
   applyReserveTap,
   applyTap,
   cloneState,
   createInitialState,
   findBlocker,
-  getRemainingBikeCount,
-  shuffleBoardColors,
-  stashDockToReserve,
-  unlockExtraDockSlot,
+  isSignalRed,
 } from '../../core/engine.ts';
 import { generateDailyChallengeLevel, getUtcDateKey } from '../../core/daily-challenge.ts';
-import { isSignalRed } from '../../core/engine.ts';
 import { loadLevel } from '../../io/levels.ts';
 import { recordLevelAttempt } from '../../services/backend-client.ts';
 import { recordDailyQuestProgress } from '../../state/progression.ts';
-import type { GameCanvasView } from '../../render/game-view.ts';
-import type { BoosterKind, PlayerProfile } from '../../state/player-profile.ts';
-import { renderIcon } from '../icons.ts';
-import type { ScreenId } from '../navigation.ts';
-import { presentEndResultModal } from '../screens/result-modal.ts';
+import type { BoosterKind } from '../../state/player-profile.ts';
 import { BOOSTER_COIN_COST, consumeBoosterOrCoins as spendBoosterOrCoins } from '../screens/shop.ts';
-import { cancelWinCelebration, showWinCelebration } from '../screens/win-celebration.ts';
+import { cancelWinCelebration } from '../screens/win-celebration.ts';
+import {
+  EXTRA_SLOT_COIN_COST,
+  LEVEL_TIME_LIMIT_SEC,
+  MAX_LEVEL_HEARTS,
+  formatLevelLabel,
+  openGameplayEndFlow,
+  resolveOverlaySecondaryAction,
+  updateGameplayHudElements,
+  type GameplayController,
+  type GameplayControllerDeps,
+} from './gameplay-hud.ts';
+import {
+  executeMagnetBooster,
+  executeReserveBooster,
+  executeShuffleBooster,
+} from './gameplay-boosters.ts';
 
-export const MAX_LEVEL_HEARTS = 3;
-export const LEVEL_TIME_LIMIT_SEC = 180;
-export const EXTRA_SLOT_COIN_COST = 900;
-
-export interface GameplayControllerDeps {
-  view: GameCanvasView;
-  sfx: SoundEffects;
-  profile: PlayerProfile;
-  overlay: HTMLDivElement;
-  gameplayLevelDisplay: HTMLSpanElement;
-  gameplayHeartsEl: HTMLSpanElement;
-  gameplayTimerEl: HTMLSpanElement;
-  btnUndo: HTMLButtonElement;
-  btnShuffle: HTMLButtonElement;
-  btnReserve: HTMLButtonElement;
-  btnMagnet: HTMLButtonElement;
-  getLevelFiles: () => string[];
-  getLevelMetas: () => LevelData[];
-  getActiveScreen: () => ScreenId;
-  isSettingsOpen: () => boolean;
-  isTutorialOpen: () => boolean;
-  onLevelStartedTutorial: (levelId: number) => void;
-  isScooterUnlocked: (unlockLevelIndex: number) => boolean;
-  setHomeSelectedLevelIndex: (idx: number) => void;
-  switchScreen: (target: ScreenId) => void;
-  setScreensInert: (isInert: boolean, hideBackground?: boolean) => void;
-  showToast: (msg: string) => void;
-  persistAndSyncProfile: () => void;
-}
-
-export interface GameplayController {
-  startLevelByIndex: (index: number, openGameplay?: boolean) => Promise<void>;
-  startDailyChallenge: () => void;
-  restartCurrentLevel: () => void;
-  handleUndo: () => void;
-  handleShuffle: () => void;
-  handleReserve: () => void;
-  handleMagnet: () => void;
-  handleBoardTap: (clientX: number, clientY: number) => void;
-  handleOverlayPrimary: () => void;
-  handleOverlaySecondary: () => void;
-  clearPendingModal: () => void;
-  syncGameplayHud: () => void;
-  getCurrentLevelIndex: () => number;
-  getState: () => GameState | null;
-}
+export {
+  EXTRA_SLOT_COIN_COST,
+  LEVEL_TIME_LIMIT_SEC,
+  MAX_LEVEL_HEARTS,
+  type GameplayController,
+  type GameplayControllerDeps,
+};
 
 export function createGameplayController(deps: GameplayControllerDeps): GameplayController {
   const {
@@ -114,32 +81,23 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     }
   };
 
-  const formatLevelLabel = (index: number, city?: string): string => {
-    const cityLabel = city ? ` · ${city}` : '';
-    const compact = window.innerWidth <= 440 || window.innerHeight <= 460;
-    return `${compact ? 'L' : 'Level '}${index + 1}${cityLabel}`;
-  };
-
   const syncGameplayHud = (): void => {
     if (!state || !currentLevelData) return;
-    if (isDailyMode) {
-      gameplayLevelDisplay.textContent = `Daily · ${dailyDateKey.slice(5)}`;
-    } else {
-      gameplayLevelDisplay.textContent = formatLevelLabel(currentLevelIndex, currentLevelData.city);
-    }
-
-    gameplayHeartsEl.innerHTML = `${renderIcon('heart', 14)}<strong>${levelHearts}/${MAX_LEVEL_HEARTS}</strong>`;
-    gameplayHeartsEl.classList.toggle('is-danger-pill', levelHearts <= 1);
-
-    const mins = Math.floor(levelRemainingSec / 60);
-    const secs = levelRemainingSec % 60;
-    gameplayTimerEl.innerHTML = `<strong>${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}</strong>`;
-    gameplayTimerEl.classList.toggle('is-danger-pill', levelRemainingSec <= 30);
-
-    btnUndo.disabled = false;
-    btnShuffle.disabled = false;
-    btnReserve.disabled = false;
-    btnMagnet.disabled = false;
+    updateGameplayHudElements({
+      gameplayLevelDisplay,
+      gameplayHeartsEl,
+      gameplayTimerEl,
+      btnUndo,
+      btnShuffle,
+      btnReserve,
+      btnMagnet,
+      isDailyMode,
+      dailyDateKey,
+      currentLevelIndex,
+      city: currentLevelData.city,
+      levelHearts,
+      levelRemainingSec,
+    });
   };
 
   const stopLevelTimer = (): void => {
@@ -155,44 +113,24 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     modalTimeoutId = window.setTimeout(() => {
       modalTimeoutId = null;
       if (!state || state.status === 'playing') return;
-
-      const openResult = (skipWinSound = false): void => {
-        if (!state || state.status === 'playing') return;
-        presentEndResultModal({
-          finalState: state,
-          profile,
-          levelFiles: deps.getLevelFiles(),
-          currentLevelIndex,
-          undoStackLength: undoStack.length,
-          extraSlotCoinCost: EXTRA_SLOT_COIN_COST,
-          sfx,
-          isScooterUnlocked: deps.isScooterUnlocked,
-          isDailyChallenge: isDailyMode,
-          dailyDateKey,
-          dailyDurationSec: Math.max(1, LEVEL_TIME_LIMIT_SEC - levelRemainingSec),
-          heartsLeft: levelHearts,
-          remainingSec: levelRemainingSec,
-          showToast: deps.showToast,
-          skipWinSound,
-          onNextLevelSelected: (nextIndex) => deps.setHomeSelectedLevelIndex(nextIndex),
-          onWinFireworks: () => view.spawnWinFireworks(),
-          persistAndSyncProfile: deps.persistAndSyncProfile,
-          setScreensInert: deps.setScreensInert,
-        });
-      };
-
-      if (state.status === 'won') {
-        view.spawnWinFireworks();
-        sfx.playWin();
-        showWinCelebration({
-          levelNumber: currentLevelIndex + 1,
-          moves: state.moves,
-          durationMs: 2000,
-          onComplete: () => openResult(true),
-        });
-        return;
-      }
-      openResult(false);
+      openGameplayEndFlow({
+        state,
+        profile,
+        levelFiles: deps.getLevelFiles(),
+        currentLevelIndex,
+        undoStackLength: undoStack.length,
+        sfx,
+        view,
+        isScooterUnlocked: deps.isScooterUnlocked,
+        isDailyMode,
+        dailyDateKey,
+        levelHearts,
+        levelRemainingSec,
+        showToast: deps.showToast,
+        onNextLevelSelected: (nextIndex) => deps.setHomeSelectedLevelIndex(nextIndex),
+        persistAndSyncProfile: deps.persistAndSyncProfile,
+        setScreensInert: deps.setScreensInert,
+      });
     }, delayMs);
   };
 
@@ -354,69 +292,43 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
     syncGameplayHud();
   };
 
+  const boosterCtx = () => ({
+    state: state!,
+    undoStack,
+    view,
+    sfx,
+    profile,
+    btnUndo,
+    consumeBoosterOrCoins,
+    setStatusLine,
+    showToast: deps.showToast,
+    persistAndSyncProfile: deps.persistAndSyncProfile,
+    syncGameplayHud,
+    scheduleEndModal,
+  });
+
   const handleShuffle = (): void => {
-    if (!state || state.status !== 'playing' || view.isInputLocked()) return;
-    if (getRemainingBikeCount(state) <= 1) return;
-
-    const prev = cloneState(state);
-    const shuffled = shuffleBoardColors(state);
-    if (!shuffled) return;
-    if (!consumeBoosterOrCoins('shuffle', BOOSTER_COIN_COST.shuffle)) return;
-
-    undoStack.push(prev);
-    state = shuffled;
-    recordDailyQuestProgress(profile, 'useBoosters', 1);
-    deps.persistAndSyncProfile();
-    view.animateShuffle(state);
-    setStatusLine('Shuffled remaining bike colors on the board and tunnels!', 'hint');
+    if (!state) return;
+    const next = executeShuffleBooster(boosterCtx());
+    if (!next) return;
+    state = next;
     syncGameplayHud();
   };
 
   const handleReserve = (): void => {
-    if (!state || state.status !== 'playing' || view.isInputLocked()) return;
-    if (state.dock.length === 0) {
-      deps.showToast('Dock is empty!');
-      return;
-    }
-    if ((state.reserve?.length ?? 0) >= 3) {
-      deps.showToast('Reserve row is full (3/3)!');
-      return;
-    }
-
-    const prev = cloneState(state);
-    const res = stashDockToReserve(state);
-    if (!res) return;
-    if (!consumeBoosterOrCoins('reserve', BOOSTER_COIN_COST.reserve)) return;
-
-    undoStack.push(prev);
-    btnUndo.classList.remove('pulse-attention');
-    state = res.nextState;
-    recordDailyQuestProgress(profile, 'useBoosters', 1);
-    deps.persistAndSyncProfile();
-    view.setState(state, true);
-    sfx.playBooster();
-    deps.showToast(`Stored ${res.stashedCount} bike(s) in Reserve row!`);
+    if (!state) return;
+    const next = executeReserveBooster(boosterCtx());
+    if (!next) return;
+    state = next;
     syncGameplayHud();
   };
 
   const handleMagnet = (): void => {
-    if (!state || state.status !== 'playing' || view.isInputLocked()) return;
-
-    const outcome = applyMagnet(state);
-    if (!outcome) return;
-    if (!consumeBoosterOrCoins('magnet', BOOSTER_COIN_COST.magnet)) return;
-
-    undoStack = [];
-    btnUndo.classList.remove('pulse-attention');
-    profile.coins += 15;
-    recordDailyQuestProgress(profile, 'useBoosters', 1);
-    recordDailyQuestProgress(profile, 'matches', 1);
-    deps.persistAndSyncProfile();
-    view.animateMagnetOutcome(outcome);
-    if (outcome.unlockedGarages && outcome.unlockedGarages.length > 0) sfx.playKeyUnlock();
-    if (outcome.revealedBikeIds && outcome.revealedBikeIds.length > 0) sfx.playTarpReveal();
-    state = outcome.nextState;
-    setStatusLine('Magnet cleared a full color triplet (+15 Coins)!', 'hint');
+    if (!state) return;
+    const res = executeMagnetBooster(boosterCtx());
+    if (!res) return;
+    if (res.clearUndo) undoStack = [];
+    state = res.nextState;
     syncGameplayHud();
     if (state.status === 'won' || state.status === 'lost') scheduleEndModal(state);
   };
@@ -525,27 +437,20 @@ export function createGameplayController(deps: GameplayControllerDeps): Gameplay
   };
 
   const handleOverlaySecondary = (): void => {
-    if (
-      state?.status === 'lost' &&
-      state.lossReason === 'dock_full' &&
-      !state.extraSlotActive &&
-      profile.coins >= EXTRA_SLOT_COIN_COST
-    ) {
-      const expanded = unlockExtraDockSlot(state);
-      if (!expanded) return;
-      profile.coins -= EXTRA_SLOT_COIN_COST;
-      deps.persistAndSyncProfile();
-      sfx.playBooster();
-      clearPendingModal();
-      state = expanded;
-      view.setState(state, true);
-      syncGameplayHud();
-      deps.showToast('Unlocked 8th Dock Slot!');
-    } else if (state?.status === 'lost' && undoStack.length > 0) {
-      handleUndo();
-    } else {
-      restartCurrentLevel();
-    }
+    const expanded = resolveOverlaySecondaryAction({
+      state,
+      undoCount: undoStack.length,
+      profile,
+      sfx,
+      view,
+      clearPendingModal,
+      persistAndSyncProfile: deps.persistAndSyncProfile,
+      syncGameplayHud,
+      showToast: deps.showToast,
+      handleUndo,
+      restartCurrentLevel,
+    });
+    if (expanded) state = expanded;
   };
 
   window.addEventListener('resize', () => {

@@ -412,3 +412,23 @@
   - `npm run test:e2e:admin`: **5/5 PASS** (`6.4 s`)
   - `npm run test:e2e`: **4/4 PASS** (`24.8 s`)
 - **Known pre-existing judgement note (not refactored in this fix commit):** `src/ui/controllers/gameplay-controller.ts` is `568` lines (above `< 500` `SHOULD` soft cap).
+
+
+## Entry 67 — Levels 26–30, Cat Ba & Phong Nha AI Vistas, PWA Service Worker, 3D Grounding & `< 500`-Line Splits (`2026-12-30`)
+- **Content & Art (`14/16` bespoke AI vistas, `30/30` levels):**
+  - Added **Levels 26–30** (`level-26.json` .. `level-30.json`: *Quy Nhon, Cat Ba, Con Dao, Phong Nha, Hanoi Encore*, mirrored & color-shifted from validated Grand Tour templates), updated `public/levels/manifest.json`, exported `public/dashboard-metrics.json` (`30/30`), and made Ops Console level counts/chapter dividers dynamic (`dashboard.html`, `src/dashboard/charts.ts`, `src/dashboard/i18n.ts`).
+  - Upgraded **Cat Ba** & **Phong Nha** to bespoke AI painterly vistas (`src/assets/bg-{catba,phongnha}{-portrait,}.webp`, `720×1280` / `1200×800`, visually verified `PASS`: zero text/watermarks/artifacts), updated `public/assets/spritesheet/asset-manifest.json` (`v2.3.0`). *Quy Nhon* & *Con Dao* returned `HTTP 503 Unavailable` (`gemini-nano-banana-3` no capacity) and were not retried in a loop.
+- **PWA & P1 Helper:**
+  - Added security-scoped Service Worker (`public/sw.js`) caching app shell/levels network-first and hashed `/assets/*` cache-first while strictly bypassing `/dashboard.html`, `/dashboard-metrics.json`, and all cross-origin APIs (Supabase/GitHub). Updated `public/manifest.webmanifest` and registered `./sw.js` in production inside `src/main.ts`.
+  - Added `scripts/upload-levels-to-supabase.mjs` (reads `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` from env) to upload all 30 level JSONs + `manifest.json` to bucket `levels` in one command.
+- **3D Grounding, Scroll-Spy & `< 500`-Line Module Splits:**
+  - Tuned `src/render/home-bike-3d.ts` (stronger contact shadows `0.54`/`0.86`/`0.94`, `baseY = 0.22/0.24`, `camY = 1.54/1.56`) + Hanoi patio backdrop position (`50% 90%` in `src/styles/home.css`) so the 3D *Metro Cub 99* clears the `Equipped` pill on all viewports and reads as grounded on the stone patio on desktop `1280×720` & `1024×600`.
+  - Improved `bindNavHighlight()` in `src/dashboard/ui-helpers.ts` (`hashchange`, `resize`, rAF throttling, `80px` bottom threshold, `42%` anchor).
+  - Split `src/dashboard/level-editor.ts` (`367`) + `level-editor-model.ts` (`162`) and `src/ui/controllers/gameplay-controller.ts` (`< 480`) + `gameplay-hud.ts` + `gameplay-boosters.ts` (`93`) strictly below the `500`-line soft cap.
+- **Verification Results:**
+  - `npm run build` (`tsc && vite build`): **PASS** (`1.49 s`, `0` errors)
+  - `npm run solve`: **30/30 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS** (L26–30: `24/27/30/33/36` `minMoves`, `5.0%/0.4%/0.4%/0.0%/0.2%` random win rates)
+  - `npm run validate:glb`: **PASS**
+  - `npm run test:unit`: **23/23 PASS** · `npm run test:backend`: **21/21 PASS**
+  - `npm run test:e2e:admin`: **5/5 PASS** · `npm run test:e2e`: **4/4 PASS**
+  - 5-viewport playtest (`1280×720`, `1024×600`, `390×844`, `844×390`, `375×667`, `/dashboard.html`): **11/11 PASS**, `0` console/page/HTTP errors; QA subagent re-verified `PASS` across `01`, `04`, `09`, `07`, and both new AI vistas.

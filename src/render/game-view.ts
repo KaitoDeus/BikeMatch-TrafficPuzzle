@@ -170,7 +170,7 @@ export class GameCanvasView {
       ? Math.max(4, this.viewH - trayH - reserveGap - reserveH - bottomPad)
       : Math.max(4, this.viewH - trayH - bottomPad);
 
-    const boardMarginTop = isCompactH ? 9 : 12;
+    const boardMarginTop = isCompactH ? 16 : 12;
     const boardToTrayGap = isCompactH ? 8 : 14;
     const availBoardH = Math.max(36, trayY - boardMarginTop - boardToTrayGap);
     const availBoardW = Math.max(120, this.viewW - (isCompactH ? 16 : 24));

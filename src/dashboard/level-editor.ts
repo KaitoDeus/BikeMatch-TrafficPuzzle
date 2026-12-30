@@ -3,7 +3,6 @@ import {
   estimateRandomWinRate,
   solveLevel,
   validateLevelSchema,
-  type SolveResult,
 } from '../core/solver.ts';
 import type {
   BikeColor,
@@ -15,160 +14,20 @@ import type {
 import { escapeHtml } from '../ui/escape-html.ts';
 import { t, type Lang } from './i18n.ts';
 import { icon } from './icons.ts';
+import {
+  DIR_GLYPH,
+  EDITOR_COLORS,
+  EDITOR_DIRS,
+  EDITOR_THEMES,
+  applyGridClick,
+  createEditorState,
+  createSampleLevel26,
+  getColorCounts,
+  type EditorTool,
+  type LevelEditorState,
+} from './level-editor-model.ts';
 
-type EditorTool = 'bike' | 'cargo' | 'obstacle' | 'garage' | 'signal' | 'erase';
-
-const COLORS: BikeColor[] = ['red', 'blue', 'green', 'yellow', 'purple', 'orange'];
-const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
-const THEMES: VietnamThemeId[] = [
-  'quynhon', 'catba', 'condao', 'phongnha', 'hanoi', 'danang', 'hue',
-  'nhatrang', 'hcmc', 'phuquoc', 'hoian', 'sapa', 'halong', 'cantho', 'dalat', 'ninhbinh',
-];
-const DIR_GLYPH: Record<Direction, string> = { up: '↑', down: '↓', left: '←', right: '→' };
-
-export interface LevelEditorSolveSummary {
-  errors: string[];
-  solve: SolveResult | null;
-  randomWinRate: number | null;
-}
-
-export interface LevelEditorState {
-  level: LevelData;
-  tool: EditorTool;
-  color: BikeColor;
-  direction: Direction;
-  keyOption: '' | KeyColor;
-  mysteryTarp: boolean;
-  signalPeriod: number;
-  selectedGarageIdx: number;
-  jsonError: string | null;
-  result: LevelEditorSolveSummary | null;
-  publishing: boolean;
-}
-
-export function createSampleLevel26(): LevelData {
-  return {
-    id: 26,
-    name: 'Level 26 · Quy Nhon',
-    city: 'Quy Nhon',
-    subtitle: 'Eo Gio Coastal Pass',
-    bgTheme: 'quynhon',
-    bgLabel: 'Eo Gio Cliffs',
-    newMechanic: 'Custom Level',
-    description: 'Clear the coastal lanes and match 3 bikes of each color.',
-    cols: 5,
-    rows: 5,
-    dockCapacity: 7,
-    obstacles: [{ x: 0, y: 0 }, { x: 4, y: 0 }],
-    signals: [],
-    garages: [],
-    bikes: [
-      { id: 'b1', color: 'red', x: 1, y: 1, length: 1, direction: 'down' },
-      { id: 'b2', color: 'blue', x: 2, y: 1, length: 1, direction: 'down' },
-      { id: 'b3', color: 'yellow', x: 3, y: 1, length: 1, direction: 'down' },
-      { id: 'b4', color: 'red', x: 1, y: 2, length: 1, direction: 'down' },
-      { id: 'b5', color: 'blue', x: 2, y: 2, length: 1, direction: 'down' },
-      { id: 'b6', color: 'yellow', x: 3, y: 2, length: 1, direction: 'down' },
-      { id: 'b7', color: 'red', x: 1, y: 3, length: 1, direction: 'down' },
-      { id: 'b8', color: 'blue', x: 2, y: 3, length: 1, direction: 'down' },
-      { id: 'b9', color: 'yellow', x: 3, y: 3, length: 1, direction: 'down' },
-    ],
-  };
-}
-
-export function createEditorState(): LevelEditorState {
-  return {
-    level: createSampleLevel26(),
-    tool: 'bike',
-    color: 'red',
-    direction: 'down',
-    keyOption: '',
-    mysteryTarp: false,
-    signalPeriod: 2,
-    selectedGarageIdx: 0,
-    jsonError: null,
-    result: null,
-    publishing: false,
-  };
-}
-
-function nextId(prefix: string, items: Array<{ id: string }>): string {
-  const used = new Set(items.map((x) => x.id));
-  let i = 1;
-  while (used.has(`${prefix}${i}`)) i += 1;
-  return `${prefix}${i}`;
-}
-
-function clearCell(level: LevelData, x: number, y: number): void {
-  level.obstacles = (level.obstacles ?? []).filter((o) => o.x !== x || o.y !== y);
-  level.signals = (level.signals ?? []).filter((s) => s.x !== x || s.y !== y);
-  level.garages = (level.garages ?? []).filter((g) => g.x !== x || g.y !== y);
-  level.bikes = level.bikes.filter((b) => !getBikeCells(b).some((c) => c.x === x && c.y === y));
-}
-
-function applyGridClick(ed: LevelEditorState, x: number, y: number): void {
-  const { level, tool } = ed;
-  ed.result = null;
-  ed.jsonError = null;
-  if (tool === 'erase') {
-    clearCell(level, x, y);
-    return;
-  }
-  if (tool === 'obstacle') {
-    clearCell(level, x, y);
-    level.obstacles = [...(level.obstacles ?? []), { x, y }];
-    return;
-  }
-  if (tool === 'signal') {
-    clearCell(level, x, y);
-    const signals = level.signals ?? [];
-    level.signals = [...signals, { id: nextId('s', signals), x, y, period: Math.max(1, ed.signalPeriod) }];
-    return;
-  }
-  if (tool === 'garage') {
-    clearCell(level, x, y);
-    const garages = level.garages ?? [];
-    level.garages = [
-      ...garages,
-      {
-        id: nextId('g', garages),
-        x,
-        y,
-        direction: ed.direction,
-        queue: [ed.color],
-        ...(ed.keyOption ? { lockedByKey: true, lockColor: ed.keyOption } : {}),
-      },
-    ];
-    ed.selectedGarageIdx = level.garages.length - 1;
-    return;
-  }
-  // Bike (1x1) or Cargo (2x1)
-  const isCargo = tool === 'cargo';
-  const isHoriz = ed.direction === 'left' || ed.direction === 'right';
-  const placeX = isCargo && isHoriz && x >= level.cols - 1 ? Math.max(0, level.cols - 2) : x;
-  const placeY = isCargo && !isHoriz && y >= level.rows - 1 ? Math.max(0, level.rows - 2) : y;
-  clearCell(level, placeX, placeY);
-  if (isCargo) clearCell(level, isHoriz ? placeX + 1 : placeX, isHoriz ? placeY : placeY + 1);
-  level.bikes.push({
-    id: nextId('b', level.bikes),
-    color: ed.color,
-    x: placeX,
-    y: placeY,
-    length: isCargo ? 2 : 1,
-    direction: ed.direction,
-    ...(ed.keyOption ? { hasKey: true, keyColor: ed.keyOption } : {}),
-    ...(ed.mysteryTarp ? { hiddenColor: true } : {}),
-  });
-}
-
-function getColorCounts(level: LevelData): Map<BikeColor, number> {
-  const counts = new Map<BikeColor, number>();
-  for (const b of level.bikes) counts.set(b.color, (counts.get(b.color) ?? 0) + 1);
-  for (const g of level.garages ?? []) {
-    for (const c of g.queue) counts.set(c, (counts.get(c) ?? 0) + 1);
-  }
-  return counts;
-}
+export { createEditorState, createSampleLevel26, type LevelEditorState };
 
 function renderResultBand(ed: LevelEditorState, lang: Lang): string {
   if (ed.jsonError) {
@@ -212,13 +71,9 @@ export function renderLevelEditor(
   const colsClass = `ed-grid-cols-${Math.min(8, Math.max(3, level.cols))}`;
 
   const cellMap = new Map<string, string>();
-  for (const o of level.obstacles ?? []) {
-    cellMap.set(`${o.x},${o.y}`, 'obs');
-  }
+  for (const o of level.obstacles ?? []) cellMap.set(`${o.x},${o.y}`, 'obs');
   const sigMap = new Map<string, number>();
-  for (const s of level.signals ?? []) {
-    sigMap.set(`${s.x},${s.y}`, s.period);
-  }
+  for (const s of level.signals ?? []) sigMap.set(`${s.x},${s.y}`, s.period);
   const garMap = new Map<string, { idx: number; dir: Direction; qLen: number; lock?: KeyColor }>();
   (level.garages ?? []).forEach((g, idx) => {
     garMap.set(`${g.x},${g.y}`, {
@@ -307,7 +162,7 @@ export function renderLevelEditor(
       <label class="ed-field"><span>${escapeHtml(t(lang, 'editorMetaLevelId'))}</span><input id="ed-id" type="number" min="1" max="999" value="${level.id}" class="mono" /></label>
       <label class="ed-field ed-field-wide"><span>${escapeHtml(t(lang, 'editorMetaName'))}</span><input id="ed-name" type="text" value="${escapeHtml(level.name)}" maxlength="80" /></label>
       <label class="ed-field"><span>${escapeHtml(t(lang, 'editorMetaCity'))}</span><input id="ed-city" type="text" value="${escapeHtml(level.city ?? '')}" maxlength="40" /></label>
-      <label class="ed-field"><span>${escapeHtml(t(lang, 'editorMetaTheme'))}</span><select id="ed-theme">${THEMES.map((th) => `<option value="${th}"${level.bgTheme === th ? ' selected' : ''}>${th}</option>`).join('')}</select></label>
+      <label class="ed-field"><span>${escapeHtml(t(lang, 'editorMetaTheme'))}</span><select id="ed-theme">${EDITOR_THEMES.map((th) => `<option value="${th}"${level.bgTheme === th ? ' selected' : ''}>${th}</option>`).join('')}</select></label>
       <label class="ed-field"><span>${escapeHtml(t(lang, 'editorMetaCols'))}</span><select id="ed-cols">${[4, 5, 6].map((n) => `<option value="${n}"${level.cols === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       <label class="ed-field"><span>${escapeHtml(t(lang, 'editorMetaRows'))}</span><select id="ed-rows">${[4, 5, 6, 7].map((n) => `<option value="${n}"${level.rows === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     </div>
@@ -319,11 +174,11 @@ export function renderLevelEditor(
         </div>
         <div class="ed-palette-row">
           <span class="ed-palette-label">${escapeHtml(t(lang, 'editorColorLabel'))}:</span>
-          ${COLORS.map((c) => `<button type="button" class="ed-swatch${ed.color === c ? ' is-active' : ''}" data-ed-color="${c}"><span class="ed-dot ed-c-${c}"></span>${escapeHtml(colorLabel(c))}</button>`).join('')}
+          ${EDITOR_COLORS.map((c) => `<button type="button" class="ed-swatch${ed.color === c ? ' is-active' : ''}" data-ed-color="${c}"><span class="ed-dot ed-c-${c}"></span>${escapeHtml(colorLabel(c))}</button>`).join('')}
         </div>
         <div class="ed-palette-row">
           <span class="ed-palette-label">${escapeHtml(t(lang, 'editorDirLabel'))}:</span>
-          ${DIRS.map((d) => `<button type="button" class="ed-swatch${ed.direction === d ? ' is-active' : ''}" data-ed-dir="${d}">${DIR_GLYPH[d]} ${escapeHtml(t(lang, `editorDir${d[0].toUpperCase()}${d.slice(1)}`))}</button>`).join('')}
+          ${EDITOR_DIRS.map((d) => `<button type="button" class="ed-swatch${ed.direction === d ? ' is-active' : ''}" data-ed-dir="${d}">${DIR_GLYPH[d]} ${escapeHtml(t(lang, `editorDir${d[0].toUpperCase()}${d.slice(1)}`))}</button>`).join('')}
           <select id="ed-key-opt" aria-label="${escapeHtml(t(lang, 'editorKeyLabel'))}">
             <option value=""${ed.keyOption === '' ? ' selected' : ''}>${escapeHtml(t(lang, 'editorKeyNone'))}</option>
             <option value="gold"${ed.keyOption === 'gold' ? ' selected' : ''}>gold</option>
@@ -436,7 +291,6 @@ export function bindLevelEditorEvents(opts: {
       onRerender();
     }),
   );
-
   container.querySelector<HTMLButtonElement>('#btn-ed-q-add')?.addEventListener('click', () => {
     const g = (ed.level.garages ?? [])[ed.selectedGarageIdx] ?? (ed.level.garages ?? [])[0];
     if (!g) return;
@@ -451,23 +305,17 @@ export function bindLevelEditorEvents(opts: {
       syncMeta();
     }),
   );
-
   container.querySelector<HTMLButtonElement>('#btn-ed-sample')?.addEventListener('click', () => {
     ed.level = createSampleLevel26();
-    ed.result = null;
-    ed.jsonError = null;
-    onRerender();
+    syncMeta();
   });
   container.querySelector<HTMLButtonElement>('#btn-ed-clear')?.addEventListener('click', () => {
     ed.level.bikes = [];
     ed.level.obstacles = [];
     ed.level.signals = [];
     ed.level.garages = [];
-    ed.result = null;
-    ed.jsonError = null;
-    onRerender();
+    syncMeta();
   });
-
   container.querySelector<HTMLTextAreaElement>('#ed-json-area')?.addEventListener('change', (e) => {
     try {
       const parsed = JSON.parse((e.target as HTMLTextAreaElement).value) as LevelData;
@@ -483,7 +331,6 @@ export function bindLevelEditorEvents(opts: {
     }
     onRerender();
   });
-
   container.querySelector<HTMLButtonElement>('#btn-ed-validate')?.addEventListener('click', () => {
     const errors = validateLevelSchema(ed.level);
     if (errors.length > 0) {
@@ -495,7 +342,6 @@ export function bindLevelEditorEvents(opts: {
     }
     onRerender();
   });
-
   container.querySelector<HTMLButtonElement>('#btn-ed-download')?.addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(ed.level, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -505,7 +351,6 @@ export function bindLevelEditorEvents(opts: {
     a.click();
     URL.revokeObjectURL(url);
   });
-
   if (canPublish) {
     container.querySelector<HTMLButtonElement>('#btn-ed-publish')?.addEventListener('click', async () => {
       if (!ed.result?.solve?.solvable || !ed.result.solve.minMoves) return;

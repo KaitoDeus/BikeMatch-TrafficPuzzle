@@ -56,7 +56,9 @@ export function bindDashboardTooltip(
 export function bindNavHighlight(): void {
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav]'));
   const activate = (key: string) => links.forEach((a) => a.classList.toggle('is-active', a.dataset.nav === key));
+  let rafPending = false;
   const syncScroll = () => {
+    rafPending = false;
     if (window.scrollY < 80) {
       activate('overview');
       return;
@@ -65,11 +67,11 @@ export function bindNavHighlight(): void {
       const el = document.getElementById(id);
       return Boolean(el && !el.classList.contains('hidden'));
     });
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40 && visibleIds.length > 0) {
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80 && visibleIds.length > 0) {
       activate(visibleIds[visibleIds.length - 1]);
       return;
     }
-    const anchorY = Math.max(140, window.innerHeight * 0.35);
+    const anchorY = Math.max(160, window.innerHeight * 0.42);
     let current = 'overview';
     for (const id of visibleIds) {
       const el = document.getElementById(id);
@@ -77,7 +79,20 @@ export function bindNavHighlight(): void {
     }
     activate(current);
   };
-  links.forEach((a) => a.addEventListener('click', () => activate(a.dataset.nav ?? 'overview')));
-  window.addEventListener('scroll', syncScroll, { passive: true });
+  const scheduleSync = () => {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(syncScroll);
+    }
+  };
+  links.forEach((a) =>
+    a.addEventListener('click', () => {
+      activate(a.dataset.nav ?? 'overview');
+      window.setTimeout(scheduleSync, 180);
+    }),
+  );
+  window.addEventListener('scroll', scheduleSync, { passive: true });
+  window.addEventListener('hashchange', scheduleSync);
+  window.addEventListener('resize', scheduleSync, { passive: true });
   syncScroll();
 }

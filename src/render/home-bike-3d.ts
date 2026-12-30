@@ -155,20 +155,20 @@ export class HomeBike3DStage {
     // Soft outdoor morning shadow catcher — synced to rootGroup.y so tires touch shadow flush
     this.shadowCatcher = new THREE.Mesh(
       new THREE.PlaneGeometry(8, 8),
-      new THREE.ShadowMaterial({ opacity: 0.42, color: 0x0b1220 })
+      new THREE.ShadowMaterial({ opacity: 0.54, color: 0x0b1220 })
     );
     this.shadowCatcher.rotation.x = -Math.PI / 2;
-    this.shadowCatcher.position.set(0, 0.22, 0);
+    this.shadowCatcher.position.set(0, 0.0, 0);
     this.shadowCatcher.receiveShadow = true;
     this.scene.add(this.shadowCatcher);
 
     // Grounded soft ambient-occlusion pool directly beneath chassis (rotates with bike)
     const chassisShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.15, 2.38),
+      new THREE.PlaneGeometry(1.22, 2.48),
       new THREE.MeshBasicMaterial({
         map: this.textures.chassisAo,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.86,
         depthWrite: false,
       })
     );
@@ -179,11 +179,11 @@ export class HomeBike3DStage {
     // Crisp dual-tire contact AO ellipses grounding both tires flush onto the terrace pavers
     for (const tz of [0.84, -0.78]) {
       const tireShadow = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.46, 0.64),
+        new THREE.PlaneGeometry(0.5, 0.68),
         new THREE.MeshBasicMaterial({
           map: this.textures.tireAo,
           transparent: true,
-          opacity: 0.84,
+          opacity: 0.94,
           depthWrite: false,
         })
       );
@@ -452,17 +452,17 @@ export class HomeBike3DStage {
     const h = Math.max(220, Math.floor(rect?.height ?? 640));
     const aspect = w / h;
     this.camera.aspect = aspect;
-    // Frame the bike with headroom below Streak Race banner AND clearance above Equipped + Daily dock
+    // Frame the bike clearly above the Equipped + Daily dock with crisp contact shadow on the terrace
     const camZ = aspect < 0.56 ? 6.65 : aspect < 0.68 ? 6.55 : 6.4;
-    const camY = aspect < 0.56 ? 1.56 : 1.58;
+    const camY = aspect < 0.56 ? 1.54 : 1.56;
     this.camera.position.set(0, camY, camZ);
     this.camera.lookAt(0, 0.36, 0);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
 
-    // Seat tires squarely in the open center band with visible contact AO shadow
-    const s = aspect < 0.56 ? 0.55 : aspect < 0.68 ? 0.56 : 0.55;
-    const baseY = aspect < 0.56 ? 0.20 : 0.22;
+    // Seat tires squarely in the open center band with strong dual-tire contact AO shadow
+    const s = aspect < 0.56 ? 0.54 : aspect < 0.68 ? 0.55 : 0.54;
+    const baseY = aspect < 0.56 ? 0.22 : 0.24;
     this.rootGroup.scale.setScalar(s);
     this.rootGroup.position.y = baseY;
     this.shadowCatcher.position.y = baseY;
