@@ -124,12 +124,12 @@ export class HomeBike3DStage {
     const hemi = new THREE.HemisphereLight(0xdbeafe, 0x9ca3af, 0.95);
     this.scene.add(hemi);
 
-    // Warm morning key sunlight matching upper-right backdrop sky
+    // Warm morning key sunlight slightly higher & front-overhead so tire shadow blends softly instead of throwing a sharp sideways blade
     const sun = new THREE.DirectionalLight(0xfff5db, 2.85);
-    sun.position.set(2.8, 7.6, 3.8);
+    sun.position.set(1.8, 9.2, 4.4);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.radius = 3.2;
+    sun.shadow.radius = 5.5;
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 18;
     sun.shadow.camera.left = -2.2;
@@ -155,7 +155,7 @@ export class HomeBike3DStage {
     // Soft outdoor morning shadow catcher — synced to rootGroup.y so tires touch shadow flush
     this.shadowCatcher = new THREE.Mesh(
       new THREE.PlaneGeometry(8, 8),
-      new THREE.ShadowMaterial({ opacity: 0.54, color: 0x0b1220 })
+      new THREE.ShadowMaterial({ opacity: 0.34, color: 0x0b1220 })
     );
     this.shadowCatcher.rotation.x = -Math.PI / 2;
     this.shadowCatcher.position.set(0, 0.0, 0);
@@ -168,7 +168,7 @@ export class HomeBike3DStage {
       new THREE.MeshBasicMaterial({
         map: this.textures.chassisAo,
         transparent: true,
-        opacity: 0.86,
+        opacity: 0.80,
         depthWrite: false,
       })
     );
@@ -183,7 +183,7 @@ export class HomeBike3DStage {
         new THREE.MeshBasicMaterial({
           map: this.textures.tireAo,
           transparent: true,
-          opacity: 0.94,
+          opacity: 0.90,
           depthWrite: false,
         })
       );

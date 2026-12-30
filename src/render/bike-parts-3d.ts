@@ -272,15 +272,25 @@ export function makeEngineAndStand(yCenter: number, zCenter: number, mats: BikeM
   return g;
 }
 
+export function makeStrut(
+  p1: THREE.Vector3,
+  p2: THREE.Vector3,
+  radius: number,
+  mat: THREE.Material,
+  segs = 10
+): THREE.Mesh {
+  const len = p1.distanceTo(p2);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, segs), mat);
+  mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+  mesh.castShadow = true;
+  return mesh;
+}
+
 export function makeSideStand(yAttach: number, zAttach: number, mats: BikeModelMaterials): THREE.Mesh {
   const pTop = new THREE.Vector3(-0.15, yAttach, zAttach);
   const pBot = new THREE.Vector3(-0.28, 0.006, zAttach - 0.06);
-  const len = pTop.distanceTo(pBot);
-  const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.01, len, 8), mats.gunmetalMat);
-  stand.position.copy(pTop).add(pBot).multiplyScalar(0.5);
-  stand.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pBot.clone().sub(pTop).normalize());
-  stand.castShadow = true;
-  return stand;
+  return makeStrut(pTop, pBot, 0.014, mats.gunmetalMat, 8);
 }
 
 export function makeRoundHeadlight(y: number, z: number, radius: number, mats: BikeModelMaterials): THREE.Group {

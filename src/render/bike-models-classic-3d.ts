@@ -164,6 +164,19 @@ export function buildClassicModels(mats: BikeModelMaterials): {
   abGrab.rotation.z = Math.PI * 0.92;
   abGrab.position.set(0, 0.89, -0.88);
   airBlade.add(abGrab);
+  // Widened painted neck shroud filling recess behind windscreen
+  airBlade.add(
+    makeLoftedShell(
+      [
+        { z: 0.36, yBot: 0.90, yTop: 1.12, halfW: 0.145, exp: 2.3 },
+        { z: 0.48, yBot: 0.90, yTop: 1.14, halfW: 0.165, exp: 2.3 },
+        { z: 0.57, yBot: 0.92, yTop: 1.10, halfW: 0.135, exp: 2.2 },
+      ],
+      mats.paintMat,
+      12,
+      18
+    )
+  );
   airBlade.add(
     makeLoftedShell(
       [
@@ -177,14 +190,18 @@ export function buildClassicModels(mats: BikeModelMaterials): {
     )
   );
   const abWind = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.22, 0.34, 22, 1, true, -Math.PI * 0.35, Math.PI * 0.7),
+    new THREE.CylinderGeometry(0.11, 0.205, 0.28, 22, 1, true, -Math.PI * 0.34, Math.PI * 0.68),
     mats.glassDarkMat
   );
-  abWind.position.set(0, 1.32, 0.58);
-  abWind.rotation.x = -0.58;
+  abWind.position.set(0, 1.29, 0.56);
+  abWind.rotation.x = -0.78;
   abWind.material.side = THREE.DoubleSide;
   airBlade.add(abWind);
-  addAngularTwinLeds(airBlade, 0.81, 0.82, 0.11, mats, 0.22);
+  addAngularTwinLeds(airBlade, 0.80, 0.835, 0.115, mats, 0.28);
+  const abGrille = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.026, 0.024), mats.matteBlackMat);
+  abGrille.position.set(0, 0.875, 0.828);
+  abGrille.rotation.x = 0.22;
+  airBlade.add(abGrille);
   const abTail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.068, 0.06), mats.taillightMat);
   abTail.position.set(0, 0.79, -0.95);
   airBlade.add(abTail);
@@ -225,11 +242,12 @@ export function buildClassicModels(mats: BikeModelMaterials): {
     makeLoftedShell(
       [
         { z: 0.24, yBot: 0.48, yTop: 0.64, halfW: 0.135, exp: 2.2 },
-        { z: 0.35, yBot: 0.50, yTop: 0.88, halfW: 0.205, exp: 2.35, waist: -0.14 },
-        { z: 0.46, yBot: 0.58, yTop: 1.00, halfW: 0.195, exp: 2.4 },
-        { z: 0.56, yBot: 0.76, yTop: 0.96, halfW: 0.11, exp: 2.2 },
+        { z: 0.35, yBot: 0.50, yTop: 0.88, halfW: 0.20, exp: 2.2, waist: -0.14 },
+        { z: 0.46, yBot: 0.58, yTop: 1.00, halfW: 0.188, exp: 2.15 },
+        { z: 0.53, yBot: 0.68, yTop: 0.98, halfW: 0.145, exp: 2.1 },
+        { z: 0.57, yBot: 0.78, yTop: 0.95, halfW: 0.105, exp: 2.1 },
       ],
-      mats.creamMat, 22, 24
+      mats.creamMat, 24, 24
     )
   );
   const crest = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.24, 0.04), mats.paintMat);
@@ -284,34 +302,69 @@ export function buildClassicModels(mats: BikeModelMaterials): {
   );
   dream.add(makeSideStand(0.32, -0.06, mats));
 
-  // 3. RED: Exciter 155 (Aggressive Sport Underbone)
+  // 3. RED: Exciter 155 (Aggressive Sport Underbone — lowered cowl, solid neck & swept legshield fairings)
   const exciter = new THREE.Group();
   exciter.add(makeDetailedWheel({ zPos: 0.86, outerR: 0.35, width: 0.135, style: 'cast5', hasDisc: true, rimAccent: true }, mats));
   exciter.add(makeDetailedWheel({ zPos: -0.80, outerR: 0.35, width: 0.175, style: 'cast5', hasDisc: true, rimAccent: true }, mats));
   exciter.add(makeFrontFender(0.86, 0.35, 0.15, mats.paintMat));
-  exciter.add(makeCockpit(0.86, 0.35, 1.28, 0.44, 0.9, mats));
+  exciter.add(makeCockpit(0.86, 0.35, 1.15, 0.44, 0.9, mats));
   exciter.add(
     makeLoftedShell(
       [
         { z: -1.08, yBot: 0.86, yTop: 0.99, halfW: 0.08, exp: 2.6 },
         { z: -0.72, yBot: 0.68, yTop: 0.94, halfW: 0.165, exp: 2.5, waist: -0.16 },
         { z: -0.32, yBot: 0.56, yTop: 0.84, halfW: 0.16, exp: 2.4 },
-        { z: 0.04, yBot: 0.56, yTop: 0.78, halfW: 0.125, exp: 2.4 },
-        { z: 0.38, yBot: 0.58, yTop: 0.96, halfW: 0.195, exp: 2.6, waist: -0.15 },
-        { z: 0.70, yBot: 0.70, yTop: 0.96, halfW: 0.165, exp: 2.7 },
-        { z: 0.86, yBot: 0.80, yTop: 0.89, halfW: 0.065, exp: 2.3 },
+        { z: 0.06, yBot: 0.44, yTop: 0.78, halfW: 0.155, exp: 2.4 },
+        { z: 0.36, yBot: 0.46, yTop: 0.98, halfW: 0.215, exp: 2.6, waist: -0.16 },
+        { z: 0.60, yBot: 0.56, yTop: 0.99, halfW: 0.20, exp: 2.8, waist: -0.12 },
+        { z: 0.80, yBot: 0.68, yTop: 0.90, halfW: 0.13, exp: 3.0 },
+        { z: 0.92, yBot: 0.75, yTop: 0.83, halfW: 0.056, exp: 3.0 },
       ],
-      mats.paintMat, 34, 26
+      mats.paintMat, 36, 28
+    )
+  );
+  // Solid sculpted neck/triple-clamp shroud bridging front apron cleanly into lowered handlebar mask
+  exciter.add(
+    makeLoftedShell(
+      [
+        { z: 0.34, yBot: 0.84, yTop: 1.09, halfW: 0.135, exp: 2.5 },
+        { z: 0.46, yBot: 0.82, yTop: 1.11, halfW: 0.155, exp: 2.6 },
+        { z: 0.58, yBot: 0.86, yTop: 1.08, halfW: 0.122, exp: 2.5 },
+      ],
+      mats.paintMat, 14, 20
+    )
+  );
+  // Dark inner-shield backing & lower belly pan closing the hollow gap behind the front wheel
+  exciter.add(
+    makeLoftedShell(
+      [
+        { z: 0.20, yBot: 0.40, yTop: 0.64, halfW: 0.14, exp: 2.5 },
+        { z: 0.40, yBot: 0.48, yTop: 1.02, halfW: 0.145, exp: 2.6 },
+        { z: 0.54, yBot: 0.56, yTop: 0.98, halfW: 0.125, exp: 2.5 },
+      ],
+      mats.matteBlackMat, 14, 18
+    )
+  );
+  exciter.add(
+    makeLoftedShell(
+      [
+        { z: -0.22, yBot: 0.34, yTop: 0.48, halfW: 0.13, exp: 2.6 },
+        { z: 0.16, yBot: 0.33, yTop: 0.48, halfW: 0.165, exp: 2.6 },
+        { z: 0.48, yBot: 0.39, yTop: 0.56, halfW: 0.15, exp: 2.6 },
+      ],
+      mats.gunmetalMat, 14, 18
     )
   );
   for (const side of [-1, 1]) {
-    const scoop = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.32), mats.carbonMat);
-    scoop.position.set(side * 0.185, 0.76, 0.36);
+    const scoop = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.15, 0.34), mats.carbonMat);
+    scoop.position.set(side * 0.205, 0.72, 0.38);
     scoop.rotation.x = -0.34;
-    scoop.rotation.y = side * -0.18;
+    scoop.rotation.y = side * -0.14;
     exciter.add(scoop);
   }
-  exciter.add(makeEngineAndStand(0.45, 0.02, mats));
+  const exEngine = makeEngineAndStand(0.45, 0.02, mats);
+  exEngine.scale.set(1.06, 1.08, 1.06);
+  exciter.add(exEngine);
   exciter.add(makeCoilRearShock(new THREE.Vector3(0, 0.68, -0.38), new THREE.Vector3(0, 0.38, -0.58), mats.trellisRedMat, mats));
   const exSwing = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.56), mats.gunmetalMat);
   exSwing.position.set(0, 0.35, -0.52);
@@ -329,16 +382,16 @@ export function buildClassicModels(mats: BikeModelMaterials): {
   exciter.add(
     makeLoftedShell(
       [
-        { z: 0.36, yBot: 1.15, yTop: 1.31, halfW: 0.125, exp: 2.8 },
-        { z: 0.50, yBot: 1.14, yTop: 1.32, halfW: 0.148, exp: 3.0 },
-        { z: 0.61, yBot: 1.18, yTop: 1.28, halfW: 0.105, exp: 2.7 },
+        { z: 0.36, yBot: 1.02, yTop: 1.19, halfW: 0.125, exp: 2.8 },
+        { z: 0.50, yBot: 1.01, yTop: 1.21, halfW: 0.152, exp: 3.0 },
+        { z: 0.61, yBot: 1.05, yTop: 1.17, halfW: 0.108, exp: 2.7 },
       ],
       mats.paintMat, 14, 18
     )
   );
-  addAngularTwinLeds(exciter, 0.86, 0.78, 0.095, mats, 0.30);
-  const exHead = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.075, 0.04), mats.headlightLedMat);
-  exHead.position.set(0, 1.24, 0.61);
+  addAngularTwinLeds(exciter, 0.79, 0.835, 0.095, mats, 0.34);
+  const exHead = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.068, 0.04), mats.headlightLedMat);
+  exHead.position.set(0, 1.12, 0.61);
   exciter.add(exHead);
   exciter.add(makeTailPlate(-1.02, 0.86, mats));
   exciter.add(

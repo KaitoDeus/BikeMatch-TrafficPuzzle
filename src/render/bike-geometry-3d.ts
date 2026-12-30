@@ -14,6 +14,7 @@ export {
   makeEngineAndStand,
   makeRoundHeadlight,
   makeSideStand,
+  makeStrut,
   makeSweptExhaust,
   makeTailPlate,
 } from './bike-parts-3d.ts';

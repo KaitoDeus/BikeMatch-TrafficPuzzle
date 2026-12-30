@@ -438,3 +438,23 @@
 - Bumped `package.json` to `0.6.0`, injected `__APP_VERSION__` and `__GIT_SHA__` via `vite.config.ts` (`define`) + `src/vite-env.d.ts`, and rendered the running version/SHA inside both Game Settings (`#app-version-label`) and Ops Console footer (`#dash-version-badge`).
 - Created `CHANGELOG.md` documenting verified milestone history `v0.1.0`..`v0.6.0`, linked from `README.md`, and codified §4 SemVer release tagging inside `.agents/rules/workflow-and-git.md`.
 - Tagged 6 annotated Git releases on real milestone commits (`v0.1.0` `fdf214f`, `v0.2.0` `472d32c`, `v0.3.0` `1bdd7a8`, `v0.4.0` `154a17f`, `v0.5.0` `6fa12d3`, `v0.6.0` on release commit) and pushed `origin main --tags`.
+
+## Entry 69 — Full 6-Bike 3D Geometry Audit & Fixes (`2026-12-30`)
+- **Trigger:** User reported geometry defects on the purple **Bella Cargo** (`vespa`) 3D showroom scooter (floating headlight/headset, floating front seat edge, detached exhaust, flimsy cargo rack & flat CVT block). Rebuilt *Bella Cargo* and ran a full 2-round pixel-level visual QA audit across all 6 showroom motorcycles (plus left-side profile and true rear-3/4 views of *Bella Cargo*).
+- **Shared Helpers (`src/render/bike-parts-3d.ts`, `src/render/bike-geometry-3d.ts`):**
+  - Added and re-exported `makeStrut(p1, p2, radius, mat, segs)` for exact endpoint-anchored tubular frame/rack/bracket struts, and slightly thickened `makeSideStand` (`0.014` radius).
+- **Sport Lineup (`src/render/bike-models-sport-3d.ts` — `395` lines):**
+  - **Bella Cargo (`purple` / `vespa`):** Added flared sculpted purple steering column neck + subtle chrome trim ring (removed sky gap and lollipop pinch), extended rear body tub forward beneath a matte-black seat pan and lowered flush brown saddle, replaced the flat rectangular CVT brick with a rounded tapered `makeLoftedShell` CVT housing + brushed-alu clutch/variator caps + twin rear shocks + tucked exhaust header, lowered the cargo rack snugly over the tail with **4 anchored tubular chrome struts**, side grab-rails, lower chrome band, side + rear clasps, and rear reflector bar, and aligned the front horncast/trailing-link fork.
+  - **Apex ZX-10 (`green` / `ninja`):** Replaced the protruding flat black fairing box with flush angled metallic side-gill intake louvers + accent strake, replaced the UV-aliased `carbonMat` belly cylinder with a smooth satin `gunmetalMat` belly chin pan, sharpened the nose fairing + recessed ram-air intake, raked the windscreen (`-0.84`), and pulled twin LED headlights forward (`z=0.915`).
+  - **Torino Cafe (`orange` / `cafe`):** Replaced the single curved U-loop with straight triangulated tubular red trellis frame struts via `makeStrut`, scaled up the engine bay (`1.12/1.16/1.12`), and added a solid steering head tube + twin headlight bracket stays.
+- **Classic Lineup (`src/render/bike-models-classic-3d.ts` — `406` lines):**
+  - **Veloce 155 (`red` / `exciter` — `CRITICAL` round-1 finding):** Lowered the floating handlebar/DRL mask (`barY=1.28 -> 1.15`, `yBot=1.14 -> 1.01`) onto a solid sculpted red neck shroud (eliminating the exposed white fork rods over open water), added swept front legshield side fairings + dark inner-shield backing + gunmetal belly pan closing the hollow gap behind the front wheel, sharpened the nose V-beak, and tucked twin LED headlights (`y=0.79, z=0.835`).
+  - **Aero Glide 160 (`yellow`):** Widened the painted neck shroud behind the windscreen, replaced the flat upright visor with a raked tapered curved sport visor (`-0.78`), added a crisp center nose intake grille, and pulled twin LEDs forward (`z=0.835`).
+  - **Metro Cub 99 (`blue`):** Softened the white front legshield upper curve with an extra loft station (`z=0.53`).
+- **Global Shadow Polish (`src/render/home-bike-3d.ts`):**
+  - Raised and shifted key sun light (`(1.8, 9.2, 4.4)`), widened `shadow.radius` (`3.2 -> 5.5`), and softened `ShadowMaterial` opacity (`0.54 -> 0.34`, `chassisAo 0.80`, `tireAo 0.90`) to eliminate the harsh dark sideways front-tire shadow blade on pale terrace stone while keeping tires firmly grounded.
+- **Verification Results:**
+  - `npm run build` (`tsc && vite build`): **PASS** (`1.68 s`, `0` errors)
+  - `npm run solve`: **30/30 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
+  - `npm run test:e2e`: **4/4 PASS** (`30.2 s`)
+  - Round 2 visual QA across all **8 showroom views** (`bike-1-bella-cargo`, `bike-bella-left-side`, `bike-bella-rear-3q`, `bike-2-torino-cafe`, `bike-3-metro-cub-99`, `bike-4-veloce-155`, `bike-5-apex-zx-10`, `bike-6-aero-glide-160`): **8/8 PASS** (`0` `CRITICAL`, `HIGH`, or `MEDIUM` defects remaining).
