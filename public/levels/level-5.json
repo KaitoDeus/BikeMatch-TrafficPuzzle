@@ -11,12 +11,30 @@
   "rows": 6,
   "dockCapacity": 7,
   "obstacles": [
-    { "x": 0, "y": 0 },
-    { "x": 2, "y": 0 },
-    { "x": 4, "y": 0 },
-    { "x": 2, "y": 2 },
-    { "x": 0, "y": 3 },
-    { "x": 4, "y": 3 }
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 0
+    },
+    {
+      "x": 4,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 4,
+      "y": 3
+    }
   ],
   "garages": [
     {
@@ -24,7 +42,11 @@
       "x": 1,
       "y": 0,
       "direction": "down",
-      "queue": ["orange", "orange", "red"]
+      "queue": [
+        "orange",
+        "orange",
+        "red"
+      ]
     },
     {
       "id": "g2",
@@ -32,26 +54,151 @@
       "y": 0,
       "direction": "down",
       "lockedByKey": true,
-      "queue": ["red", "red", "green", "green"]
+      "queue": [
+        "red",
+        "red",
+        "green",
+        "green"
+      ]
     }
   ],
   "bikes": [
-    { "id": "b1", "color": "red", "x": 0, "y": 1, "length": 1, "direction": "down" },
-    { "id": "b2", "color": "yellow", "x": 1, "y": 1, "length": 1, "direction": "down" },
-    { "id": "b3", "color": "purple", "x": 2, "y": 1, "length": 1, "direction": "down" },
-    { "id": "b4", "color": "blue", "x": 3, "y": 1, "length": 1, "direction": "down", "hasKey": true },
-    { "id": "b5", "color": "green", "x": 4, "y": 1, "length": 1, "direction": "down" },
-    { "id": "b6", "color": "orange", "x": 0, "y": 2, "length": 1, "direction": "down" },
-    { "id": "b7", "color": "green", "x": 1, "y": 2, "length": 1, "direction": "down" },
-    { "id": "b8", "color": "red", "x": 3, "y": 2, "length": 1, "direction": "down" },
-    { "id": "b9", "color": "purple", "x": 4, "y": 2, "length": 1, "direction": "down" },
-    { "id": "b10", "color": "yellow", "x": 1, "y": 3, "length": 1, "direction": "down" },
-    { "id": "b11", "color": "blue", "x": 2, "y": 3, "length": 1, "direction": "down" },
-    { "id": "b12", "color": "purple", "x": 3, "y": 3, "length": 1, "direction": "down" },
-    { "id": "b13", "color": "red", "x": 0, "y": 4, "length": 1, "direction": "down" },
-    { "id": "b14", "color": "blue", "x": 1, "y": 4, "length": 1, "direction": "down" },
-    { "id": "b15", "color": "green", "x": 2, "y": 4, "length": 1, "direction": "down" },
-    { "id": "b16", "color": "yellow", "x": 3, "y": 4, "length": 1, "direction": "down" },
-    { "id": "b17", "color": "green", "x": 4, "y": 4, "length": 1, "direction": "down" }
+    {
+      "id": "b1",
+      "color": "red",
+      "x": 0,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b2",
+      "color": "yellow",
+      "x": 1,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b3",
+      "color": "purple",
+      "x": 2,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b4",
+      "color": "blue",
+      "x": 3,
+      "y": 1,
+      "length": 1,
+      "direction": "down",
+      "hasKey": true
+    },
+    {
+      "id": "b5",
+      "color": "green",
+      "x": 4,
+      "y": 1,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b6",
+      "color": "orange",
+      "x": 0,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b7",
+      "color": "green",
+      "x": 1,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b8",
+      "color": "red",
+      "x": 3,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b9",
+      "color": "purple",
+      "x": 4,
+      "y": 2,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b10",
+      "color": "yellow",
+      "x": 1,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b11",
+      "color": "blue",
+      "x": 2,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b12",
+      "color": "purple",
+      "x": 3,
+      "y": 3,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b13",
+      "color": "red",
+      "x": 0,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b14",
+      "color": "blue",
+      "x": 1,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b15",
+      "color": "green",
+      "x": 2,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b16",
+      "color": "yellow",
+      "x": 3,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    },
+    {
+      "id": "b17",
+      "color": "green",
+      "x": 4,
+      "y": 4,
+      "length": 1,
+      "direction": "down"
+    }
   ]
 }
