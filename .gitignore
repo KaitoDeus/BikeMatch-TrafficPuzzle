@@ -46,3 +46,13 @@ desktop.ini
 # Project private documents excluded from GitHub
 *.pdf
 NOTES.md
+
+# Mobile binaries, local SDK paths & signing keys (never commit)
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+android/local.properties
+ios/App/Pods/
+dist-mobile/

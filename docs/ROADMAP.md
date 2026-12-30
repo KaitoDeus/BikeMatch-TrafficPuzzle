@@ -27,7 +27,11 @@
 - [ ] **Bespoke AI Regeneration for 2 Remaining Derived Backdrops (Blocked `HTTP 503`):** *Cat Ba* and *Phong Nha* were upgraded to bespoke AI vistas on `2026-12-30` (`14/16` bespoke); *Quy Nhon* and *Con Dao* still returned `HTTP 503 Unavailable` (`gemini-nano-banana-3` no capacity) so their distinct painterly graded variants stay active until capacity recovers.
 - [ ] **Optional Custom `.glb` Showroom Motorcycles:** Drop artist-authored or CC0 Meshopt + WebP (≤1024px) `.glb` bikes into `public/assets/models/` and register them in `manifest.json` (`npm run validate:glb` ready; see `public/assets/models/README.md`).
 
-### Priority 3 — Native Mobile Packaging, Monetization & Launch Readiness
-- [ ] **Capacitor Android & iOS Builds:** Initialize native `android/` and `ios/` projects (`npx cap add android`, `npx cap add ios`), configure app icons/splash screens, OAuth deep-link redirects, native local notifications for 30-minute heart regen, and CI signing/artifact workflows.
+### Completed in `v1.0.0` — Mobile Packaging & Store Compliance (`2026-12-30`)
+- [x] **Capacitor Android & iOS Projects:** Scaffolded `android/` (`compileSdk 34`, `versionName "1.0.0"`, `allowBackup="false"`, `POST_NOTIFICATIONS`, deep-link `com.bikematch.trafficpuzzle://auth`, verified local Debug APK `11.48 MB`) and `ios/` (`MARKETING_VERSION = 1.0.0`, `CFBundleURLTypes`, `ITSAppUsesNonExemptEncryption = false`) with `@capacitor/local-notifications@6.1.3`.
+- [x] **Mobile Icons, Store Pages & Cloud CI:** Generated PWA/Android/iOS icons via `scripts/generate-mobile-icons.mjs` (including `ic_stat_bike.png` and `1024×1024` AppIcon), added static `public/privacy.html` & `public/terms.html`, `.github/workflows/mobile-build.yml`, and `docs/MOBILE_RELEASE.md`.
+- [x] **Codebase Modularity (`v0.6.1`):** All non-`main.ts` modules in `src/` strictly `<= 500` lines (`main.ts` `534` lines); all 6 sculpted 3D bikes verified **8/8 PASS**.
+
+### Future Optional Extensions (Post-`v1.0.0`)
 - [ ] **Production Ad & Billing SDKs:** Replace the simulated 1.7s web Rewarded Ad modal (`src/services/monetization.ts`) with `@capacitor-community/admob`, and integrate `@revenuecat/purchases-capacitor` (or native Google Play Billing / Apple StoreKit 2) and Stripe Checkout for Web.
-- [ ] **Store Compliance & Observability:** Add Privacy Policy & Terms of Service pages, GDPR/ATT consent prompt, and crash reporting (e.g., Sentry).
+- [ ] **Signed Store Submissions & Crash Reporting:** Sign `.aab` / `.ipa` with private developer certificates, add GDPR/ATT consent prompt, and integrate Sentry.

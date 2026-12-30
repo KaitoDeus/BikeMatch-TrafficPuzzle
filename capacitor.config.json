@@ -2,14 +2,13 @@
   "appId": "com.bikematch.trafficpuzzle",
   "appName": "Bike Match Traffic Puzzle",
   "webDir": "dist",
-  "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https"
   },
   "plugins": {
     "LocalNotifications": {
       "smallIcon": "ic_stat_bike",
-      "iconColor": "#29adea"
+      "iconColor": "#1d4ed8"
     }
   }
 }

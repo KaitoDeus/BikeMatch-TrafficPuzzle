@@ -478,3 +478,20 @@
   - `npm run test:unit`: **23/23 PASS** · `npm run test:backend`: **21/21 PASS**
   - `npm run solve`: **30/30 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
   - `npm run test:e2e`: **4/4 PASS** (`29.6 s`)
+
+## Entry 71 — Capacitor v6 Mobile Packaging (`android/` + `ios/`) & `v1.0.0` Final Release (`2026-12-30`)
+- **Capacitor v6 Integration (`com.bikematch.trafficpuzzle`):**
+  - Installed `@capacitor/core@6`, `@capacitor/android@6`, `@capacitor/ios@6`, `@capacitor/local-notifications@6.1.3`, and `@capacitor/cli@6` (matched cleanly to local Temurin JDK 17 and Android SDK `android-34` / `build-tools 34.0.0`).
+  - Scaffolded native `android/` (`versionName "1.0.0"`, `allowBackup="false"`, `POST_NOTIFICATIONS`, deep-link `com.bikematch.trafficpuzzle://auth`, `#0F172A` adaptive icon background) and `ios/` (`MARKETING_VERSION = 1.0.0`, `CFBundleURLTypes`, `ITSAppUsesNonExemptEncryption = false`).
+  - Added npm scripts `cap:sync`, `cap:android`, `cap:ios` and ignored binaries/keystores/`android/local.properties`/`dist-mobile/` in `.gitignore`.
+- **Icons, Store Compliance & Cloud CI:**
+  - Created `scripts/generate-mobile-icons.mjs` to rasterize `public/favicon.svg` into PWA PNG icons (`192×192`, `512×512`, `180×180` Apple touch icon), Android launcher/round/foreground icons (`mdpi`..`xxxhdpi`), monochrome `ic_stat_bike.png`, and iOS `1024×1024` opaque App Store icon; linked `apple-touch-icon.png` in `index.html` and PNG icons in `public/manifest.webmanifest`.
+  - Added `public/privacy.html`, `public/terms.html`, `.github/workflows/mobile-build.yml` (cloud Android Debug APK + unsigned iOS Simulator archive), and `docs/MOBILE_RELEASE.md`.
+- **Project Wrap-Up (`v1.0.0`):**
+  - Bumped `package.json` to `1.0.0`, synced `CHANGELOG.md`, `README.md`, `docs/ROADMAP.md`, and `.agents/memory/MEMORY.md`, tagged `v1.0.0`, and pushed `origin main --tags`.
+- **Verification Results:**
+  - `npm run build`: **PASS** (`1.46 s`, `0` errors) · `npm run cap:sync`: **PASS** (`0.369 s`)
+  - `android\gradlew.bat assembleDebug --no-daemon`: **BUILD SUCCESSFUL** (`dist-mobile/BikeMatch-TrafficPuzzle-v1.0.0-debug.apk`, **`11.48 MB`**, SHA-256 `9A217E4C9CBB60F604334F8AB432F5620736B312411DE40575C4FB968D1D7CD4`)
+  - `npm run test:unit`: **23/23 PASS** · `npm run test:backend`: **21/21 PASS** · `npm run validate:glb`: **PASS**
+  - `npm run solve`: **30/30 `SOLVABLE`**, Undo `1,000` + Booster `300` **PASS**
+  - `npm run test:e2e`: **4/4 PASS** (`28.2 s`)

@@ -4,6 +4,22 @@ All notable releases of **Bike Match – Traffic Puzzle** follow [Semantic Versi
 
 ---
 
+## [v1.0.0] — 2026-12-30 (Final Release & Mobile Packaging)
+### Added
+- **Capacitor v6 Mobile Packaging (`com.bikematch.trafficpuzzle`)**:
+  - Installed `@capacitor/core@6`, `@capacitor/android@6`, `@capacitor/ios@6`, `@capacitor/local-notifications@6`, and `@capacitor/cli@6`.
+  - Scaffolded native **`android/`** (Java 17 / `compileSdk 34`, `versionName "1.0.0"`, `allowBackup="false"`, `POST_NOTIFICATIONS`, deep-link `com.bikematch.trafficpuzzle://auth`, midnight-slate `#0F172A` adaptive icon background) and **`ios/`** (`MARKETING_VERSION = 1.0.0`, `CFBundleURLTypes` deep-link, `ITSAppUsesNonExemptEncryption = false`).
+  - Added npm scripts `cap:sync`, `cap:android`, and `cap:ios`.
+  - Generated full mobile icon set via `scripts/generate-mobile-icons.mjs` (PWA `192×192`, `512×512`, `180×180` Apple touch icon, Android `mdpi`..`xxxhdpi` launcher/round/foreground icons, monochrome `ic_stat_bike.png`, and iOS `1024×1024` opaque App Store icon).
+  - Verified local Android Debug APK compilation: `dist-mobile/BikeMatch-TrafficPuzzle-v1.0.0-debug.apk` (`11.48 MB`, gitignored).
+- **Store Compliance & Cloud Mobile CI**:
+  - Added static `public/privacy.html` and `public/terms.html` pages.
+  - Added `.github/workflows/mobile-build.yml` (cloud Android Debug APK on `ubuntu-latest` + unsigned iOS Simulator archive on `macos-latest` triggered by `v*` tags or manual dispatch) and `docs/MOBILE_RELEASE.md`.
+- **Final Release Verification (`v1.0.0`)**:
+  - `npm run build` (`1.46s`), `npm run solve` (`30/30 SOLVABLE`, Undo `1,000` + Booster `300`), `npm run test:unit` (`23/23`), `npm run test:backend` (`21/21`), `npm run validate:glb` (`PASS`), `npm run test:e2e` (`4/4`), `gradlew.bat assembleDebug` (`BUILD SUCCESSFUL`).
+
+---
+
 ## [v0.6.1] — 2026-12-30
 ### Fixed
 - **Full 6-Bike 3D Geometry Audit & Shadow Polish (`713cee2`)**:

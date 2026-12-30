@@ -29,17 +29,14 @@
   - `src/render/home-bike-3d.ts` dynamically imported (`index-*.js`: `177.38 kB` / `53.44 kB` gz; `three-*.js`: `600.51 kB` lazy chunk).
 - **Live Supabase (`llzkusczctwnraxnjiej`):** Migrations `001..005` applied live (**12/12 RLS**, `security_invoker` view, public `levels` bucket, `verify-win` v5 & `verify-receipt` v4 `ACTIVE`).
 
-## 3. Latest Verified Metrics (`2026-12-29`)
-- `npm run solve`: **25/25 `SOLVABLE`**, Undo immutability (1,000 moves) & Booster color-triplet invariant (300 states): **`PASS`**.
-- `npm run test:unit`: **`20/20 PASS`** (`6` files, incl. `levels-io`, `escape-html`, `daily-challenge`).
-- `npm run test:backend`: **`13/13 PASS`** (`001..005`, hardened Edge Functions).
-- `npm run test:e2e`: **`4/4 PASS`** (full main flow + Daily Challenge + Zero-heart Shop redirect + `390×844` mobile HUD).
-- `npm run build`: **`PASS` (`1.21s`)**.
+## 3. Latest Verified Metrics (`v1.0.0` · `2026-12-30`)
+- `npm run solve`: **30/30 `SOLVABLE`**, Undo immutability (1,000 moves) & Booster color-triplet invariant (300 states): **`PASS`**.
+- `npm run test:unit`: **`23/23 PASS`** (`7` files) · `npm run test:backend`: **`21/21 PASS`** (`001..009`, OWASP RBAC, Edge Functions) · `npm run validate:glb`: **`PASS`**.
+- `npm run test:e2e`: **`4/4 PASS`** · `npm run test:e2e:admin`: **`5/5 PASS`** · `npm run build`: **`PASS` (`1.46s`)**.
+- **Android APK (`v1.0.0`):** `dist-mobile/BikeMatch-TrafficPuzzle-v1.0.0-debug.apk` (`11.48 MB`, `BUILD SUCCESSFUL`, gitignored); `ios/` Xcode project synced and ready for macOS archive.
 
-## 4. Current Status
-- [x] P1: Live Supabase `004` + `005` migrations, public `levels` bucket, real receipt verification (`verify-receipt` v4), strict client entitlement gating.
-- [x] P2: Levels 11–25 (*Da Lat → HCMC Grand Tour*), UTC Daily Challenge + Leaderboard tab, `engine-boosters.ts` & `game-view-bikes.ts` splits, expanded unit & E2E tests.
-- [x] P3: Horizontal 2-cell Cargo `bike-2h-*` sprites, painterly Nha Trang/HCMC vistas, seamless cosine-feathered portraits, yellow fairing cleanup, `-75%` MP3 compression (`-18 LUFS`), lazy-loaded Three.js, refined trophy icon, Playwright QA.
-- [x] Polish & Depth Pass (`2026-12-29`): **12/16 bespoke painterly AI vistas + 4 distinct graded variants**, accurate `Obstacles` icons (`padlock`, `signal`, `tarp`), **EN/VI i18n**, **1–3 stars**, **7-day login calendar & 3 Daily Quests**, **Daily Share + live migration `006` `UPDATE` policy**, mechanic SFX (`playKeyUnlock`, `playSignalFlip`, `playTarpReveal`, `playStarChime`) + `#btn-gameplay-mute`, tuned L11–20 curve, WCAG `:focus-visible` + ARIA audit (`0` errors), fresh `docs/mockups/*.webp`, `check_docs.py` `0` errors.
-- [x] 24/7 Ops & Progress Dashboard (`2026-12-29`): Standalone Vite multi-page `dashboard.html` (`src/dashboard/*`), live migration `007` (`service_health_logs`, `get_ops_summary`, `get_level_funnel`), live `health-check` Edge Function v1 (`ACTIVE`, Discord/Telegram optional webhooks, 30s rate limit), 15-min `ops-heartbeat.yml` cron, `public/dashboard-metrics.json` (25/25 `SOLVABLE`).
-- [ ] Remaining: User-side GitHub Secrets/PR toggle, upload 25 level JSONs to `levels` bucket (currently flagged `400` by live `health-check`!), optional Discord/Telegram webhook secrets, optional bespoke regen for `quynhon`/`catba`/`condao`/`phongnha`, optional Blender `.glb` bikes, and P4 Capacitor native packaging.
+## 4. Release Status (`v1.0.0` Wrapped)
+- [x] `v0.1.0`..`v0.5.0`: Core engine, PBR sprites, Three.js showroom, 25 levels, Daily Challenge, EN/VI i18n, 1–3 stars, 24/7 Ops Console with 3-tier RBAC (`001..008`).
+- [x] `v0.6.0`..`v0.6.1`: Levels 26–30 (`30/30`), Level Analytics v2 (`009`), `publish-level` v2, Visual Level Editor, PWA `sw.js`, `14/16` bespoke AI vistas, 6-bike 3D geometry & shadow fixes (`8/8 PASS`), all non-`main.ts` modules `<= 500` lines (`main.ts` `534`).
+- [x] `v1.0.0`: Capacitor v6 `android/` + `ios/`, `@capacitor/local-notifications@6.1.3`, generated icons (PWA + Android 5 densities + `ic_stat_bike.png` + iOS `1024×1024`), `privacy.html` / `terms.html`, `mobile-build.yml`, `docs/MOBILE_RELEASE.md`, verified local debug APK (`11.48 MB`).
+- [ ] Deferred/Optional post-`v1.0.0`: External secrets (`OPS_CRON_SECRET`, HaveIBeenPwned, GitHub Auto-PR, L26–30 upload to `levels` bucket), optional `Quy Nhon`/`Con Dao` bespoke AI regen, optional `.glb` bikes, signed store submissions (AdMob/RevenueCat/Sentry).

@@ -6,7 +6,7 @@
 - **24/7 Ops & Progress Dashboard:** https://bikematch-trafficpuzzle.vercel.app/dashboard.html
 - **Live Demo (GitHub Pages — Mirror):** https://kaitodeus.github.io/BikeMatch-TrafficPuzzle/
 - **Source Code (GitHub):** https://github.com/KaitoDeus/BikeMatch-TrafficPuzzle
-- **Docs:** [CHANGELOG.md](./CHANGELOG.md) · [METRICS.md](./docs/METRICS.md) · [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) · [ROADMAP.md](./docs/ROADMAP.md) · [HISTORY.md](./docs/HISTORY.md) · [AI_LOG.md](./docs/AI_LOG.md) · [AI_SKILLS.md](./docs/AI_SKILLS.md) · [CONTRIBUTING.md](./docs/CONTRIBUTING.md) · [License (MIT)](./LICENSE)
+- **Docs:** [CHANGELOG.md](./CHANGELOG.md) · [MOBILE_RELEASE.md](./docs/MOBILE_RELEASE.md) · [METRICS.md](./docs/METRICS.md) · [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md) · [ROADMAP.md](./docs/ROADMAP.md) · [HISTORY.md](./docs/HISTORY.md) · [AI_LOG.md](./docs/AI_LOG.md) · [AI_SKILLS.md](./docs/AI_SKILLS.md) · [CONTRIBUTING.md](./docs/CONTRIBUTING.md) · [Privacy](./public/privacy.html) · [Terms](./public/terms.html) · [License (MIT)](./LICENSE)
 
 ---
 
@@ -24,15 +24,16 @@
 
 ---
 
-## Live Metrics Snapshot (`2026-12-30`)
+## Live Metrics Snapshot (`v1.0.0` · `2026-12-30`)
 
 Full charts, bundle breakdowns, and per-module line counts live in [docs/METRICS.md](./docs/METRICS.md).
 
 | Metric | Verified Value | Source |
 | :--- | :--- | :--- |
+| **Release & Mobile** | **`v1.0.0`** · Capacitor v6 `android/` (`app-debug.apk` `11.48 MB` local build) & `ios/` Xcode scaffold + cloud CI (`mobile-build.yml`) | Local & CI |
 | **Ops Console (Vercel)** | `/dashboard.html` · 3-tier RBAC (`viewer`/`operator`/`owner`) · Audit Log filters · Level Analytics v2 · Visual Level Editor | Live & E2E |
-| **Automated Tests** | `build` `PASS` (`1.73s`) · `solve` `25/25` · `validate:glb` `PASS` · `unit` `23/23` · `backend` `21/21` · `e2e:admin` `5/5` · `e2e` `4/4` | Local & CI |
-| **Production Bundle** | `main` `192.42 kB` (`58.22 kB` gz) · `dashboard` `83.20 kB` (`25.68 kB` gz) · lazy `home-bike-3d` `87.54 kB` · lazy `three` `600.51 kB` (`149.45 kB` gz) · audio `2.43 MB` (`-75%`) | `vite build` |
+| **Automated Tests** | `build` `PASS` (`1.46s`) · `solve` **`30/30`** · `validate:glb` `PASS` · `unit` `23/23` · `backend` `21/21` · `e2e:admin` `5/5` · `e2e` `4/4` | Local & CI |
+| **Production Bundle** | `main` `196.89 kB` (`59.30 kB` gz) · `dashboard` `83.49 kB` (`25.78 kB` gz) · lazy `home-bike-3d` `91.40 kB` · lazy `three` `600.51 kB` (`149.45 kB` gz) · audio `2.43 MB` (`-75%`) | `vite build` |
 | **Backend & Content** | `30` levels · `16` painterly city themes (`14` bespoke AI + `2` graded) · PWA (`sw.js`) · EN/VI i18n · 1–3 stars · **`9` Supabase migrations (`001..009`)** · **`4` live Edge Functions (`health-check` v2, `publish-level` v2, `verify-win` v6, `verify-receipt` v5)** | Repo & Supabase |
 
 ---
@@ -117,6 +118,8 @@ npm run test:backend   # Run backend, IAP, Supabase 001..009 & OWASP RBAC tests 
 npm run test:e2e:admin # Run Playwright Ops Console RBAC, Audit & Editor E2E (5/5 PASS)
 npm run test:e2e       # Run Playwright game E2E tests on Chromium (4/4 PASS)
 npm run validate:glb   # Validate drop-in .glb models in public/assets/models/
+npm run cap:sync       # Build web bundle and sync Capacitor android/ + ios/
+npm run cap:android    # Build and sync Android project (see docs/MOBILE_RELEASE.md)
 npm run check:web      # Verify live Vercel + GitHub Pages health, win flow & mobile HUD
 ```
 
